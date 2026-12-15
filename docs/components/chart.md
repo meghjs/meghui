@@ -317,7 +317,8 @@ const trend = computed<ChartConfig>(() => ({
 the others. `meghChart` returns `{ update(config), destroy() }`; add `is-loading` to the figure
 while you refetch, and `update` clears it. In the frameworks a new config object updates the chart
 in place and unmounting destroys it; for the instance itself use a `ref` in React, `instance()`
-(here through `viewChild`) in Angular, and `@ready` in Vue.
+(here through `viewChild`) in Angular, and `instance()` on a template ref in Vue (or the `@ready`
+argument).
 
 ```html tab=html
 <figure class="m-chart" id="jobs-chart"></figure>
@@ -398,31 +399,27 @@ export class JobsPerDay {
 
 ```vue tab=vue
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue';
-import { MButton, MChart, type ChartConfig, type ChartInstance } from '@meghjs/meghui-vue';
+import { ref } from 'vue';
+import { MButton, MChart, type ChartConfig } from '@meghjs/meghui-vue';
 
-// @ready hands over the { update, destroy } instance; unmount destroys it
-const chart = shallowRef<ChartInstance | null>(null);
+// template ref: instance() is the { update, destroy } object (null until the chart script loads); unmount destroys it
+const chart = ref<InstanceType<typeof MChart> | null>(null);
 const loading = ref(false);
 const config: ChartConfig = {
   type: 'stacked', labels: ['Mon', 'Tue', 'Wed'], format: (v) => `${v.toLocaleString()} jobs`,
   series: [{ name: 'email', values: [420, 510, 380], slot: 1 }, { name: 'failed', values: [3, 9, 4], slot: 'danger' }],
 };
 
-function onReady(instance: ChartInstance) {
-  chart.value = instance;
-}
-
 async function refresh() {
   loading.value = true;
   const next = (await fetch('/api/jobs/daily').then((r) => r.json())) as ChartConfig;
-  chart.value?.update(next);
+  chart.value?.instance()?.update(next);
   loading.value = false;
 }
 </script>
 
 <template>
-  <MChart title="Jobs per day" :class="{ 'is-loading': loading }" :config="config" @ready="onReady">
+  <MChart ref="chart" title="Jobs per day" :class="{ 'is-loading': loading }" :config="config">
     <template #actions>
       <MButton size="sm" @click="refresh">Refresh</MButton>
     </template>

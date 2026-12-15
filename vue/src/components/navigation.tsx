@@ -18,7 +18,16 @@ import { MIcon, iconEl, type IconName } from './icons.js';
 import { useId, useVModel } from './util.js';
 
 // ---------- tabs ----------
-export interface TabItem { value: string; label: string; icon?: IconName; disabled?: boolean }
+export interface TabItem {
+  value: string;
+  label: string;
+  icon?: IconName;
+  disabled?: boolean;
+  /** A count after the label (.m-badge-count). */
+  badge?: string | number;
+  /** Link tabs: when items have an href, the tabs render as <a> links (page navigation, no tab panels). */
+  href?: string;
+}
 export interface MTabsProps {
   items: TabItem[];
   /** The active tab (v-model). */
@@ -42,7 +51,7 @@ export const MTabs = defineComponent({
     /** Prefix for tab/panel ids so MTabPanel can find its tab. */
     idPrefix: String,
   },
-  emits: ['update:modelValue', 'change'],
+  emits: { 'update:modelValue': (_value: string) => true, change: (_value: string) => true },
   setup(props, { slots, emit, attrs }) {
     const auto = useId('m-tabs');
     const prefix = () => props.idPrefix ?? auto;
@@ -62,7 +71,22 @@ export const MTabs = defineComponent({
       current.value = to.value;
       refs[to.value]?.focus();
     };
-    return () => [
+    const badge = (t: TabItem) => (t.badge != null ? [' ', <span class="m-badge m-badge-count">{t.badge}</span>] : null);
+    return () => props.items.some((t) => t.href != null)
+      // link tabs: plain links, the current page marked with aria-current
+      ? (
+        <nav {...attrs} class={cx('m-tabs', attrs.class as string)}>
+          {props.items.map((t) => {
+            const on = t.value === current.value;
+            return (
+              <a key={t.value} href={t.href} class={on ? 'is-active' : undefined} aria-current={on ? 'page' : undefined} onClick={() => { current.value = t.value; }}>
+                {iconEl(t.icon)}{t.icon ? ' ' : null}{slots[`label-${t.value}`]?.() ?? t.label}{badge(t)}
+              </a>
+            );
+          })}
+        </nav>
+      )
+      : [
       <nav {...attrs} class={cx('m-tabs', attrs.class as string)} role="tablist" onKeydown={onKey}>
         {props.items.map((t) => {
           const on = t.value === current.value;
@@ -80,7 +104,7 @@ export const MTabs = defineComponent({
               class={on ? 'is-active' : undefined}
               onClick={() => { current.value = t.value; }}
             >
-              {iconEl(t.icon)}{t.icon ? ' ' : null}{slots[`label-${t.value}`]?.() ?? t.label}
+              {iconEl(t.icon)}{t.icon ? ' ' : null}{slots[`label-${t.value}`]?.() ?? t.label}{badge(t)}
             </button>
           );
         })}
@@ -130,7 +154,7 @@ export const MSegmented = defineComponent({
     options: { type: Array as PropType<Array<string | { value: string; label: string }>>, required: true },
     modelValue: String,
   },
-  emits: ['update:modelValue', 'change'],
+  emits: { 'update:modelValue': (_value: string) => true, change: (_value: string) => true },
   setup(props, { emit }) {
     const norm = () => props.options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
     const current = useVModel<string>(props, 'modelValue', emit, norm()[0]?.value ?? '');
@@ -190,7 +214,7 @@ export const MPagination = defineComponent({
     /** Pages shown each side of the current one (default 1). */
     siblings: { type: Number, default: 1 },
   },
-  emits: ['update:page', 'change'],
+  emits: { 'update:page': (_page: number) => true, change: (_page: number) => true },
   setup(props, { emit }) {
     const page = useVModel<number>(props, 'page', emit, 1);
     const go = (p: number) => (e: MouseEvent) => {
@@ -223,6 +247,14 @@ export const MPagination = defineComponent({
 export interface MDropdownProps {
   /** Trigger content; rendered in an m-btn unless the `trigger` slot is given. */
   label?: string;
+  /** Icon in the default trigger, before the label. */
+  icon?: IconName;
+  /** The default trigger's look: a kit button variant, or 'icon' for a square icon button. */
+  triggerVariant?: 'default' | 'icon' | 'ghost' | 'primary' | 'light';
+  /** The chevron in the default trigger (default true). */
+  caret?: boolean;
+  /** aria-label for the default trigger (needed for an icon-only one). */
+  triggerLabel?: string;
   align?: 'left' | 'right';
   up?: boolean;
   /** Open state (v-model:open). */
@@ -250,6 +282,14 @@ export const MDropdown = defineComponent({
   props: {
     /** Trigger content; rendered in an m-btn unless the `trigger` slot is given. */
     label: String,
+    /** Icon in the default trigger, before the label. */
+    icon: String as PropType<IconName>,
+    /** The default trigger's look: a kit button variant, or 'icon' for a square icon button. */
+    triggerVariant: { type: String as PropType<'default' | 'icon' | 'ghost' | 'primary' | 'light'>, default: 'default' },
+    /** The chevron in the default trigger (default true). */
+    caret: { type: Boolean, default: true },
+    /** aria-label for the default trigger (needed for an icon-only one). */
+    triggerLabel: String,
     align: String as PropType<'left' | 'right'>,
     up: Boolean,
     open: { type: Boolean, default: undefined },
@@ -260,7 +300,7 @@ export const MDropdown = defineComponent({
     menuClass: String,
     menuStyle: [Object, String] as PropType<CSSProperties | string>,
   },
-  emits: ['update:open'],
+  emits: { 'update:open': (_open: boolean) => true },
   setup(props, { slots, emit }) {
     const isOpen = useVModel<boolean>(props, 'open', emit, false);
     const root = ref<HTMLDivElement | null>(null);
@@ -294,9 +334,18 @@ export const MDropdown = defineComponent({
         list[e.key === 'ArrowDown' ? (i + 1) % list.length : (i - 1 + list.length) % list.length]?.focus();
       });
     };
-    const defaultTrigger = (extra: Record<string, unknown>) => (
-      <button type="button" class="m-btn" {...extra}>{slots.label?.() ?? props.label} <MIcon name={props.up ? 'chevron-up' : 'chevron-down'} /></button>
-    );
+    const defaultTrigger = (extra: Record<string, unknown>) => {
+      const v = props.triggerVariant;
+      const label = slots.label?.() ?? props.label;
+      const hasLabel = label != null && label !== '';
+      return (
+        <button type="button" class={cx('m-btn', v === 'icon' ? 'm-btn-icon' : v !== 'default' && `m-btn-${v}`)} aria-label={props.triggerLabel} {...extra}>
+          {props.icon && [<MIcon name={props.icon} />, hasLabel || props.caret ? ' ' : null]}
+          {label}
+          {props.caret && [hasLabel ? ' ' : null, <MIcon name={props.up ? 'chevron-up' : 'chevron-down'} />]}
+        </button>
+      );
+    };
     const menuCls = () => cx('m-dropdown-menu', props.align === 'right' && 'is-right', props.up && 'is-up', props.menuClass);
 
     return () => {

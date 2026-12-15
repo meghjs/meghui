@@ -184,10 +184,17 @@ export interface MAccordionProps extends DetailsHTMLAttributes<HTMLDetailsElemen
   summary: ReactNode;
   icon?: IconName;
   defaultOpen?: boolean;
+  /** Called with the new state when the user opens or closes it (use with `open` to control it). */
+  onOpenChange?: (open: boolean) => void;
 }
-export function MAccordion({ summary, icon, defaultOpen, className, children, ...rest }: MAccordionProps) {
+export function MAccordion({ summary, icon, defaultOpen, open, onOpenChange, onToggle, className, children, ...rest }: MAccordionProps) {
   return (
-    <details className={cx('m-accordion', className)} open={defaultOpen} {...rest}>
+    <details
+      className={cx('m-accordion', className)}
+      open={open ?? defaultOpen}
+      onToggle={(e) => { const now = e.currentTarget.open; if (now !== open) onOpenChange?.(now); onToggle?.(e); }}
+      {...rest}
+    >
       <summary>{icon && <MIcon name={icon} className="m-text-accent" />}{icon ? ' ' : null}{summary}</summary>
       <div>{children}</div>
     </details>

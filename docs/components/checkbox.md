@@ -290,7 +290,7 @@ export function QueueConsent() {
   return (
     <>
       <MCheckbox label="All queues" indeterminate={picked.length > 0 && !all} checked={all} onChange={(e) => setPicked(e.target.checked ? queues : [])} />
-      <MCheckbox label="I accept the terms" aria-invalid={!accepted} checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+      <MCheckbox label="I accept the terms" invalid={!accepted} checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
       <MCheckbox label="Locked on" checked disabled readOnly />
     </>
   );
@@ -342,7 +342,7 @@ const all = computed(() => picked.value.length === queues.length);
     :model-value="all"
     @update:model-value="picked = $event ? queues : []"
   />
-  <MCheckbox v-model="accepted" label="I accept the terms" :aria-invalid="!accepted" />
+  <MCheckbox v-model="accepted" label="I accept the terms" :invalid="!accepted" />
   <MCheckbox label="Locked on" :model-value="true" disabled />
 </template>
 ```
@@ -354,14 +354,14 @@ const all = computed(() => picked.value.length === queues.length);
 ```
 
 The mixed state is a DOM property, not an attribute: in HTML set `input.indeterminate = true` from script.
-React and Vue have no `invalid` prop on the checkbox: pass `aria-invalid`, which goes on the `<input>`.
+`invalid` sets `aria-invalid` on the `<input>` in React, Angular and Vue.
 
 ## API
 
 | Platform | Props / attributes |
 |---|---|
 | HTML | `label.m-check` around `input[type=checkbox]`, `m-check-desc`, `m-check-sm` / `-lg`, `aria-invalid="true"`, `m-check-list` (+ `is-inline`) |
-| React | `MCheckbox`: `label`, `description`, `size`, `indeterminate`, plus every `<input>` prop (`checked`, `onChange`, `name`…). `MCheckList`: `inline` |
+| React | `MCheckbox`: `label`, `description`, `size`, `indeterminate`, `invalid`, plus every `<input>` prop (`checked`, `onChange`, `name`…). `MCheckList`: `inline` |
 | Angular | `m-checkbox`: `label`, `description`, `name`, `id`, `size`, `invalid`, `indeterminate`, `disabled`, `[(checked)]`; works with `ngModel` and reactive forms. `[mCheckList]`: `inline` |
-| Vue | `MCheckbox`: `v-model` (checked), `label`, `description`, `size`, `indeterminate`; slots `default` / `label`, `description`; `class` and `style` go on the `<label>`, other attrs (`name`, `disabled`…) on the `<input>`. `MCheckList`: `inline` |
+| Vue | `MCheckbox`: `v-model` (checked), `label`, `description`, `size`, `indeterminate`, `invalid`; slots `default` / `label`, `description`; `class` and `style` go on the `<label>`, other attrs (`name`, `disabled`…) on the `<input>`. `MCheckList`: `inline` |
 | WPF | `CheckBox` (styled by default), `IsChecked`, `IsThreeState`, `megh:Ui.State` |

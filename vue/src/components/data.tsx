@@ -1,4 +1,4 @@
-import { Fragment, computed, defineComponent, onBeforeUnmount, onMounted, ref, type ExtractPublicPropTypes, type PropType, type VNodeChild } from 'vue';
+import { Fragment, computed, defineComponent, onBeforeUnmount, onMounted, ref, type ExtractPublicPropTypes, type PropType, type SlotsType, type VNode, type VNodeChild } from 'vue';
 import { THEME_NAMES, cx, cycleTheme, getTheme, onThemeChange, setTheme as applyTheme, type Theme } from '../core/core.js';
 import { MIcon } from './icons.js';
 
@@ -7,13 +7,22 @@ const kvProps = {
   items: { type: Array as PropType<Array<[VNodeChild, VNodeChild]>>, required: true },
 } as const;
 export type MKvProps = ExtractPublicPropTypes<typeof kvProps>;
+type KvSlot = { term: VNodeChild; value: VNodeChild; index: number };
+/**
+ * dl.m-kv from [term, description] pairs. Slots `term` / `value` ({ term, value, index }) render
+ * rich content (a badge, a link) instead of the plain item.
+ */
 export const MKv = defineComponent({
   name: 'MKv',
   props: kvProps,
-  setup(props) {
+  slots: Object as SlotsType<{ term?: (p: KvSlot) => VNode[]; value?: (p: KvSlot) => VNode[] }>,
+  setup(props, { slots }) {
     return () => (
       <dl class="m-kv">
-        {props.items.map(([k, v], i) => <Fragment key={i}><dt>{k}</dt><dd>{v}</dd></Fragment>)}
+        {props.items.map(([k, v], i) => {
+          const p = { term: k, value: v, index: i };
+          return <Fragment key={i}><dt>{slots.term?.(p) ?? k}</dt><dd>{slots.value?.(p) ?? v}</dd></Fragment>;
+        })}
       </dl>
     );
   },

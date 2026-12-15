@@ -61,14 +61,14 @@ export function FailedJobs({ jobs }: { jobs: Job[] }) {
   const [open, setOpen] = useState<Job | null>(null);
 
   return (
-    <MSplit detail={open != null}>
+    <MSplit>
       <MSplitList header={<strong>Failed jobs</strong>} aria-label="Failed jobs">
         {jobs.map((j) => (
           <MSplitItem key={j.id} active={open?.id === j.id} onClick={() => setOpen(j)}>{j.name}</MSplitItem>
         ))}
       </MSplitList>
       <MSplitDetail>
-        <MSplitBack onClick={() => setOpen(null)} />
+        <MSplitBack />
         {open ? <><h3>{open.name}</h3><p>{open.error}</p></> : <p>Pick a job.</p>}
       </MSplitDetail>
     </MSplit>
@@ -116,16 +116,17 @@ interface Job { id: number; name: string; error: string }
 
 defineProps<{ jobs: Job[] }>();
 const open = ref<Job | null>(null);
+const showDetail = ref(false);
 </script>
 
 <template>
-  <MSplit :detail="open != null">
+  <MSplit v-model:detail="showDetail">
     <MSplitList aria-label="Failed jobs">
       <template #header><strong>Failed jobs</strong></template>
       <MSplitItem v-for="j in jobs" :key="j.id" :active="open?.id === j.id" @click="open = j">{{ j.name }}</MSplitItem>
     </MSplitList>
     <MSplitDetail>
-      <MSplitBack @click="open = null" />
+      <MSplitBack />
       <template v-if="open"><h3>{{ open.name }}</h3><p>{{ open.error }}</p></template>
       <p v-else>Pick a job.</p>
     </MSplitDetail>
@@ -134,9 +135,10 @@ const open = ref<Job | null>(null);
 ```
 
 On phones `is-detail` on `m-split` swaps the list for the detail pane. In HTML, `data-split-open`
-on an item sets it (and moves `is-active`) and `data-split-back` clears it; in Angular `mSplitItem`
-and `mSplitBack` do the same through `[(detail)]`. In React and Vue, `detail` is a prop you set from your
-own selection. The back button shows on phones only.
+on an item sets it (and moves `is-active`) and `data-split-back` clears it. In React, Angular and Vue,
+clicking a split item shows the detail pane and the back button shows the list again. Bind
+`[(detail)]` in Angular or `v-model:detail` in Vue, or pass `detail` with `onDetailChange` in React,
+to read or set it yourself. The back button shows on phones only.
 
 ## List width
 
@@ -216,6 +218,6 @@ The list is 340px wide by default.
 | Platform | Props / attributes |
 |---|---|
 | HTML | `m-split` + `is-detail`, `--split-w`; `m-split-list`, `m-split-head`, `m-split-item` + `is-active`, `m-split-detail`, `m-split-back`; `data-split-open`, `data-split-back` |
-| React | `MSplit` (`detail`, `listWidth`), `MSplitList` (`header`), `MSplitItem` (`active`, plus every `<button>` prop), `MSplitDetail`, `MSplitBack` (children default "Back") |
+| React | `MSplit` (`detail`, `defaultDetail`, `onDetailChange`, `listWidth`), `MSplitList` (`header`), `MSplitItem` (`active`, plus every `<button>` prop), `MSplitDetail`, `MSplitBack` (children default "Back") |
 | Angular | `m-split` (`[(detail)]`, `listWidth`), `[mSplitList]`, `[mSplitHead]`, `button[mSplitItem]` / `a[mSplitItem]` (`active`), `[mSplitDetail]`, `button[mSplitBack]` |
-| Vue | `MSplit` (`detail`, `list-width`), `MSplitList` (`header`; `#header` slot), `MSplitItem` (`active`, `type`; `@click`), `MSplitDetail`, `MSplitBack` (default slot "Back"; `@click`) |
+| Vue | `MSplit` (`v-model:detail`, `list-width`), `MSplitList` (`header`; `#header` slot), `MSplitItem` (`active`, `type`; `@click`), `MSplitDetail`, `MSplitBack` (default slot "Back"; `@click`) |

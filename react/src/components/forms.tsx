@@ -121,10 +121,12 @@ interface CheckOwn {
   size?: 'sm' | 'lg';
   /** The mixed state (checkbox only), set on the DOM node. */
   indeterminate?: boolean;
+  /** Marks the input invalid (aria-invalid), e.g. terms not accepted. */
+  invalid?: boolean;
 }
 export type MCheckboxProps = CheckOwn & Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'>;
 
-function CheckLabel({ type, label, description, size, indeterminate, className, inputRef, ...rest }: CheckOwn & Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'> & { type: 'checkbox' | 'radio'; inputRef: React.Ref<HTMLInputElement> }) {
+function CheckLabel({ type, label, description, size, indeterminate, invalid, className, inputRef, ...rest }: CheckOwn & Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'> & { type: 'checkbox' | 'radio'; inputRef: React.Ref<HTMLInputElement> }) {
   const own = useRef<HTMLInputElement | null>(null);
   useEffect(() => { if (own.current) own.current.indeterminate = !!indeterminate; }, [indeterminate]);
   const setRef = (el: HTMLInputElement | null) => {
@@ -134,7 +136,7 @@ function CheckLabel({ type, label, description, size, indeterminate, className, 
   };
   return (
     <label className={cx('m-check', size && `m-check-${size}`, className)}>
-      <input ref={setRef} type={type} {...rest} />{' '}
+      <input ref={setRef} type={type} aria-invalid={invalid || rest['aria-invalid'] || undefined} {...rest} />{' '}
       {description != null ? <span>{label}<span className="m-check-desc">{description}</span></span> : label}
     </label>
   );
@@ -157,9 +159,10 @@ export const MSwitch = forwardRef<HTMLInputElement, MSwitchProps>(function MSwit
   );
 });
 
+/** input[type=range].m-range. Inside an MField it gets the field's id, required and help text. */
 export const MRange = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>>(function MRange({ className, ...rest }, ref) {
-  const field = useField();
-  return <input ref={ref} type="range" className={cx('m-range', className)} id={rest.id ?? field?.id} {...rest} />;
+  const { bad: _bad, ...a11y } = controlProps(useField(), rest);
+  return <input ref={ref} type="range" className={cx('m-range', className)} {...rest} {...a11y} />;
 });
 
 export function MFieldRow({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {

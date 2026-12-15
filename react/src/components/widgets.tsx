@@ -34,6 +34,9 @@ import { useField } from './forms.js';
  * renders children into, so React and the widget never fight over nodes.
  */
 
+/** Keys for "options changed": JSON of the data (functions are kept fresh through refs instead). */
+const keyOf = (o: unknown) => JSON.stringify(o, (_k, v) => (typeof v === 'function' ? '[fn]' : v));
+
 /** Adds DOM listeners for `megh:*` events and keeps handlers fresh without re-binding. */
 function useWidgetEvents(host: React.RefObject<HTMLElement | null>, map: Record<string, ((detail: any, e: CustomEvent) => void) | undefined>) {
   const latest = useRef(map);
@@ -111,7 +114,7 @@ export interface MDataTableProps<R = any> extends Omit<HTMLAttributes<HTMLDivEle
   onAction?: (detail: { action: string }) => void;
   onRowClick?: (detail: { row: R }) => void;
 }
-export const MDataTable = forwardRef<DataTableInstance | null, MDataTableProps>(function MDataTable({ options, onChange, onBulk, onAction, onRowClick, className, ...rest }, ref) {
+const MDataTableInner = forwardRef<DataTableInstance | null, MDataTableProps>(function MDataTable({ options, onChange, onBulk, onAction, onRowClick, className, ...rest }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const inst = useRef<DataTableInstance | null>(null);
   const opts = useRef(options);
@@ -125,23 +128,32 @@ export const MDataTable = forwardRef<DataTableInstance | null, MDataTableProps>(
     'megh:datatable-action': onAction,
     'megh:datatable-row': onRowClick,
   });
+  // new rows: keep paging/search (below); any other option change rebuilds the table
+  const { rows: _rows, ...shape } = options;
+  const key = keyOf({ ...shape, fetch: !!shape.fetch });
   useEffect(() => {
     let dead = false;
     loadWidget.dataTable().then((meghDataTable) => {
       if (dead || !host.current) return;
-      inst.current = meghDataTable(host.current, opts.current);
+      const o = opts.current;
+      // fetch always calls the latest option
+      inst.current = meghDataTable(host.current, o.fetch ? { ...o, fetch: (q) => opts.current.fetch!(q) } : o);
       setReady(inst.current);
     });
     return () => { dead = true; inst.current?.destroy(); inst.current = null; setReady(null); if (host.current) host.current.textContent = ''; };
-  }, []);
-  // new rows: keep paging/search; other option changes rebuild the table
-  const first = useRef(true);
+  }, [key]);
+  const lastRows = useRef(options.rows);
   useEffect(() => {
-    if (first.current) { first.current = false; return; }
+    if (lastRows.current === options.rows) return;
+    lastRows.current = options.rows;
     if (options.rows && inst.current) inst.current.setRows(options.rows);
   }, [options.rows]);
   return <div ref={host} className={className} {...rest} />;
 });
+/** Generic over the row type: onRowClick / onBulk get the rows typed from `options`. */
+export const MDataTable = MDataTableInner as <R = any>(
+  props: MDataTableProps<R> & { ref?: React.Ref<DataTableInstance | null> },
+) => ReturnType<typeof MDataTableInner>;
 
 // ---------- date picker ----------
 export interface MDatePickerProps extends PickerOptions {
@@ -208,7 +220,8 @@ export const MCalendar = forwardRef<CalendarInstance | null, MCalendarProps>(fun
   const host = useRef<HTMLDivElement>(null);
   const inst = useRef<CalendarInstance | null>(null);
   const [ready, setReady] = useState<CalendarInstance | null>(null);
-  const init = useRef({ config, events });
+  const latest = useRef({ config, events });
+  latest.current = { config, events };
   useImperativeHandle(ref, () => ready!, [ready]);
   useWidgetEvents(host, {
     'megh:calendar-event': onEventClick,
@@ -216,16 +229,25 @@ export const MCalendar = forwardRef<CalendarInstance | null, MCalendarProps>(fun
     'megh:calendar-action': onAction,
     'megh:calendar-change': onChange,
   });
+  // new events go in with setEvents (below); any other config change rebuilds the calendar
+  const { events: _e, ...shape } = config ?? {};
+  const key = keyOf(shape);
   useEffect(() => {
     let dead = false;
     loadWidget.calendar().then((meghCalendar) => {
       if (dead || !host.current) return;
-      inst.current = meghCalendar(host.current, { ...init.current.config, events: init.current.events ?? init.current.config?.events ?? [] });
+      const { config: c, events: ev } = latest.current;
+      inst.current = meghCalendar(host.current, { ...c, events: ev ?? c?.events ?? [] });
       setReady(inst.current);
     });
-    return () => { dead = true; inst.current?.destroy(); inst.current = null; if (host.current) host.current.textContent = ''; };
-  }, []);
-  useEffect(() => { if (events) inst.current?.setEvents(events); }, [events]);
+    return () => { dead = true; inst.current?.destroy(); inst.current = null; setReady(null); if (host.current) host.current.textContent = ''; };
+  }, [key]);
+  const lastEvents = useRef(events);
+  useEffect(() => {
+    if (lastEvents.current === events) return;
+    lastEvents.current = events;
+    if (events) inst.current?.setEvents(events);
+  }, [events]);
   return <div ref={host} className={className} {...rest} />;
 });
 
@@ -239,10 +261,10 @@ export interface MUploaderProps extends UploaderOptions {
   /** Drop zone icon (default upload). */
   icon?: IconName;
   className?: string;
-  onFileAdded?: (detail: { file: unknown }) => void;
-  onUploaded?: (detail: { file: unknown; result: unknown }) => void;
-  onError?: (detail: { file: unknown; error: unknown }) => void;
-  onRemoved?: (detail: { file: unknown }) => void;
+  onFileAdded?: (detail: { file: File }) => void;
+  onUploaded?: (detail: { file: File; result: unknown }) => void;
+  onError?: (detail: { file: File; error: string }) => void;
+  onRemoved?: (detail: { file: File }) => void;
   onDone?: (detail: { files: unknown[] }) => void;
 }
 export const MUploader = forwardRef<UploaderInstance | null, MUploaderProps>(function MUploader(
@@ -251,7 +273,8 @@ export const MUploader = forwardRef<UploaderInstance | null, MUploaderProps>(fun
 ) {
   const host = useRef<HTMLDivElement>(null);
   const [inst, setInst] = useState<UploaderInstance | null>(null);
-  const init = useRef({ title, hint, name, compact, icon, opts });
+  const latest = useRef({ title, hint, name, compact, icon, opts });
+  latest.current = { title, hint, name, compact, icon, opts };
   useImperativeHandle(ref, () => inst!, [inst]);
   useWidgetEvents(host, {
     'megh:file-added': onFileAdded,
@@ -260,11 +283,14 @@ export const MUploader = forwardRef<UploaderInstance | null, MUploaderProps>(fun
     'megh:file-removed': onRemoved,
     'megh:upload-done': onDone,
   });
+  // a changed option or look rebuilds the uploader (files already added are dropped, as with a new widget)
+  const key = keyOf({ title, hint, name, compact, icon, opts });
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     let dead = false;
-    const { opts: o, icon: ic, ...markup } = init.current;
+    let made: UploaderInstance | null = null;
+    const { opts: o, icon: ic, ...markup } = latest.current;
     buildUploaderMarkup(el, markup);
     if (ic) el.querySelector('.m-dropzone use')?.setAttribute('href', `#i-${ic}`);
     if (markup.compact) {
@@ -274,9 +300,11 @@ export const MUploader = forwardRef<UploaderInstance | null, MUploaderProps>(fun
       strong.before(wrap);
       wrap.append(strong, ' ', hintEl);
     }
-    loadWidget.files().then(({ uploader }) => { if (!dead) setInst(uploader(el, o)); });
-    return () => { dead = true; el.textContent = ''; delete (el as unknown as { _up?: unknown })._up; };
-  }, []);
+    // upload always calls the latest prop
+    const options: UploaderOptions = { ...o, upload: o.upload ? (f, ctx) => latest.current.opts.upload!(f, ctx) : undefined };
+    loadWidget.files().then(({ uploader }) => { if (!dead) { made = uploader(el, options); setInst(made); } });
+    return () => { dead = true; made?.destroy?.(); setInst(null); el.textContent = ''; delete (el as unknown as { _up?: unknown })._up; };
+  }, [key]);
   return <div ref={host} className={cx('m-uploader', className)} />;
 });
 
@@ -296,17 +324,18 @@ export interface MImporterProps extends ImporterOptions {
 export const MImporter = forwardRef<ImporterInstance | null, MImporterProps>(function MImporter({ className, onDone, ...opts }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const [inst, setInst] = useState<ImporterInstance | null>(null);
-  const init = useRef(opts);
   const latest = useRef(opts);
   latest.current = opts;
   useImperativeHandle(ref, () => inst!, [inst]);
   useWidgetEvents(host, { 'megh:import-done': onDone });
+  // a changed option (fields, entity, maxRows …) starts the wizard again with it
+  const key = keyOf(opts);
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     let dead = false;
     // onImport always calls the latest prop
-    const o: ImporterOptions = { ...init.current, onImport: (rows, ctx) => latest.current.onImport(rows, ctx) };
+    const o: ImporterOptions = { ...latest.current, onImport: (rows, ctx) => latest.current.onImport(rows, ctx) };
     loadWidget.files().then(({ importer }) => {
       if (dead) return;
       // the widget focuses its first control on start: inert while it builds, so mounting never steals focus
@@ -315,8 +344,8 @@ export const MImporter = forwardRef<ImporterInstance | null, MImporterProps>(fun
       el.inert = false;
       setInst(api);
     });
-    return () => { dead = true; el.textContent = ''; el.classList.remove('m-importer'); delete (el as unknown as { _imp?: unknown })._imp; };
-  }, []);
+    return () => { dead = true; setInst(null); el.textContent = ''; el.classList.remove('m-importer'); delete (el as unknown as { _imp?: unknown })._imp; };
+  }, [key]);
   return <div ref={host} className={className} />;
 });
 

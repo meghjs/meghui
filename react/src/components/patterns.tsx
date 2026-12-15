@@ -408,10 +408,33 @@ export function MUptime({ days, label, scale, className, ...rest }: MUptimeProps
 export function MDivider({ className, ...rest }: Div) {
   return <div className={cx('m-divider', className)} role={rest.children ? undefined : 'separator'} {...rest} />;
 }
-export interface MBannerProps extends Div { icon?: IconName }
+export interface MBannerProps extends Div {
+  icon?: IconName;
+  /** is-warning / is-danger; neutral by default. */
+  tone?: 'warning' | 'danger';
+  /** Rounded corners, for a banner inside a page rather than across it. */
+  rounded?: boolean;
+  /** Shows a × that hides the banner and calls onDismiss. */
+  dismissible?: boolean;
+  onDismiss?: () => void;
+}
 /** div.m-banner: a full-width notice bar (impersonation, maintenance). */
-export function MBanner({ icon, className, children, ...rest }: MBannerProps) {
-  return <div className={cx('m-banner', className)} {...rest}>{icon && <><MIcon name={icon} /> </>}{children}</div>;
+export function MBanner({ icon, tone, rounded, dismissible, onDismiss, className, style, children, ...rest }: MBannerProps) {
+  const [closed, setClosed] = useState(false);
+  if (closed) return null;
+  return (
+    <div
+      className={cx('m-banner', tone && `is-${tone}`, className)}
+      role="status"
+      style={rounded ? { borderRadius: 'var(--radius-btn)', ...style } : style}
+      {...rest}
+    >
+      {icon && <><MIcon name={icon} /> </>}{children}
+      {dismissible && (
+        <button type="button" className="m-toast-close" aria-label="Dismiss" onClick={() => { setClosed(true); onDismiss?.(); }}><MIcon name="x" /></button>
+      )}
+    </div>
+  );
 }
 export interface MLoadingOverlayProps extends Omit<Div, 'title'> {
   title?: ReactNode;

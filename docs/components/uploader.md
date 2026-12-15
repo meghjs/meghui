@@ -68,8 +68,8 @@ export function InvoiceUploader({ onUploaded }: { onUploaded: (file: File, resul
       multiple
       headers={{ 'X-Requested-With': 'fetch' }}
       title="Drop invoices here, paste, or browse"
-      onUploaded={({ file, result }) => onUploaded(file as File, result)}
-      onError={({ file, error }) => console.warn((file as File).name, error)}
+      onUploaded={({ file, result }) => onUploaded(file, result)}
+      onError={({ file, error }) => console.warn(file.name, error)}
     />
   );
 }
@@ -84,7 +84,7 @@ import { MUploader, type UploaderOptions } from '@meghjs/meghui-angular';
   imports: [MUploader],
   template: `
     <m-uploader [options]="options" title="Drop invoices here, paste, or browse"
-      (uploaded)="uploaded.emit({ file: $any($event.file), result: $event.result })"
+      (uploaded)="uploaded.emit({ file: $event.file, result: $event.result })"
       (uploadError)="onError($event.error)" />
   `,
 })
@@ -106,9 +106,6 @@ export class InvoiceUploader {
 import { MUploader } from '@meghjs/meghui-vue';
 
 const emit = defineEmits<{ uploaded: [file: File, result: unknown] }>();
-
-function onUploaded(d: { file: File; result: unknown }) { emit('uploaded', d.file, d.result); }
-function onError(d: { file: File; error: string }) { console.warn(d.file.name, d.error); }
 </script>
 
 <template>
@@ -120,8 +117,8 @@ function onError(d: { file: File; error: string }) { console.warn(d.file.name, d
     multiple
     :headers="{ 'X-Requested-With': 'fetch' }"
     title="Drop invoices here, paste, or browse"
-    @uploaded="onUploaded"
-    @error="onError"
+    @uploaded="({ file, result }) => emit('uploaded', file, result)"
+    @error="({ file, error }) => console.warn(file.name, error)"
   />
 </template>
 ```
@@ -135,8 +132,8 @@ call `start()` yourself.
 Pass `upload(file, { onProgress, signal })` instead of a URL to send files your way (a signed
 URL, an SDK). Call `onProgress` with 0–1, resolve with the result, and stop when `signal`
 aborts (the user removed the file). Below, `auto: false` holds the files until the instance's
-`start()` runs; the instance is the `ref` in React, `instance()` in Angular and the `@ready`
-argument in Vue.
+`start()` runs; the instance is the `ref` in React, `instance()` in Angular, and `instance()` on
+a template ref in Vue (or the `@ready` argument).
 
 ```html tab=html
 <div class="m-uploader" id="avatars">
@@ -213,11 +210,12 @@ export class AvatarUploader {
 
 ```vue tab=vue
 <script setup lang="ts">
-import { shallowRef } from 'vue';
-import { MButton, MUploader, type UploaderInstance, type UploaderOptions } from '@meghjs/meghui-vue';
+import { ref } from 'vue';
+import { MButton, MUploader, type UploaderOptions } from '@meghjs/meghui-vue';
 
 const emit = defineEmits<{ saved: [files: unknown[]] }>();
-const uploader = shallowRef<UploaderInstance | null>(null);
+// template ref: instance() returns the uploader API (null until the script loads)
+const uploader = ref<InstanceType<typeof MUploader> | null>(null);
 
 const uploadAvatar: UploaderOptions['upload'] = async (file, { onProgress, signal }) => {
   const { url } = (await fetch('/api/avatars/sign', { method: 'POST', signal }).then((r) => r.json())) as { url: string };
@@ -225,16 +223,13 @@ const uploadAvatar: UploaderOptions['upload'] = async (file, { onProgress, signa
   onProgress(1);
   return { url };
 };
-
-function onReady(instance: UploaderInstance) { uploader.value = instance; }
-function onDone(d: { files: unknown[] }) { emit('saved', d.files); }
 </script>
 
 <template>
-  <MUploader accept="image/*" max-size="2MB" :max-files="1" :auto="false" icon="image" title="Drop a photo"
-    :upload="uploadAvatar" @ready="onReady" @done="onDone" />
-  <MButton variant="primary" @click="uploader?.start()">Save photo</MButton>
-  <MButton variant="ghost" @click="uploader?.clear()">Clear</MButton>
+  <MUploader ref="uploader" accept="image/*" max-size="2MB" :max-files="1" :auto="false" icon="image" title="Drop a photo"
+    :upload="uploadAvatar" @done="({ files }) => emit('saved', files)" />
+  <MButton variant="primary" @click="uploader?.instance()?.start()">Save photo</MButton>
+  <MButton variant="ghost" @click="uploader?.instance()?.clear()">Clear</MButton>
 </template>
 ```
 
@@ -311,6 +306,6 @@ import { MButton, MUploader } from '@meghjs/meghui-vue';
 | Platform | Props / attributes |
 |---|---|
 | HTML | `.m-uploader[data-uploader]` with `data-url`, `data-accept`, `data-max-size`, `data-max-files`, `data-multiple`, `data-auto`, `data-field`, `data-paste`; `.m-dropzone` (+ `is-compact`), `[data-uploader-hint]`. `meghUploader(el, options)`: `url` or `upload`, `accept`, `maxSize`, `maxFiles`, `multiple`, `auto`, `field`, `headers`, `paste`. Events `megh:file-added`, `-uploaded`, `-error`, `-removed`, `megh:upload-done`. API `files`, `add()`, `start()`, `clear()` |
-| React | `MUploader`: the options above as props, plus `title`, `hint`, `name`, `compact`, `icon`, `className`, `onFileAdded`, `onUploaded`, `onError`, `onRemoved`, `onDone`; ref is the uploader instance |
+| React | `MUploader`: the options above as props, plus `title`, `hint`, `name`, `compact`, `icon`, `className`, `onFileAdded`, `onUploaded`, `onError`, `onRemoved`, `onDone` (each detail's `file` is a `File`); ref is the uploader instance; changing an option or the look rebuilds it (and drops added files) |
 | Angular | `m-uploader`: `options`, `title`, `hint`, `name`, `compact`, `icon`; outputs `fileAdded`, `uploaded`, `uploadError`, `removed`, `done`; `instance()` signal; changing `options` or the look rebuilds it (and drops added files) |
-| Vue | `MUploader`: the options above as props (`url`, `upload`, `accept`, `max-size`, `max-files`, `multiple`, `auto`, `field`, `headers`, `paste`), plus `title`, `hint`, `name`, `compact`, `icon`; `@file-added`, `@uploaded`, `@error`, `@removed`, `@done`, `@ready` (the uploader instance); template ref `instance()` |
+| Vue | `MUploader`: the options above as props (`url`, `upload`, `accept`, `max-size`, `max-files`, `multiple`, `auto`, `field`, `headers`, `paste`), plus `title`, `hint`, `name`, `compact`, `icon`; `@file-added`, `@uploaded`, `@error`, `@removed`, `@done` (each detail's `file` is a `File`), `@ready` (the uploader instance); template ref `instance()`; changing a prop rebuilds it (and drops added files) |

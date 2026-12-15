@@ -90,7 +90,7 @@ const events = ref<CalendarEvent[]>([
 ```
 
 Changing `events` only swaps the data. A new `config` object rebuilds the calendar in Angular, and
-so does a changed `config` in Vue; React reads `config` once, on mount.
+so does a changed `config` in React and Vue.
 
 ## Calendars, colours and views
 
@@ -190,10 +190,11 @@ const config: CalendarConfig = {
   actions: [{ id: 'edit', label: 'Edit', primary: true }, { id: 'delete', label: 'Delete' }],
 };
 
-export function ShiftCalendar({ initial, onNew, onOpen }: {
+export function ShiftCalendar({ initial, onNew, onOpen, onRange }: {
   initial: CalendarEvent[];
   onNew: (start: Date, end: Date, allDay: boolean) => void;
   onOpen: (event: CalendarEvent) => void;
+  onRange: (from: string, to: string) => void;
 }) {
   // ref: the calendar instance (setView, goto, next, prev, today, addEvent, filter …)
   const cal = useRef<CalendarInstance>(null);
@@ -211,6 +212,7 @@ export function ShiftCalendar({ initial, onNew, onOpen }: {
           if (action === 'delete') setEvents((list) => list.filter((e) => e.id !== event.id));
         }}
         onEventClick={({ event }, e) => { e.preventDefault(); onOpen(event); }}
+        onChange={({ from, to }) => onRange(from, to)}
       />
     </>
   );
@@ -255,30 +257,28 @@ export class ShiftCalendar {
 ```vue tab=vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { MButton, MCalendar, type CalendarConfig, type CalendarEvent, type CalendarInstance } from '@meghjs/meghui-vue';
+import { MButton, MCalendar, type CalendarConfig, type CalendarEvent } from '@meghjs/meghui-vue';
 
 const events = defineModel<CalendarEvent[]>({ required: true });
 const emit = defineEmits<{ new: [start: Date, end: Date]; open: [event: CalendarEvent]; range: [from: string, to: string] }>();
 
 // template ref: instance() returns the calendar API (null until the script loads)
-const cal = ref<{ instance(): CalendarInstance | null } | null>(null);
+const cal = ref<InstanceType<typeof MCalendar> | null>(null);
 const config: CalendarConfig = {
   view: 'week',
   actions: [{ id: 'edit', label: 'Edit', primary: true }, { id: 'delete', label: 'Delete' }],
 };
 
-function onSlot(d: { start: Date; end: Date }) { emit('new', d.start, d.end); }
-function onAction(d: { action: string; event: CalendarEvent }) {
-  if (d.action === 'delete') events.value = events.value.filter((e) => e.id !== d.event.id);
-}
-function onEventClick(d: { event: CalendarEvent }, e: CustomEvent) { e.preventDefault(); emit('open', d.event); }
-function onChange(d: { from: string; to: string }) { emit('range', d.from, d.to); }
+function onDelete(id: CalendarEvent['id']) { events.value = events.value.filter((e) => e.id !== id); }
 </script>
 
 <template>
   <MButton @click="cal?.instance()?.today()">Today</MButton>
   <MCalendar ref="cal" :config="config" :events="events"
-    @slot-click="onSlot" @action="onAction" @event-click="onEventClick" @change="onChange" />
+    @slot-click="({ start, end }) => emit('new', start, end)"
+    @action="({ action, event }) => { if (action === 'delete') onDelete(event.id); }"
+    @event-click="({ event }, e) => { e.preventDefault(); emit('open', event); }"
+    @change="({ from, to }) => emit('range', from, to)" />
 </template>
 ```
 
@@ -287,6 +287,6 @@ function onChange(d: { from: string; to: string }) { emit('range', d.from, d.to)
 | Platform | Props / attributes |
 |---|---|
 | HTML | `[data-calendar]` with a JSON `<script>`, or `meghCalendar(el, config)`. Config: `view`, `views`, `date`, `events`, `calendars`, `weekStart`, `locale`, `hour12`, `dayStart`, `height`, `maxPerDay`, `agendaDays`, `slotMinutes`, `actions`. Event: `id`, `title`, `start`, `end`, `allDay`, `slot`, `calendar`, `location`, `people`, `notes`. Events `megh:calendar-event`, `-slot`, `-action`, `-change`. API `setView()`, `goto()`, `next()`, `prev()`, `today()`, `setEvents()`, `addEvent()`, `removeEvent()`, `filter()`, `destroy()` |
-| React | `MCalendar`: `config`, `events`, `onEventClick`, `onSlotClick`, `onAction`, `onChange`, plus every `<div>` prop; ref is the calendar instance |
+| React | `MCalendar`: `config`, `events`, `onEventClick`, `onSlotClick` (`start` / `end` are `Date`s), `onAction`, `onChange` (`{ view, date, from, to }`), plus every `<div>` prop; ref is the calendar instance. New `events` go in with `setEvents`, other `config` changes rebuild |
 | Angular | `m-calendar`: `config`, `events`; outputs `eventClick`, `slotClick`, `action`, `viewChange`; `instance()` signal |
 | Vue | `MCalendar`: `config`, `events`; `@event-click`, `@slot-click`, `@action`, `@change` (each gets the detail, then the `CustomEvent`), `@ready` (the calendar instance); template ref `instance()` |

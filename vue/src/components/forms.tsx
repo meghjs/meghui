@@ -101,7 +101,7 @@ export const MInput = defineComponent({
   name: 'MInput',
   inheritAttrs: false,
   props: inputProps,
-  emits: ['update:modelValue'],
+  emits: { 'update:modelValue': (_value: string | number) => true },
   setup(props, { attrs, emit }) {
     const field = useField();
     const onInput = (e: Event) => {
@@ -135,7 +135,7 @@ export const MTextarea = defineComponent({
   name: 'MTextarea',
   inheritAttrs: false,
   props: textareaProps,
-  emits: ['update:modelValue'],
+  emits: { 'update:modelValue': (_value: string) => true },
   setup(props, { attrs, emit }) {
     const field = useField();
     return () => {
@@ -169,7 +169,7 @@ export const MSelect = defineComponent({
   name: 'MSelect',
   inheritAttrs: false,
   props: selectProps,
-  emits: ['update:modelValue'],
+  emits: { 'update:modelValue': (_value: string | string[]) => true },
   setup(props, { attrs, slots, emit }) {
     const field = useField();
     const el = ref<HTMLSelectElement | null>(null);
@@ -214,6 +214,8 @@ const checkProps = {
   size: String as PropType<'sm' | 'lg'>,
   /** The mixed state (checkbox only), set on the DOM node. */
   indeterminate: Boolean,
+  /** Marks the input invalid (aria-invalid), e.g. terms not accepted. */
+  invalid: { type: Boolean, default: undefined },
 };
 const checkboxProps = { ...checkProps, /** v-model (checked). */ modelValue: { type: Boolean, default: undefined } };
 const radioProps = {
@@ -236,7 +238,7 @@ function splitAttrs(attrs: Record<string, unknown>) {
 
 function checkLabel(
   type: 'checkbox' | 'radio',
-  p: { label?: string; description?: string; size?: string; indeterminate?: boolean },
+  p: { label?: string; description?: string; size?: string; indeterminate?: boolean; invalid?: boolean },
   slots: Record<string, ((...a: any[]) => any) | undefined>,
   attrs: Record<string, unknown>,
   input: Record<string, unknown>,
@@ -246,7 +248,7 @@ function checkLabel(
   const desc = slots.description?.() ?? p.description;
   return (
     <label {...outer} class={[cx('m-check', p.size && `m-check-${p.size}`), outer.class]}>
-      <input {...inner} {...input} onChange={(e: Event) => { (input.onChange as (e: Event) => void)(e); fire(inner.onChange, e); }} type={type} indeterminate={(type === 'checkbox' && p.indeterminate) || undefined} />{' '}
+      <input {...inner} {...input} onChange={(e: Event) => { (input.onChange as (e: Event) => void)(e); fire(inner.onChange, e); }} type={type} indeterminate={(type === 'checkbox' && p.indeterminate) || undefined} aria-invalid={p.invalid || (inner['aria-invalid'] as boolean | 'true' | 'false' | undefined) || undefined} />{' '}
       {desc != null ? <span>{label}<span class="m-check-desc">{desc}</span></span> : label}
     </label>
   );
@@ -257,7 +259,7 @@ export const MCheckbox = defineComponent({
   name: 'MCheckbox',
   inheritAttrs: false,
   props: checkboxProps,
-  emits: ['update:modelValue'],
+  emits: { 'update:modelValue': (_checked: boolean) => true },
   setup(props, { attrs, slots, emit }) {
     return () => checkLabel('checkbox', props, slots, attrs, {
       ...(props.modelValue !== undefined ? { checked: props.modelValue } : {}),
@@ -271,7 +273,7 @@ export const MRadio = defineComponent({
   name: 'MRadio',
   inheritAttrs: false,
   props: radioProps,
-  emits: ['update:modelValue'],
+  emits: { 'update:modelValue': (_value: string | number | boolean) => true },
   setup(props, { attrs, slots, emit }) {
     return () => checkLabel('radio', props, slots, attrs, {
       ...(props.value !== undefined ? { value: props.value } : {}),
@@ -289,7 +291,7 @@ export const MSwitch = defineComponent({
   name: 'MSwitch',
   inheritAttrs: false,
   props: switchProps,
-  emits: ['update:modelValue'],
+  emits: { 'update:modelValue': (_checked: boolean) => true },
   setup(props, { attrs, slots, emit }) {
     return () => {
       const { outer, inner } = splitAttrs(attrs);
@@ -314,18 +316,18 @@ export const MSwitch = defineComponent({
 const rangeProps = { /** v-model (a number). */ modelValue: Number };
 export type MRangeProps = ExtractPublicPropTypes<typeof rangeProps>;
 
-/** input[type=range].m-range with v-model. */
+/** input[type=range].m-range with v-model. Inside an MField it gets the field's id, required and help text. */
 export const MRange = defineComponent({
   name: 'MRange',
   inheritAttrs: false,
   props: rangeProps,
-  emits: ['update:modelValue'],
+  emits: { 'update:modelValue': (_value: number) => true },
   setup(props, { attrs, emit }) {
     const field = useField();
     return () => (
       <input
-        id={field?.value.id}
         {...attrs}
+        {...controlProps(field?.value, attrs).a11y}
         {...(props.modelValue !== undefined ? { value: props.modelValue } : {})}
         type="range"
         class={['m-range', attrs.class]}

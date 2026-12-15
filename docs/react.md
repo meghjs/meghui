@@ -155,11 +155,11 @@ const chart = useRef<ChartInstance>(null);
         config={{ type: 'line', labels, series: [{ name: 'web-1', values }] }} />
 
 <MDataTable options={{ columns, rows, selectable: true, bulkActions: [{ id: 'delete', label: 'Delete', danger: true }] }}
-            onBulk={({ action, ids }) => remove(ids)} onRowClick={({ row }) => open(row)} />
+            onBulk={({ ids }) => ids && remove(ids)} onRowClick={({ row }) => open(row)} />
 
 <MDatePicker kind="range" presets="past" value={from} endValue={to} onChange={(f, t) => setRange(f, t)} />
 <MCalendar config={{ view: 'week' }} events={events} onEventClick={…} />
-<MUploader options={{ url: '/upload', accept: 'image/*', maxSize: '5MB', multiple: true }} onUploaded={…} />
+<MUploader url="/upload" accept="image/*" maxSize="5MB" multiple onUploaded={…} />
 ```
 
 - Each widget's script is a dynamic `import()` in an effect, so it's its own chunk and only loads

@@ -7,8 +7,12 @@ import {
   onMounted,
   ref,
   watch,
+  inject,
+  provide,
   type ExtractPublicPropTypes,
+  type InjectionKey,
   type PropType,
+  type Ref,
 } from 'vue';
 import { cx, scrollLock } from '../core/core.js';
 import { MIcon, iconEl, type IconName } from './icons.js';
@@ -199,7 +203,7 @@ export const MSidebar = defineComponent({
   name: 'MSidebar',
   inheritAttrs: false,
   props: sidebarProps,
-  emits: ['update:collapsed', 'update:open'],
+  emits: { 'update:collapsed': (_collapsed: boolean) => true, 'update:open': (_open: boolean) => true },
   setup(props, { slots, emit, attrs }) {
     const vm = getCurrentInstance();
     const key = () => (props.remember ? (typeof props.remember === 'string' ? props.remember : SIDEBAR_KEY) : null);
@@ -407,7 +411,7 @@ export const MSidebarSearch = defineComponent({
   name: 'MSidebarSearch',
   inheritAttrs: false,
   props: sidebarSearchProps,
-  emits: ['update:modelValue', 'change'],
+  emits: { 'update:modelValue': (_value: string) => true, change: (_value: string) => true },
   setup(props, { emit, attrs }) {
     const value = useVModel<string>(props, 'modelValue', emit, '');
     return () => {
@@ -569,9 +573,13 @@ export const MAppAside = defineComponent({
 });
 
 // ---------- master-detail ----------
+const SPLIT_KEY: InjectionKey<Ref<boolean>> = Symbol('megh-split');
 const splitProps = {
-  /** On phones: show the detail pane instead of the list. */
-  detail: Boolean,
+  /**
+   * On phones: show the detail pane instead of the list. v-model:detail: an MSplitItem click
+   * sets it true and MSplitBack sets it false.
+   */
+  detail: { type: Boolean, default: undefined },
   /** List width (default 340px). */
   listWidth: String,
 } as const;
@@ -579,9 +587,12 @@ export type MSplitProps = ExtractPublicPropTypes<typeof splitProps>;
 export const MSplit = defineComponent({
   name: 'MSplit',
   props: splitProps,
-  setup(props, { slots }) {
+  emits: { 'update:detail': (_detail: boolean) => true },
+  setup(props, { slots, emit }) {
+    const detail = useVModel<boolean>(props, 'detail', emit, false);
+    provide(SPLIT_KEY, detail);
     return () => (
-      <div class={cx('m-split', props.detail && 'is-detail')} style={props.listWidth ? { '--split-w': props.listWidth } : undefined}>
+      <div class={cx('m-split', detail.value && 'is-detail')} style={props.listWidth ? { '--split-w': props.listWidth } : undefined}>
         {slots.default?.()}
       </div>
     );
@@ -617,8 +628,9 @@ export const MSplitItem = defineComponent({
   name: 'MSplitItem',
   props: splitItemProps,
   setup(props, { slots }) {
+    const detail = inject(SPLIT_KEY, null);
     return () => (
-      <button type={props.type} class={cx('m-split-item', props.active && 'is-active')} aria-current={props.active || undefined}>
+      <button type={props.type} class={cx('m-split-item', props.active && 'is-active')} aria-current={props.active || undefined} onClick={() => { if (detail) detail.value = true; }}>
         {slots.default?.()}
       </button>
     );
@@ -639,8 +651,9 @@ export const MSplitBack = defineComponent({
     type: { type: String as PropType<'button' | 'submit' | 'reset'>, default: 'button' },
   },
   setup(props, { slots }) {
+    const detail = inject(SPLIT_KEY, null);
     return () => (
-      <button type={props.type} class="m-btn m-btn-sm m-btn-ghost m-split-back">
+      <button type={props.type} class="m-btn m-btn-sm m-btn-ghost m-split-back" onClick={() => { if (detail) detail.value = false; }}>
         <MIcon name="arrow-left" /> {slots.default?.() ?? 'Back'}
       </button>
     );

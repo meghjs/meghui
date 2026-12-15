@@ -49,7 +49,7 @@ export function ListenerFaq() {
         summary="Which transports are supported?"
         icon="globe"
         open={transportsOpen}
-        onToggle={(e) => setTransportsOpen(e.currentTarget.open)}
+        onOpenChange={setTransportsOpen}
       >
         Memory, Redis and RabbitMQ.
       </MAccordion>
@@ -87,10 +87,6 @@ import { ref } from 'vue';
 import { MCard, MAccordion } from '@meghjs/meghui-vue';
 
 const transportsOpen = ref(false);
-
-function onToggle(e: Event) {
-  transportsOpen.value = (e.currentTarget as HTMLDetailsElement).open;
-}
 </script>
 
 <template>
@@ -98,7 +94,7 @@ function onToggle(e: Event) {
     <MAccordion summary="Where do listeners run?" icon="server" default-open>
       A shared listener runs on one replica per event. A broadcast listener runs on every replica.
     </MAccordion>
-    <MAccordion summary="Which transports are supported?" icon="globe" @toggle="onToggle">
+    <MAccordion summary="Which transports are supported?" icon="globe" v-model:open="transportsOpen">
       Memory, Redis and RabbitMQ.
     </MAccordion>
   </MCard>
@@ -118,16 +114,16 @@ function onToggle(e: Event) {
 </HeaderedContentControl>
 ```
 
-In React, `MAccordion` passes the other `<details>` props through, so `open` and `onToggle` work for a
-controlled accordion. In Vue, `default-open` sets the first state and the `<details>` owns it after
-that; listen to `@toggle` to follow it.
+`defaultOpen` (Vue `default-open`) sets the first state and the `<details>` owns it after that. To
+control it, pass `open` with `onOpenChange` in React, or `v-model:open` in Vue; both report the user's
+toggles.
 
 ## API
 
 | Platform | Props / attributes |
 |---|---|
 | HTML | `<details class="m-accordion">` with `<summary>` and a content `<div>`; `open` starts it open |
-| React | `summary`, `icon`, `defaultOpen`, plus every `<details>` prop |
+| React | `summary`, `icon`, `defaultOpen`, `open`, `onOpenChange`, plus every `<details>` prop |
 | Angular | `summary`, `icon`, `open` / `[(open)]`, `(openChange)` |
-| Vue | `summary` (or `#summary` slot), `icon`, `default-open`; `@toggle` and other `<details>` attributes fall through |
+| Vue | `summary` (or `#summary` slot), `icon`, `default-open`, `v-model:open` (`@update:open`); other `<details>` attributes fall through |
 | WPF | `Expander Style="{StaticResource Megh.Accordion}"`, `Header`, `IsExpanded` |

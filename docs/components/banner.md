@@ -36,9 +36,12 @@ another user, planned maintenance, an unpaid invoice. Keep it to one line with o
 ```
 
 ```tsx tab=react
+import { useState } from 'react';
 import { MBanner } from '@meghjs/meghui-react';
 
 export function AccountBanners({ viewingAs, overdueInvoice }: { viewingAs?: string; overdueInvoice?: number }) {
+  const [maintenanceSeen, setMaintenanceSeen] = useState(false);
+
   return (
     <>
       {viewingAs && (
@@ -46,9 +49,13 @@ export function AccountBanners({ viewingAs, overdueInvoice }: { viewingAs?: stri
           <span>You're viewing the app as <strong>{viewingAs}</strong>.</span> <a href="/impersonate/stop">Stop</a>
         </MBanner>
       )}
-      <MBanner icon="clock" className="is-warning">Maintenance tonight, 23:00 to 23:30 UTC.</MBanner>
+      {!maintenanceSeen && (
+        <MBanner icon="clock" tone="warning" dismissible onDismiss={() => setMaintenanceSeen(true)}>
+          Maintenance tonight, 23:00 to 23:30 UTC.
+        </MBanner>
+      )}
       {overdueInvoice != null && (
-        <MBanner icon="credit-card" className="is-danger">
+        <MBanner icon="credit-card" tone="danger">
           <span>Invoice #{overdueInvoice} is 14 days overdue.</span> <a href="/billing">Pay now</a>
         </MBanner>
       )}
@@ -88,17 +95,22 @@ export class AccountBanners {
 
 ```vue tab=vue
 <script setup lang="ts">
+import { ref } from 'vue';
 import { MBanner } from '@meghjs/meghui-vue';
 
 defineProps<{ viewingAs?: string; overdueInvoice?: number }>();
+
+const maintenanceSeen = ref(false);
 </script>
 
 <template>
   <MBanner v-if="viewingAs" icon="eye">
     <span>You're viewing the app as <strong>{{ viewingAs }}</strong>.</span> <a href="/impersonate/stop">Stop</a>
   </MBanner>
-  <MBanner icon="clock" class="is-warning">Maintenance tonight, 23:00 to 23:30 UTC.</MBanner>
-  <MBanner v-if="overdueInvoice != null" icon="credit-card" class="is-danger">
+  <MBanner v-if="!maintenanceSeen" icon="clock" tone="warning" dismissible @dismiss="maintenanceSeen = true">
+    Maintenance tonight, 23:00 to 23:30 UTC.
+  </MBanner>
+  <MBanner v-if="overdueInvoice != null" icon="credit-card" tone="danger">
     <span>Invoice #{{ overdueInvoice }} is 14 days overdue.</span> <a href="/billing">Pay now</a>
   </MBanner>
 </template>
@@ -111,14 +123,16 @@ defineProps<{ viewingAs?: string; overdueInvoice?: number }>();
 ```
 
 The banner has square corners so it can sit flush under the header. To place it inside the page
-instead, round it with `style="border-radius:var(--radius-btn)"` (also in React and Vue; `rounded` in Angular).
+instead, round it with `style="border-radius:var(--radius-btn)"`, or `rounded` in React, Angular and Vue.
+A `dismissible` banner hides itself when its × is pressed; keep the dismissed state yourself, as above,
+if it should stay gone.
 
 ## API
 
 | Platform | Props / attributes |
 |---|---|
 | HTML | `m-banner` + `is-warning` / `is-danger`; a `data-dismiss` button inside removes it |
-| React | `icon`, plus every `<div>` prop (`className="is-warning"` for a tone) |
+| React | `icon`, `tone` (`warning` / `danger`), `rounded`, `dismissible`, `onDismiss`, plus every `<div>` prop; renders `role="status"` |
 | Angular | `icon`, `tone` (`warning` / `danger`), `rounded`, `dismissible`, `(dismiss)`; links and buttons are projected after the text |
-| Vue | `icon`; default slot; `class="is-warning"` / `"is-danger"` for a tone |
+| Vue | `icon`, `tone` (`warning` / `danger`), `rounded`, `dismissible`, `@dismiss`; default slot; renders `role="status"` |
 | WPF | `ContentControl Style="{StaticResource Megh.Banner}"`, `megh:Ui.Icon` |

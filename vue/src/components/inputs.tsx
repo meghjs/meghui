@@ -103,7 +103,7 @@ export const MCheckCard = defineComponent({
   name: 'MCheckCard',
   inheritAttrs: false,
   props: checkCardProps,
-  emits: ['update:modelValue'],
+  emits: { 'update:modelValue': (_value: string | number | boolean) => true },
   setup(props, { attrs, slots, emit }) {
     const onChange = (e: Event) => {
       const el = e.target as HTMLInputElement;

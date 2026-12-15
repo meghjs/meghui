@@ -38,7 +38,7 @@ export const MToggleButton = defineComponent({
   name: 'MToggleButton',
   inheritAttrs: false,
   props: toggleButtonProps,
-  emits: ['update:pressed'],
+  emits: { 'update:pressed': (_pressed: boolean) => true },
   setup(props, { slots, attrs, emit }) {
     const group = inject(TOGGLE_GROUP_KEY, null);
     const own = useVModel<boolean>(props, 'pressed', emit, props.defaultPressed);
@@ -82,7 +82,7 @@ export type MToggleGroupProps = ExtractPublicPropTypes<typeof toggleGroupProps>;
 export const MToggleGroup = defineComponent({
   name: 'MToggleGroup',
   props: toggleGroupProps,
-  emits: ['update:modelValue', 'change'],
+  emits: { 'update:modelValue': (_value: string | null) => true, change: (_value: string | null) => true },
   setup(props, { slots, emit }) {
     const current = useVModel<string | null>(props, 'modelValue', emit, props.defaultValue);
     provide(TOGGLE_GROUP_KEY, {

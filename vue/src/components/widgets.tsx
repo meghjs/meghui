@@ -91,7 +91,7 @@ export const MChart = defineComponent({
     /** Right side of the chart head (badges, a segmented control). */
     actions: String,
   },
-  emits: ['ready'],
+  emits: { ready: (_chart: ChartInstance) => true },
   setup(props, { slots, emit, expose }) {
     const w = useWidget<ChartInstance>(
       emit,
@@ -101,7 +101,8 @@ export const MChart = defineComponent({
     );
     expose({ instance: () => w.get() });
     watch(() => props.config, (c) => w.get()?.update(raw(c)), { deep: true });
-    return () => {
+    // returned (not only exposed) so the template ref type has instance()
+    return { instance: () => w.get(), view: () => {
       const title = slots.title?.() ?? props.title;
       const subtitle = slots.subtitle?.() ?? props.subtitle;
       const actions = slots.actions?.() ?? props.actions;
@@ -121,12 +122,13 @@ export const MChart = defineComponent({
           <div ref={w.host} />
         </figure>
       );
-    };
+    } };
   },
+  render() { return this.view(); },
 });
 
 // ---------- data table ----------
-export const MDataTable = defineComponent({
+const MDataTableImpl = defineComponent({
   name: 'MDataTable',
   props: {
     options: { type: Object as PropType<DataTableOptions<any>>, required: true },
@@ -135,7 +137,13 @@ export const MDataTable = defineComponent({
    * change: { page, pageSize, sort?, dir?, search, filters, total }; bulk: { action, rows, ids, allMatching } (rows and ids are null when allMatching);
    * action: { action }; rowClick: { row }. Each also gets the CustomEvent as a second argument.
    */
-  emits: ['change', 'bulk', 'action', 'rowClick', 'ready'],
+  emits: {
+    change: (_d: { page: number; pageSize: number; sort?: string; dir?: 'asc' | 'desc'; search: string; filters: Record<string, unknown>; total: number }, _e: CustomEvent) => true,
+    bulk: (_d: { action: string; ids: unknown[] | null; rows: any[] | null; allMatching: boolean }, _e: CustomEvent) => true,
+    action: (_d: { action: string }, _e: CustomEvent) => true,
+    rowClick: (_d: { row: any }, _e: CustomEvent) => true,
+    ready: (_table: DataTableInstance) => true,
+  },
   setup(props, { emit, expose }) {
     const w = useWidget<DataTableInstance>(
       emit,
@@ -157,9 +165,30 @@ export const MDataTable = defineComponent({
     watch(() => props.options.rows, (rows) => { if (rows) w.get()?.setRows(raw(rows)); }, { deep: 1 });
     const key = computed(() => { const { rows: _r, ...rest } = props.options; return keyOf({ ...rest, fetch: !!rest.fetch }); });
     watch(key, () => w.rebuild());
-    return () => <div ref={w.host} />;
+    // returned (not only exposed) so the template ref type has instance()
+    return { instance: () => w.get(), view: () => <div ref={w.host} /> };
   },
+  render() { return this.view(); },
 });
+
+type DataTableChange = { page: number; pageSize: number; sort?: string; dir?: 'asc' | 'desc'; search: string; filters: Record<string, unknown>; total: number };
+/** The data table's props and listeners for row type R. */
+export interface MDataTableProps<R = any> {
+  options: DataTableOptions<R>;
+  onChange?: (detail: DataTableChange, e: CustomEvent) => any;
+  /** With "select all matching" (allMatching), ids and rows are null: act on the current query instead. */
+  onBulk?: (detail: { action: string; ids: unknown[] | null; rows: R[] | null; allMatching: boolean }, e: CustomEvent) => any;
+  onAction?: (detail: { action: string }, e: CustomEvent) => any;
+  onRowClick?: (detail: { row: R }, e: CustomEvent) => any;
+  onReady?: (table: DataTableInstance) => any;
+}
+/**
+ * The kit's data table (meghDataTable) in a host div. Generic over the row type: the rows in
+ * @row-click and @bulk are typed from `options`. The template ref has instance().
+ */
+export const MDataTable = MDataTableImpl as unknown as (new <R = any>(props: MDataTableProps<R>) => Omit<InstanceType<typeof MDataTableImpl>, '$props'> & {
+  $props: MDataTableProps<R>;
+}) & Omit<typeof MDataTableImpl, never>;
 
 // ---------- date picker ----------
 /** The kit's picker on a native input, which keeps the ISO value (forms, min/max, required). */
@@ -193,7 +222,7 @@ export const MDatePicker = defineComponent({
     disabled: { type: Boolean, default: undefined },
   },
   /** change: (value, endValue?) after the user picks. */
-  emits: ['update:modelValue', 'update:endValue', 'change'],
+  emits: { 'update:modelValue': (_value: string | undefined) => true, 'update:endValue': (_value: string | undefined) => true, change: (_value: string, _endValue?: string) => true },
   setup(props, { emit }) {
     const field = useField();
     const value = useVModel<string | undefined>(props, 'modelValue', emit, props.defaultValue);
@@ -268,7 +297,13 @@ export const MCalendar = defineComponent({
    * eventClick: { event }; slotClick: { start: Date, end: Date, allDay, date }; action: { action, event };
    * change: { view, date, from, to }. Each also gets the CustomEvent as a second argument.
    */
-  emits: ['eventClick', 'slotClick', 'action', 'change', 'ready'],
+  emits: {
+    eventClick: (_d: { event: CalendarEvent }, _e: CustomEvent) => true,
+    slotClick: (_d: { start: Date; end: Date; allDay: boolean; date: string }, _e: CustomEvent) => true,
+    action: (_d: { action: string; event: CalendarEvent }, _e: CustomEvent) => true,
+    change: (_d: { view: string; date: string; from: string; to: string }, _e: CustomEvent) => true,
+    ready: (_calendar: CalendarInstance) => true,
+  },
   setup(props, { emit, expose }) {
     const w = useWidget<CalendarInstance>(
       emit,
@@ -286,8 +321,10 @@ export const MCalendar = defineComponent({
     watch(() => props.events ?? props.config?.events, (ev) => { if (ev) w.get()?.setEvents(raw(ev)); }, { deep: true });
     const key = computed(() => { const { events: _e, ...rest } = props.config ?? {}; return keyOf(rest); });
     watch(key, () => w.rebuild());
-    return () => <div ref={w.host} />;
+    // returned (not only exposed) so the template ref type has instance()
+    return { instance: () => w.get(), view: () => <div ref={w.host} /> };
   },
+  render() { return this.view(); },
 });
 
 // ---------- uploader ----------
@@ -316,7 +353,14 @@ export const MUploader = defineComponent({
    * fileAdded: { file }; uploaded: { file, result }; error: { file, error }; removed: { file };
    * done: { files }. Each also gets the CustomEvent as a second argument.
    */
-  emits: ['fileAdded', 'uploaded', 'error', 'removed', 'done', 'ready'],
+  emits: {
+    fileAdded: (_d: { file: File }, _e: CustomEvent) => true,
+    uploaded: (_d: { file: File; result: unknown }, _e: CustomEvent) => true,
+    error: (_d: { file: File; error: string }, _e: CustomEvent) => true,
+    removed: (_d: { file: File }, _e: CustomEvent) => true,
+    done: (_d: { files: unknown[] }, _e: CustomEvent) => true,
+    ready: (_uploader: UploaderInstance) => true,
+  },
   setup(props, { emit, expose }) {
     const options = (): UploaderOptions => {
       const { title: _t, hint: _h, name: _n, compact: _c, icon: _i, upload, headers, ...o } = props;
@@ -349,8 +393,10 @@ export const MUploader = defineComponent({
     expose({ instance: () => w.get() });
     const key = computed(() => keyOf({ ...props, upload: !!props.upload }));
     watch(key, () => w.rebuild());
-    return () => <div ref={w.host} class="m-uploader" />;
+    // returned (not only exposed) so the template ref type has instance()
+    return { instance: () => w.get(), view: () => <div ref={w.host} class="m-uploader" /> };
   },
+  render() { return this.view(); },
 });
 
 /** meghDownload(data, 'file.csv'): rows, a string or a Blob → a download. */
@@ -373,7 +419,10 @@ export const MImporter = defineComponent({
     previewRows: Number,
   },
   /** done: all rows imported, { rows, result, skipped } (plus the CustomEvent). */
-  emits: ['done', 'ready'],
+  emits: {
+    done: (_d: { rows: Record<string, unknown>[]; result: unknown; skipped: number }, _e: CustomEvent) => true,
+    ready: (_importer: ImporterInstance) => true,
+  },
   setup(props, { emit, expose }) {
     const w = useWidget<ImporterInstance>(
       emit,
@@ -393,8 +442,10 @@ export const MImporter = defineComponent({
     expose({ instance: () => w.get() });
     const key = computed(() => { const { onImport: _f, ...rest } = props; return keyOf(rest); });
     watch(key, () => w.rebuild());
-    return () => <div ref={w.host} />;
+    // returned (not only exposed) so the template ref type has instance()
+    return { instance: () => w.get(), view: () => <div ref={w.host} /> };
   },
+  render() { return this.view(); },
 });
 
 /** meghCsv.parse: quotes, "" escapes, CRLF, BOM; , ; tab | detected. Loads the files widget. */
@@ -429,7 +480,7 @@ export const MDownloadItem = defineComponent({
     progress: Number,
     label: { type: String, default: 'Download' },
   },
-  emits: ['download'],
+  emits: { download: () => true },
   setup(props, { slots, emit }) {
     return () => {
       const preparing = props.progress != null && props.progress < 100;

@@ -17,7 +17,16 @@ import { MIcon, iconEl, type IconName } from './icons.js';
 import { useControllable } from './layout.js';
 
 // ---------- tabs ----------
-export interface TabItem { value: string; label: ReactNode; icon?: IconName; disabled?: boolean }
+export interface TabItem {
+  value: string;
+  label: ReactNode;
+  icon?: IconName;
+  disabled?: boolean;
+  /** A count after the label (.m-badge-count). */
+  badge?: ReactNode;
+  /** Link tabs: when items have an href, the tabs render as <a> links (page navigation, no tab panels). */
+  href?: string;
+}
 export interface MTabsProps extends Omit<HTMLAttributes<HTMLElement>, 'onChange'> {
   items: TabItem[];
   value?: string;
@@ -43,6 +52,22 @@ export function MTabs({ items, value, defaultValue, onChange, idPrefix, classNam
     setCurrent(to.value);
     refs.current[to.value]?.focus();
   };
+  const badge = (t: TabItem) => (t.badge != null ? <> <span className="m-badge m-badge-count">{t.badge}</span></> : null);
+  if (items.some((t) => t.href != null)) {
+    // link tabs: plain links, the current page marked with aria-current
+    return (
+      <nav className={cx('m-tabs', className)} {...rest}>
+        {items.map((t) => {
+          const on = t.value === current;
+          return (
+            <a key={t.value} href={t.href} className={on ? 'is-active' : undefined} aria-current={on ? 'page' : undefined} onClick={() => setCurrent(t.value)}>
+              {iconEl(t.icon)}{t.icon ? ' ' : null}{t.label}{badge(t)}
+            </a>
+          );
+        })}
+      </nav>
+    );
+  }
   return (
     <>
       <nav className={cx('m-tabs', className)} role="tablist" onKeyDown={onKey} {...rest}>
@@ -62,7 +87,7 @@ export function MTabs({ items, value, defaultValue, onChange, idPrefix, classNam
               className={on ? 'is-active' : undefined}
               onClick={() => setCurrent(t.value)}
             >
-              {iconEl(t.icon)}{t.icon ? ' ' : null}{t.label}
+              {iconEl(t.icon)}{t.icon ? ' ' : null}{t.label}{badge(t)}
             </button>
           );
         })}
@@ -164,6 +189,14 @@ export interface MDropdownProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   label?: ReactNode;
   /** A custom trigger element (gets the toggle props). */
   trigger?: ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>;
+  /** Icon in the default trigger, before the label. */
+  icon?: IconName;
+  /** The default trigger's look: a kit button variant, or 'icon' for a square icon button. */
+  triggerVariant?: 'default' | 'icon' | 'ghost' | 'primary' | 'light';
+  /** The chevron in the default trigger (default true). */
+  caret?: boolean;
+  /** aria-label for the default trigger (needed for an icon-only one). */
+  triggerLabel?: string;
   align?: 'left' | 'right';
   up?: boolean;
   open?: boolean;
@@ -177,19 +210,32 @@ export interface MDropdownProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   menuStyle?: React.CSSProperties;
 }
 /** Click dropdown: outside click and Esc close it, arrow keys move between items. */
+/** The default trigger button: icon, label and chevron. */
+function DefaultTrigger({ label, icon, triggerVariant = 'default', caret = true, triggerLabel, up, ...extra }: Pick<MDropdownProps, 'label' | 'icon' | 'triggerVariant' | 'caret' | 'triggerLabel' | 'up'> & ButtonHTMLAttributes<HTMLButtonElement>) {
+  const cls = cx('m-btn', triggerVariant === 'icon' ? 'm-btn-icon' : triggerVariant !== 'default' && `m-btn-${triggerVariant}`);
+  const hasLabel = label != null && label !== false && label !== '';
+  return (
+    <button type="button" className={cls} aria-label={triggerLabel} {...extra}>
+      {icon && <><MIcon name={icon} />{hasLabel || caret ? ' ' : null}</>}
+      {label}
+      {caret && <>{hasLabel ? ' ' : null}<MIcon name={up ? 'chevron-up' : 'chevron-down'} /></>}
+    </button>
+  );
+}
+
 export function MDropdown(props: MDropdownProps) {
   if (props.hover) {
-    const { label, trigger, align, up, className, children, menuClassName, menuStyle, hover: _h, open: _o, defaultOpen: _d, onOpenChange: _c, closeOnSelect: _s, ...rest } = props;
+    const { label, icon, triggerVariant, caret, triggerLabel, trigger, align, up, className, children, menuClassName, menuStyle, hover: _h, open: _o, defaultOpen: _d, onOpenChange: _c, closeOnSelect: _s, ...rest } = props;
     return (
       <div className={cx('m-dropdown', className)} {...rest}>
-        {trigger ?? <button type="button" className="m-btn">{label} <MIcon name={up ? 'chevron-up' : 'chevron-down'} /></button>}
+        {trigger ?? <DefaultTrigger label={label} icon={icon} triggerVariant={triggerVariant} caret={caret} triggerLabel={triggerLabel} up={up} />}
         <div className={cx('m-dropdown-menu', align === 'right' && 'is-right', up && 'is-up', menuClassName)} style={menuStyle}>{children}</div>
       </div>
     );
   }
   return <ClickDropdown {...props} />;
 }
-function ClickDropdown({ label, trigger, align, up, open, defaultOpen = false, onOpenChange, closeOnSelect = true, hover: _h, menuClassName, menuStyle, className, children, ...rest }: MDropdownProps) {
+function ClickDropdown({ label, icon, triggerVariant, caret, triggerLabel, trigger, align, up, open, defaultOpen = false, onOpenChange, closeOnSelect = true, hover: _h, menuClassName, menuStyle, className, children, ...rest }: MDropdownProps) {
   const [isOpen, setOpen] = useControllable(open, defaultOpen, onOpenChange);
   const root = useRef<HTMLDivElement>(null);
   const menuId = `m-dd${useId().replace(/:/g, '')}`;
@@ -224,7 +270,7 @@ function ClickDropdown({ label, trigger, align, up, open, defaultOpen = false, o
   return (
     <div ref={root} className={cx('m-dropdown', isOpen && 'is-open', className)} data-dropdown="" onKeyDown={onKey} {...rest}>
       {trigger ? cloneElement(trigger, toggleProps) : (
-        <button type="button" className="m-btn" {...toggleProps}>{label} <MIcon name={up ? 'chevron-up' : 'chevron-down'} /></button>
+        <DefaultTrigger label={label} icon={icon} triggerVariant={triggerVariant} caret={caret} triggerLabel={triggerLabel} up={up} {...toggleProps} />
       )}
       <div
         id={menuId}

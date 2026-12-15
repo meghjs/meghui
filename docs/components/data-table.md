@@ -133,7 +133,7 @@ data and keeps the rest. Pass `fetch` instead and the table asks for one page at
 `{ page, pageSize, sort, dir, search, filters, signal }` and returns `{ rows, total }`. Search is
 debounced, a newer request aborts the older one, and a throw shows the error state. The instance
 (`reload()`, `goto()`, `setSearch()`, `setFilter()`, `getSelection()`) is the `ref` in React,
-`instance()` in Angular and the `@ready` argument in Vue.
+`instance()` in Angular, and `instance()` on a template ref in Vue (or the `@ready` argument).
 
 ```html tab=html
 <div class="m-card" id="jobs"></div>
@@ -230,12 +230,13 @@ export class JobTable {
 
 ```vue tab=vue
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue';
-import { MButton, MDataTable, type DataTableInstance, type DataTableOptions } from '@meghjs/meghui-vue';
+import { ref } from 'vue';
+import { MButton, MDataTable, type DataTableOptions } from '@meghjs/meghui-vue';
 
 interface Job { id: string; job: string; queue: string; finished: string }
 
-const table = shallowRef<DataTableInstance | null>(null);
+// template ref: instance() returns the table API (null until the script loads)
+const table = ref<InstanceType<typeof MDataTable> | null>(null);
 const total = ref(0);
 const options: DataTableOptions<Job> = {
   pageSize: 25, height: 420, search: 'Search job or id…', sort: { key: 'finished', dir: 'desc' },
@@ -251,14 +252,11 @@ const options: DataTableOptions<Job> = {
     return (await res.json()) as { rows: Job[]; total: number };
   },
 };
-
-function onReady(instance: DataTableInstance) { table.value = instance; }
-function onChange(state: { total: number }) { total.value = state.total; }
 </script>
 
 <template>
-  <MButton size="sm" @click="table?.reload()">Reload ({{ total }})</MButton>
-  <MDataTable class="m-card" :options="options" @ready="onReady" @change="onChange" />
+  <MButton size="sm" @click="table?.instance()?.reload()">Reload ({{ total }})</MButton>
+  <MDataTable ref="table" class="m-card" :options="options" @change="(state) => (total = state.total)" />
 </template>
 ```
 
@@ -275,10 +273,11 @@ Jobs.FetchAsync = async (query, token) =>
 ## Filters, bulk actions and row actions
 
 `filters` adds selects to the toolbar. `selectable` adds a checkbox column and a bulk bar with
-your `bulkActions`; "Select all N" picks every match across pages (in server mode `ids` is
-`null` and `allMatching` is `true`). `actions` are toolbar buttons. For per-row buttons, render
-them in a column and listen for clicks on the host: a click on a button, link or input inside a
-row never fires the row click.
+your `bulkActions`; "Select all N" picks every match across pages: then `allMatching` is `true`
+and `rows` and `ids` are `null`, so act on the current query instead. `actions` are toolbar
+buttons. For per-row buttons, render them in a column and listen for clicks on the host: a click
+on a button, link or input inside a row never fires the row click. In React and Vue the table is
+typed from `options`, so the row in `onRowClick` / `@row-click` is a `User` without a cast.
 
 ```html tab=html
 <div class="m-card" id="users"></div>
@@ -334,7 +333,7 @@ export function UserTable({ users, onInvite, onOpen, onEdit, onBulk }: {
       options={options}
       onBulk={({ action, ids }) => onBulk(action, ids)}
       onAction={() => onInvite()}
-      onRowClick={({ row }) => onOpen(row as User)}
+      onRowClick={({ row }) => onOpen(row)}
       onClick={(e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-edit]'); if (b) onEdit(b.dataset.edit!); }}
     />
   );
@@ -405,8 +404,6 @@ const options = computed<DataTableOptions<User>>(() => ({
   ],
 }));
 
-function onBulk(d: { action: string; ids: unknown[] | null }) { emit('bulk', d.action, d.ids); }
-function onRowClick(d: { row: User }) { emit('open', d.row); }
 function onClick(e: MouseEvent) {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-edit]');
   if (b) emit('edit', b.dataset.edit!);
@@ -415,7 +412,8 @@ function onClick(e: MouseEvent) {
 
 <template>
   <MDataTable class="m-card" :options="options"
-    @bulk="onBulk" @action="emit('invite')" @row-click="onRowClick" @click="onClick" />
+    @bulk="({ action, ids }) => emit('bulk', action, ids)" @action="emit('invite')"
+    @row-click="({ row }) => emit('open', row)" @click="onClick" />
 </template>
 ```
 
@@ -530,7 +528,7 @@ const options = computed<DataTableOptions<Invoice>>(() => ({
 | Platform | Props / attributes |
 |---|---|
 | HTML | `table.m-table[data-datatable]` with `data-page-size`, `data-selectable`, `data-search`, `data-export`; `th[data-type]`, `th[data-key]`, `th[data-sortable="false"]`, `th[data-skeleton]`, `td[data-value]`. `meghDataTable(el, options)`: `columns` (`key`, `label`, `type`, `align`, `sortable`, `hideable`, `hidden`, `width`, `skeleton`, `render`, `text`, `className`), `rows` or `fetch`, `rowId`, `pageSize`, `pageSizes`, `sort`, `search`, `filters`, `selectable`, `bulkActions`, `actions`, `columnsMenu`, `density`, `exportCsv`, `dense`, `height`, `storageKey`, `empty`. Events `megh:datatable-change`, `-bulk`, `-action`, `-row`. API `reload()`, `setRows()`, `setSearch()`, `setFilter()`, `goto()`, `getSelection()`, `clearSelection()`, `state`, `destroy()` |
-| React | `MDataTable`: `options`, `onChange`, `onBulk`, `onAction`, `onRowClick`, plus every `<div>` prop; ref is the table instance |
+| React | `MDataTable`: `options`, `onChange`, `onBulk` (`rows` / `ids` are `null` when `allMatching`), `onAction`, `onRowClick` (rows typed from `options`), plus every `<div>` prop; ref is the table instance. New `options.rows` swap the data, other option changes rebuild |
 | Angular | `m-data-table`: `options` (required), `rows`; outputs `stateChange`, `bulk`, `action`, `rowClick`; `instance()` signal |
-| Vue | `MDataTable`: `options` (required); `@change`, `@bulk`, `@action`, `@row-click` (each gets the detail, then the `CustomEvent`), `@ready` (the table instance); template ref `instance()`. New `options.rows` swap the data, other option changes rebuild |
+| Vue | `MDataTable`: `options` (required); `@change`, `@bulk`, `@action`, `@row-click` (each gets the detail, then the `CustomEvent`; rows typed from `options`), `@ready` (the table instance); template ref `instance()`. New `options.rows` swap the data, other option changes rebuild |
 | WPF | `MeghDataTable`: `ItemsSource` or `FetchAsync`, `Columns` (content), `Filters` (`TableFilter`), `Actions` / `BulkActions` (`TableAction`), `PageSize`, `PageSizes`, `ShowSearch`, `SearchPlaceholder`, `IsSelectable`, `ShowColumnsMenu`, `ShowDensity`, `ShowExport`, `IsDense`, `ExportFileName`, `EmptyTitle`, `EmptyText`, `RowIdPath`; events `ActionInvoked`, `BulkAction`, `RowClicked`, `QueryChanged`; `Reload()`, `GoTo()`, `SetSearch()`, `SetFilter()`, `GetSelection()`, `ClearSelection()` |

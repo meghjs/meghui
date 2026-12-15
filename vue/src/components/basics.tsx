@@ -242,17 +242,24 @@ export const MEmpty = defineComponent({
 const accordionProps = {
   summary: String,
   icon: String as PropType<IconName>,
+  /** v-model:open, kept in sync with the user's toggles. */
+  open: { type: Boolean, default: undefined },
   defaultOpen: Boolean,
 };
 export type MAccordionProps = ExtractPublicPropTypes<typeof accordionProps>;
 export const MAccordion = defineComponent({
   name: 'MAccordion',
   props: accordionProps,
-  setup(props, { slots }) {
-    // read once: the <details> element owns its open state afterwards
-    const open = props.defaultOpen || undefined;
+  emits: { 'update:open': (_open: boolean) => true },
+  setup(props, { slots, emit }) {
+    // without v-model:open, defaultOpen is read once and the <details> element owns its state
+    const initial = props.defaultOpen || undefined;
+    const onToggle = (e: Event) => {
+      const now = (e.target as HTMLDetailsElement).open;
+      if (now !== props.open) emit('update:open', now);
+    };
     return () => (
-      <details class="m-accordion" open={open}>
+      <details class="m-accordion" open={props.open !== undefined ? props.open : initial} onToggle={onToggle}>
         <summary>{props.icon && <MIcon name={props.icon} class="m-text-accent" />}{props.icon ? ' ' : null}{slotOr(slots, 'summary', props.summary)}</summary>
         <div>{slots.default?.()}</div>
       </details>
@@ -296,7 +303,7 @@ const ALERT_ICON: Record<string, IconName> = { info: 'info', success: 'check-cir
 export const MAlert = defineComponent({
   name: 'MAlert',
   props: alertProps,
-  emits: ['dismiss'],
+  emits: { dismiss: () => true },
   setup(props, { slots, emit }) {
     return () => {
       const ic = props.icon === false ? null : props.icon ?? ALERT_ICON[props.variant];
@@ -412,7 +419,7 @@ export type MChipProps = ExtractPublicPropTypes<typeof chipProps>;
 export const MChip = defineComponent({
   name: 'MChip',
   props: chipProps,
-  emits: ['remove'],
+  emits: { remove: () => true },
   setup(props, { slots, emit }) {
     return () => {
       const kids = slots.default?.() as VNode[] | undefined;

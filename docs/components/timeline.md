@@ -74,7 +74,7 @@ export class OrderTimeline {
 
 ```vue tab=vue
 <script setup lang="ts">
-import { computed, h } from 'vue';
+import { computed } from 'vue';
 import { MTimeline, type TimelineEntry } from '@meghjs/meghui-vue';
 
 interface OrderEvent { time: string; name: string; note: string; tone?: 'success' | 'danger' | 'muted' }
@@ -82,13 +82,17 @@ interface OrderEvent { time: string; name: string; note: string; tone?: 'success
 const props = defineProps<{ events: OrderEvent[] }>();
 const items = computed<TimelineEntry[]>(() => props.events.map((e) => ({
   time: e.time,
-  content: [h('strong', { class: 'm-text-strong' }, e.name), ' ', h('span', { class: 'm-muted' }, e.note)],
+  content: e.name,
   className: e.tone && `is-${e.tone}`,
 })));
 </script>
 
 <template>
-  <MTimeline as="ul" :items="items" />
+  <MTimeline as="ul" :items="items">
+    <template #item="{ index }">
+      <strong class="m-text-strong">{{ events[index].name }}</strong> <span class="m-muted">{{ events[index].note }}</span>
+    </template>
+  </MTimeline>
 </template>
 ```
 
@@ -102,7 +106,8 @@ const items = computed<TimelineEntry[]>(() => props.events.map((e) => ({
 ```
 
 Use an `ol` when the order matters (an audit log), a `ul` for a feed. `MTimeline` (React and Vue) renders an `ol`
-unless you pass `as="ul"`.
+unless you pass `as="ul"`. In Vue, the `#item` slot (`{ item, index }`) renders an entry's content; the time
+stays.
 
 ## API
 
@@ -111,5 +116,5 @@ unless you pass `as="ul"`.
 | HTML | `ul.m-timeline` or `ol.m-timeline`; `li.is-success` / `.is-danger` / `.is-muted`; `.m-timeline-time` |
 | React | `MTimeline`: `items` (`time`, `content`, `className`), `as` (`ol` / `ul`) |
 | Angular | `ul[mTimeline]` / `ol[mTimeline]`; `li[mTimelineItem]`: `time`, `tone` |
-| Vue | `MTimeline`: `items` (`time`, `content`, `className`; strings or VNodes made with `h`), `as` (`ol` / `ul`) |
+| Vue | `MTimeline`: `items` (`time`, `content`, `className`), `as` (`ol` / `ul`); slot `#item` (`{ item, index }`) |
 | WPF | `Timeline`; `TimelineItem`: `Header` (the time), `Tone` (`Default` / `Success` / `Danger` / `Muted`), content |

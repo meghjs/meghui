@@ -94,7 +94,7 @@ export const MBoard = defineComponent({
   name: 'MBoard',
   inheritAttrs: false,
   props: boardProps,
-  emits: ['update:modelValue', 'add'],
+  emits: { 'update:modelValue': (_cards: C[]) => true, add: (_columnId: string) => true },
   setup(props, { emit, slots, attrs }) {
     const vm = getCurrentInstance();
     const items = useVModel<C[]>(props, 'modelValue', emit, props.defaultCards);

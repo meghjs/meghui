@@ -357,10 +357,10 @@ export class MUploader {
   readonly compact = input(false, { transform: booleanAttribute });
   /** Sprite icon in the drop zone (default upload), e.g. "paperclip" for a compact one. */
   readonly icon = input<string>();
-  readonly fileAdded = output<{ file: unknown }>();
-  readonly uploaded = output<{ file: unknown; result: unknown }>();
-  readonly uploadError = output<{ file: unknown; error: string }>();
-  readonly removed = output<{ file: unknown }>();
+  readonly fileAdded = output<{ file: File }>();
+  readonly uploaded = output<{ file: File; result: unknown }>();
+  readonly uploadError = output<{ file: File; error: string }>();
+  readonly removed = output<{ file: File }>();
   readonly done = output<{ files: unknown[] }>();
   readonly instance = signal<UploaderInstance | null>(null);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');

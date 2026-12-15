@@ -135,7 +135,7 @@ export type MTableProps<R = any> = Omit<ExtractPublicPropTypes<typeof tableProps
 export const MTable = defineComponent({
   name: 'MTable',
   props: tableProps,
-  emits: ['update:selected', 'update:sort', 'rowClick'],
+  emits: { 'update:selected': (_keys: Key[]) => true, 'update:sort': (_sort: SortState) => true, rowClick: (_row: any) => true },
   setup(props, { emit, slots }) {
     const sel = useVModel<Key[]>(props, 'selected', emit, props.defaultSelected);
     const sorting = useVModel<SortState>(props, 'sort', emit, props.defaultSort);
@@ -331,7 +331,7 @@ export type MTableMoreProps = ExtractPublicPropTypes<typeof tableMoreProps>;
 export const MTableMore = defineComponent({
   name: 'MTableMore',
   props: tableMoreProps,
-  emits: ['more'],
+  emits: { more: () => true },
   setup(props, { emit, slots }) {
     return () => {
       const count = slots.count?.() ?? props.count;
@@ -361,7 +361,7 @@ export type MBulkBarProps = ExtractPublicPropTypes<typeof bulkBarProps>;
 export const MBulkBar = defineComponent({
   name: 'MBulkBar',
   props: bulkBarProps,
-  emits: ['clear'],
+  emits: { clear: () => true },
   setup(props, { emit, slots }) {
     return () => (
       <div class="m-bulk-bar" hidden={!props.count} role="region" aria-label="Bulk actions">

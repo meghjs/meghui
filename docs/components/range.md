@@ -89,14 +89,16 @@ const workers = ref(4);
 ```
 
 In Angular the range works with `ngModel` and reactive forms like any native input, and an element
-marked `mLabelExtra` inside `m-field` goes at the end of the label.
+marked `mLabelExtra` inside `m-field` goes at the end of the label. In React and Vue, `MRange` inside
+`MField` takes its `id`, `required`, `aria-describedby` (the help or error text) and `aria-invalid`
+from the field, like the other inputs.
 
 ## API
 
 | Platform | Props / attributes |
 |---|---|
 | HTML | `input[type=range].m-range` with `min`, `max`, `step`, `value` |
-| React | `MRange`: every `<input>` prop (`min`, `max`, `step`, `value`, `onChange`…); takes its `id` from `MField` |
+| React | `MRange`: every `<input>` prop (`min`, `max`, `step`, `value`, `onChange`…); takes `id`, `required`, `aria-describedby` and `aria-invalid` from `MField` |
 | Angular | `input[type=range][mRange]` |
-| Vue | `MRange`: `v-model` (a number); other attrs (`min`, `max`, `step`…) go on the `<input>`; takes its `id` from `MField` |
+| Vue | `MRange`: `v-model` (a number); other attrs (`min`, `max`, `step`…) go on the `<input>`; takes `id`, `required`, `aria-describedby` and `aria-invalid` from `MField` |
 | WPF | `Slider` (styled by default), `Minimum`, `Maximum`, `Value` |

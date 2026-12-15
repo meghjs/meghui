@@ -7,6 +7,8 @@ import {
   watch,
   type ExtractPublicPropTypes,
   type PropType,
+  type SlotsType,
+  type VNode,
   type VNodeChild,
 } from 'vue';
 import { cx, fold } from '../core/core.js';
@@ -53,7 +55,7 @@ export type MCommandPaletteProps = ExtractPublicPropTypes<typeof commandProps>;
 export const MCommandPalette = defineComponent({
   name: 'MCommandPalette',
   props: commandProps,
-  emits: ['update:open'],
+  emits: { 'update:open': (_open: boolean) => true },
   setup(props, { emit, slots }) {
     const autoId = useId('cmd');
     const uid = computed(() => props.id ?? autoId);
@@ -192,7 +194,7 @@ export type MSaveBarProps = ExtractPublicPropTypes<typeof saveBarProps>;
 export const MSaveBar = defineComponent({
   name: 'MSaveBar',
   props: saveBarProps,
-  emits: ['discard'],
+  emits: { discard: () => true },
   setup(props, { emit, slots }) {
     return () => (
       <div class="m-save-bar" hidden={!props.show} role="status">
@@ -222,7 +224,7 @@ export type MDirtyFormProps = ExtractPublicPropTypes<typeof dirtyFormProps>;
 export const MDirtyForm = defineComponent({
   name: 'MDirtyForm',
   props: dirtyFormProps,
-  emits: ['dirtyChange'],
+  emits: { dirtyChange: (_dirty: boolean) => true },
   setup(props, { emit, slots }) {
     const dirty = ref(false);
     const setDirty = (v: boolean) => { if (dirty.value !== v) { dirty.value = v; emit('dirtyChange', v); } };
@@ -344,13 +346,15 @@ const timelineProps = {
   as: { type: String as PropType<'ol' | 'ul'>, default: 'ol' },
 };
 export type MTimelineProps = ExtractPublicPropTypes<typeof timelineProps>;
+/** ol.m-timeline. Slot `item` ({ item, index }) renders an entry's content (the time stays). */
 export const MTimeline = defineComponent({
   name: 'MTimeline',
   props: timelineProps,
-  setup(props) {
+  slots: Object as SlotsType<{ item?: (p: { item: TimelineEntry; index: number }) => VNode[] }>,
+  setup(props, { slots }) {
     return () => {
       const items = props.items.map((it, i) => (
-        <li key={i} class={it.className}>{it.time != null && [<span class="m-timeline-time">{it.time}</span>, ' ']}{it.content}</li>
+        <li key={i} class={it.className}>{it.time != null && [<span class="m-timeline-time">{it.time}</span>, ' ']}{slots.item?.({ item: it, index: i }) ?? it.content}</li>
       ));
       return props.as === 'ul' ? <ul class="m-timeline">{items}</ul> : <ol class="m-timeline">{items}</ol>;
     };
@@ -360,19 +364,28 @@ export const MTimeline = defineComponent({
 export interface ChecklistStep { title: VNodeChild; description?: VNodeChild; done?: boolean; active?: boolean; action?: VNodeChild }
 const checklistProps = { items: { type: Array as PropType<ChecklistStep[]>, required: true as const } };
 export type MChecklistProps = ExtractPublicPropTypes<typeof checklistProps>;
-/** ol.m-checklist: onboarding steps. */
+type ChecklistSlot = { item: ChecklistStep; index: number };
+/**
+ * ol.m-checklist: onboarding steps. Slots `description` and `action` ({ item, index }) render
+ * rich content, e.g. a button per step.
+ */
 export const MChecklist = defineComponent({
   name: 'MChecklist',
   props: checklistProps,
-  setup(props) {
+  slots: Object as SlotsType<{ description?: (p: ChecklistSlot) => VNode[]; action?: (p: ChecklistSlot) => VNode[] }>,
+  setup(props, { slots }) {
     return () => (
       <ol class="m-checklist">
-        {props.items.map((it, i) => (
-          <li key={i} class={cx(it.done && 'is-done', it.active && 'is-active') || undefined}>
-            <div><strong>{it.title}</strong>{it.description != null && <p>{it.description}</p>}</div>
-            {it.action}
-          </li>
-        ))}
+        {props.items.map((it, i) => {
+          const p = { item: it, index: i };
+          const desc = slots.description?.(p) ?? it.description;
+          return (
+            <li key={i} class={cx(it.done && 'is-done', it.active && 'is-active') || undefined}>
+              <div><strong>{it.title}</strong>{desc != null && <p>{desc}</p>}</div>
+              {slots.action?.(p) ?? it.action}
+            </li>
+          );
+        })}
       </ol>
     );
   },
@@ -500,14 +513,31 @@ export const MDivider = defineComponent({
     };
   },
 });
-const bannerProps = { icon: String as PropType<IconName> };
+const bannerProps = {
+  icon: String as PropType<IconName>,
+  /** is-warning / is-danger; neutral by default. */
+  tone: String as PropType<'warning' | 'danger'>,
+  /** Rounded corners, for a banner inside a page rather than across it. */
+  rounded: Boolean,
+  /** Shows a × that hides the banner and emits dismiss. */
+  dismissible: Boolean,
+};
 export type MBannerProps = ExtractPublicPropTypes<typeof bannerProps>;
 /** div.m-banner: a full-width notice bar (impersonation, maintenance). */
 export const MBanner = defineComponent({
   name: 'MBanner',
   props: bannerProps,
-  setup(props, { slots }) {
-    return () => <div class="m-banner">{props.icon && [<MIcon name={props.icon} />, ' ']}{slots.default?.()}</div>;
+  emits: { dismiss: () => true },
+  setup(props, { slots, emit }) {
+    const closed = ref(false);
+    return () => closed.value ? null : (
+      <div class={cx('m-banner', props.tone && `is-${props.tone}`)} role="status" style={props.rounded ? { borderRadius: 'var(--radius-btn)' } : undefined}>
+        {props.icon && [<MIcon name={props.icon} />, ' ']}{slots.default?.()}
+        {props.dismissible && (
+          <button type="button" class="m-toast-close" aria-label="Dismiss" onClick={() => { closed.value = true; emit('dismiss'); }}><MIcon name="x" /></button>
+        )}
+      </div>
+    );
   },
 });
 const loadingOverlayProps = {

@@ -1,5 +1,7 @@
 import {
+  createContext,
   forwardRef,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -419,19 +421,25 @@ export function MAppAside({ title, open, onOpenChange, className, children, ...r
 }
 
 // ---------- master-detail ----------
+const SplitContext = createContext<((detail: boolean) => void) | null>(null);
 export interface MSplitProps extends Div {
-  /** On phones: show the detail pane instead of the list. */
+  /** On phones: show the detail pane instead of the list. An MSplitItem click sets it true, MSplitBack false. */
   detail?: boolean;
+  defaultDetail?: boolean;
+  onDetailChange?: (detail: boolean) => void;
   /** List width (default 340px). */
   listWidth?: string;
 }
-export function MSplit({ detail, listWidth, className, style, ...rest }: MSplitProps) {
+export function MSplit({ detail, defaultDetail = false, onDetailChange, listWidth, className, style, ...rest }: MSplitProps) {
+  const [shown, setShown] = useControllable(detail, defaultDetail, onDetailChange);
   return (
-    <div
-      className={cx('m-split', detail && 'is-detail', className)}
-      style={listWidth ? ({ ...style, '--split-w': listWidth } as CSSProperties) : style}
-      {...rest}
-    />
+    <SplitContext.Provider value={setShown}>
+      <div
+        className={cx('m-split', shown && 'is-detail', className)}
+        style={listWidth ? ({ ...style, '--split-w': listWidth } as CSSProperties) : style}
+        {...rest}
+      />
+    </SplitContext.Provider>
   );
 }
 export interface MSplitListProps extends HTMLAttributes<HTMLElement> {
@@ -448,16 +456,18 @@ export function MSplitList({ header, className, children, ...rest }: MSplitListP
 export interface MSplitItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   active?: boolean;
 }
-export function MSplitItem({ active, className, type = 'button', ...rest }: MSplitItemProps) {
-  return <button type={type} className={cx('m-split-item', active && 'is-active', className)} aria-current={active || undefined} {...rest} />;
+export function MSplitItem({ active, className, type = 'button', onClick, ...rest }: MSplitItemProps) {
+  const setDetail = useContext(SplitContext);
+  return <button type={type} className={cx('m-split-item', active && 'is-active', className)} aria-current={active || undefined} onClick={(e) => { setDetail?.(true); onClick?.(e); }} {...rest} />;
 }
 export function MSplitDetail({ className, ...rest }: HTMLAttributes<HTMLElement>) {
   return <article className={cx('m-split-detail', className)} {...rest} />;
 }
 /** "Back to the list" button, shown on phones only. */
-export function MSplitBack({ className, children = 'Back', type = 'button', ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
+export function MSplitBack({ className, children = 'Back', type = 'button', onClick, ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  const setDetail = useContext(SplitContext);
   return (
-    <button type={type} className={cx('m-btn m-btn-sm m-btn-ghost m-split-back', className)} {...rest}>
+    <button type={type} className={cx('m-btn m-btn-sm m-btn-ghost m-split-back', className)} onClick={(e) => { setDetail?.(false); onClick?.(e); }} {...rest}>
       <MIcon name="arrow-left" /> {children}
     </button>
   );

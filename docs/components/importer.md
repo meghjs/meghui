@@ -15,7 +15,9 @@ when people bring their own spreadsheets of users, products or invoices. It ship
 
 List the `fields` you want and give `onImport`, which receives the checked rows and returns
 `{ created, updated? }`. The wizard matches CSV headers to fields by key, label and `aliases`,
-flags bad values on the review step, and can skip the rows with problems.
+flags bad values on the review step, and can skip the rows with problems. When the import
+finishes, `done` reports `{ rows, result, skipped }`: the rows imported, what `onImport`
+resolved with, and how many invalid rows were skipped.
 
 :::preview
 <div class="m-importer">
@@ -141,12 +143,10 @@ const importUsers: ImporterOptions['onImport'] = async (rows, { onProgress, sign
   onProgress(1);
   return (await res.json()) as { created: number; updated?: number };
 };
-
-function onDone(d: { rows: Record<string, unknown>[] }) { imported.value = d.rows.length; }
 </script>
 
 <template>
-  <MImporter entity="users" :fields="fields" :on-import="importUsers" @done="onDone" />
+  <MImporter entity="users" :fields="fields" :on-import="importUsers" @done="({ rows }) => (imported = rows.length)" />
   <p v-if="imported != null" class="m-text-sm">Imported {{ imported }} users.</p>
 </template>
 ```
@@ -158,7 +158,9 @@ The first step offers a template CSV built from your fields; `templateName` name
 many rows the review shows, and `entity` names the rows in the buttons ("Import 12 users"). The
 instance has `reset()` and `loadText(text, name)`, to start over or import text you already have:
 the `ref` in React, `instance()` in Angular, and `instance()` on a template ref (or the `@ready`
-argument) in Vue.
+argument) in Vue. In React and Vue a changed option (`fields`, `entity`, `maxRows` …) starts the
+wizard again with it, though a new `onImport` function alone does not; in Angular a new `options`
+object does.
 
 ```html tab=html
 <script>
@@ -226,12 +228,12 @@ export class UserImportWizard {
 ```vue tab=vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { MButton, MImporter, type ImportField, type ImporterInstance, type ImporterOptions } from '@meghjs/meghui-vue';
+import { MButton, MImporter, type ImportField, type ImporterOptions } from '@meghjs/meghui-vue';
 
 defineProps<{ fields: ImportField[]; onImport: ImporterOptions['onImport']; pasted: string }>();
 
 // template ref: instance() returns the importer API (null until the script loads)
-const imp = ref<{ instance(): ImporterInstance | null } | null>(null);
+const imp = ref<InstanceType<typeof MImporter> | null>(null);
 const templateRow = { name: 'Lena Park', email: 'lena@example.com', role: 'Editor', joined: '2026-06-01' };
 </script>
 
@@ -351,6 +353,6 @@ async function copyCsv() {
 | Platform | Props / attributes |
 |---|---|
 | HTML | `meghImport(el, options)`: `fields` (`key`, `label`, `required`, `type`: `text` / `email` / `number` / `date` / `enum`, `options`, `aliases`), `onImport`, `entity`, `maxRows`, `templateName`, `templateRow`, `previewRows`. Event `megh:import-done` (`rows`, `result`, `skipped`). API `reset()`, `loadText()`, `step`. Helpers `meghCsv.parse(text, { delimiter, header })`, `meghCsv.stringify(rows, columns, delimiter)`, `meghDownload(data, filename, { type, columns })` |
-| React | `MImporter`: the options above as props, plus `className`, `onDone`; ref has `reset`, `loadText`, `step`. `parseCsv()`, `stringifyCsv()`, `download()` |
+| React | `MImporter`: the options above as props (a changed option starts the wizard again), plus `className`, `onDone` (`{ rows, result, skipped }`); ref has `reset`, `loadText`, `step`. `parseCsv()`, `stringifyCsv()`, `download()` |
 | Angular | `m-importer`: `options` (required; a new object starts the wizard again); output `done` (`{ rows, result, skipped }`); `instance()` signal. `parseCsv()`, `stringifyCsv()`, `meghDownload()` |
-| Vue | `MImporter`: `fields` and `on-import` (required), `entity`, `max-rows`, `template-name`, `template-row`, `preview-rows`; `@done` (`{ rows, result }`), `@ready` (the importer instance); template ref `instance()`. `parseCsv()`, `stringifyCsv()`, `download()` |
+| Vue | `MImporter`: `fields` and `on-import` (required), `entity`, `max-rows`, `template-name`, `template-row`, `preview-rows` (a changed prop starts the wizard again); `@done` (`{ rows, result, skipped }`), `@ready` (the importer instance); template ref `instance()`. `parseCsv()`, `stringifyCsv()`, `download()` |

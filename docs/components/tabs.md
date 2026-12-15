@@ -42,7 +42,7 @@ import { MTabPanel, MTabs, type TabItem } from '@meghjs/meghui-react';
 
 const tabs: TabItem[] = [
   { value: 'overview', label: 'Overview', icon: 'dashboard' },
-  { value: 'logs', label: 'Logs', icon: 'terminal' },
+  { value: 'logs', label: 'Logs', icon: 'terminal', badge: 3 },
   { value: 'env', label: 'Environment' },
 ];
 
@@ -95,7 +95,7 @@ defineProps<{ logLine: string; env: string }>();
 const tab = ref('overview');
 const tabs: TabItem[] = [
   { value: 'overview', label: 'Overview', icon: 'dashboard' },
-  { value: 'logs', label: 'Logs', icon: 'terminal' },
+  { value: 'logs', label: 'Logs', icon: 'terminal', badge: 3 },
   { value: 'env', label: 'Environment' },
 ];
 </script>
@@ -136,23 +136,17 @@ Vue components add arrow-key, Home and End navigation.
 ```
 
 ```tsx tab=react
-// MTabs always draws tab buttons; for page links use the classes.
-const links = [
-  { href: '/settings/profile', label: 'Profile' },
-  { href: '/settings/security', label: 'Security' },
-  { href: '/settings/sessions', label: 'Sessions' },
+import { MTabs, type TabItem } from '@meghjs/meghui-react';
+
+// Items with an href render as links: no panels.
+const tabs: TabItem[] = [
+  { value: 'profile', label: 'Profile', href: '/settings/profile' },
+  { value: 'security', label: 'Security', href: '/settings/security' },
+  { value: 'sessions', label: 'Sessions', href: '/settings/sessions' },
 ];
 
 export function SettingsTabs({ current }: { current: string }) {
-  return (
-    <nav className="m-tabs">
-      {links.map((l) => (
-        <a key={l.href} href={l.href} className={l.href === current ? 'is-active' : undefined} aria-current={l.href === current ? 'page' : undefined}>
-          {l.label}
-        </a>
-      ))}
-    </nav>
-  );
+  return <MTabs items={tabs} value={current} aria-label="Settings" />;
 }
 ```
 
@@ -178,34 +172,31 @@ export class SettingsTabs {
 
 ```vue tab=vue
 <script setup lang="ts">
-// MTabs always draws tab buttons; for page links use the classes.
+import { MTabs, type TabItem } from '@meghjs/meghui-vue';
+
+// Items with an href render as links: no panels.
 defineProps<{ current: string }>();
-const links = [
-  { href: '/settings/profile', label: 'Profile' },
-  { href: '/settings/security', label: 'Security' },
-  { href: '/settings/sessions', label: 'Sessions' },
+const tabs: TabItem[] = [
+  { value: 'profile', label: 'Profile', href: '/settings/profile' },
+  { value: 'security', label: 'Security', href: '/settings/security' },
+  { value: 'sessions', label: 'Sessions', href: '/settings/sessions' },
 ];
 </script>
 
 <template>
-  <nav class="m-tabs">
-    <a
-      v-for="l in links"
-      :key="l.href"
-      :href="l.href"
-      :class="{ 'is-active': l.href === current }"
-      :aria-current="l.href === current ? 'page' : undefined"
-    >{{ l.label }}</a>
-  </nav>
+  <MTabs :model-value="current" :items="tabs" aria-label="Settings" />
 </template>
 ```
+
+When any item has an `href`, the tabs render as `<a>` links and the current one gets
+`aria-current="page"`. There is no tablist and no panels; each link loads its own page.
 
 ## API
 
 | Platform | Props / attributes |
 |---|---|
 | HTML | `nav.m-tabs` of `a` or `button`, `.is-active` (or `aria-selected="true"`); `data-tabs` + `aria-controls` toggles `.m-tab-panel`s |
-| React | `MTabs`: `items` (`value`, `label`, `icon`, `disabled`), `value`, `defaultValue`, `onChange`, `idPrefix`, children `MTabPanel` (`value`) |
+| React | `MTabs`: `items` (`value`, `label`, `icon`, `disabled`, `badge`, `href`), `value`, `defaultValue`, `onChange`, `idPrefix`, children `MTabPanel` (`value`) |
 | Angular | `<m-tabs>`: `items` (`value`, `label`, `icon`, `badge`, `href`), `[(value)]`, `label`; `<m-tab-panel value>` |
-| Vue | `MTabs`: `items` (`value`, `label`, `icon`, `disabled`), `v-model`, `id-prefix`, `@change`, slot `label-<value>`; default slot of `MTabPanel` (`value`) |
+| Vue | `MTabs`: `items` (`value`, `label`, `icon`, `disabled`, `badge`, `href`), `v-model`, `id-prefix`, `@change`, slot `label-<value>`; default slot of `MTabPanel` (`value`) |
 | WPF | `TabControl` / `TabItem` are styled; `megh:Ui.Icon` on a `TabItem` |

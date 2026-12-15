@@ -77,27 +77,34 @@ export class OrderDetails {
 
 ```vue tab=vue
 <script setup lang="ts">
-import { computed, h, type VNodeChild } from 'vue';
+import { computed } from 'vue';
 import { MKv } from '@meghjs/meghui-vue';
 
 interface Order { id: number; customer: string; total: string; items: number; placed: string }
 
 const props = defineProps<{ order: Order }>();
-const rows = computed<Array<[VNodeChild, VNodeChild]>>(() => [
+const rows = computed<Array<[string, string | number]>>(() => [
   ['Customer', props.order.customer],
-  ['Total', h('span', { class: 'm-mono' }, props.order.total)],
-  ['Items', [`${props.order.items} · `, h('a', { href: `/orders/${props.order.id}/items` }, 'view')]],
+  ['Total', props.order.total],
+  ['Items', props.order.items],
   ['Placed', props.order.placed],
 ]);
 </script>
 
 <template>
-  <MKv :items="rows" />
+  <MKv :items="rows">
+    <template #value="{ term, value }">
+      <span v-if="term === 'Total'" class="m-mono">{{ value }}</span>
+      <template v-else-if="term === 'Items'">{{ value }} · <a :href="`/orders/${order.id}/items`">view</a></template>
+      <template v-else>{{ value }}</template>
+    </template>
+  </MKv>
 </template>
 ```
 
 Values wrap anywhere, so long ids and URLs don't push the card wider. In Angular `m-kv` takes plain text
-and numbers; for links or badges in a value, write the `dl.m-kv` markup yourself.
+and numbers; for links or badges in a value, write the `dl.m-kv` markup yourself. In Vue, the `#term` and
+`#value` slots (`{ term, value, index }`) render a pair's label or value.
 
 ## API
 
@@ -106,4 +113,4 @@ and numbers; for links or badges in a value, write the `dl.m-kv` markup yourself
 | HTML | `dl.m-kv` with `dt` / `dd` pairs |
 | React | `MKv`: `items` (`[label, value]` pairs of any node), plus every `<dl>` prop |
 | Angular | `<m-kv>`: `items` (`[string, string \| number]` pairs) |
-| Vue | `MKv`: `items` (`[label, value]` pairs: strings or VNodes made with `h`) |
+| Vue | `MKv`: `items` (`[label, value]` pairs); slots `#term`, `#value` (`{ term, value, index }`) |

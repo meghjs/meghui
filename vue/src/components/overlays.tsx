@@ -129,7 +129,7 @@ export const MModal = defineComponent({
     ...dialogProps,
     size: String as PropType<'sm' | 'lg' | 'xl' | 'full'>,
   },
-  emits: ['update:open'],
+  emits: { 'update:open': (_open: boolean) => true },
   setup(props, { slots, emit }) {
     const open = useVModel<boolean>(props, 'open', emit, false);
     const titleId = useId('m-dlg');
@@ -157,7 +157,7 @@ export const MDrawer = defineComponent({
     side: { type: String as PropType<'right' | 'left' | 'top' | 'bottom'>, default: 'right' },
     size: String as PropType<'lg'>,
   },
-  emits: ['update:open'],
+  emits: { 'update:open': (_open: boolean) => true },
   setup(props, { slots, emit }) {
     const open = useVModel<boolean>(props, 'open', emit, false);
     const titleId = useId('m-drw');
@@ -270,7 +270,7 @@ export const MToast = defineComponent({
   props: {
     type: { type: String as PropType<'info' | 'success' | 'warning' | 'danger'>, default: 'info' },
   },
-  emits: ['close'],
+  emits: { close: () => true },
   setup(props, { slots, emit }) {
     const hasClose = useHasListener('close');
     return () => (
@@ -307,7 +307,7 @@ export const MModalPanel = defineComponent({
     size: String as PropType<'sm' | 'lg' | 'xl'>,
     bodyClass: String,
   },
-  emits: ['close'],
+  emits: { close: () => true },
   setup(props, { slots, emit }) {
     const hasClose = useHasListener('close');
     return () => {

@@ -146,11 +146,11 @@ The React, Angular and Vue components also move between items with the arrow key
 ```
 
 ```tsx tab=react
-import { MButton, MDropdown, MDropdownItem } from '@meghjs/meghui-react';
+import { MDropdown, MDropdownItem } from '@meghjs/meghui-react';
 
 export function RowMenu({ onRename, onDuplicate }: { onRename: () => void; onDuplicate: () => void }) {
   return (
-    <MDropdown align="right" trigger={<MButton iconOnly icon="more" aria-label="More" />}>
+    <MDropdown align="right" icon="more" triggerVariant="icon" caret={false} triggerLabel="More">
       <MDropdownItem icon="edit" shortcut="F2" onClick={onRename}>Rename</MDropdownItem>
       <MDropdownItem icon="copy" shortcut="Ctrl D" onClick={onDuplicate}>Duplicate</MDropdownItem>
     </MDropdown>
@@ -180,16 +180,13 @@ export class RowMenu {
 
 ```vue tab=vue
 <script setup lang="ts">
-import { MButton, MDropdown, MDropdownItem } from '@meghjs/meghui-vue';
+import { MDropdown, MDropdownItem } from '@meghjs/meghui-vue';
 
 const emit = defineEmits<{ rename: []; duplicate: [] }>();
 </script>
 
 <template>
-  <MDropdown align="right">
-    <template #trigger="toggle">
-      <MButton icon-only icon="more" aria-label="More" v-bind="toggle" />
-    </template>
+  <MDropdown align="right" icon="more" trigger-variant="icon" :caret="false" trigger-label="More">
     <MDropdownItem icon="edit" shortcut="F2" @click="emit('rename')">Rename</MDropdownItem>
     <MDropdownItem icon="copy" shortcut="Ctrl D" @click="emit('duplicate')">Duplicate</MDropdownItem>
   </MDropdown>
@@ -208,7 +205,8 @@ const emit = defineEmits<{ rename: []; duplicate: [] }>();
 ```
 
 `.is-up` opens the menu above the button, for triggers near the bottom of the screen (React and Vue `up`,
-Angular `[up]="true"`).
+Angular `[up]="true"`). An icon-only trigger has no text, so give it a `triggerLabel` (Vue `trigger-label`,
+Angular `ariaLabel`) for screen readers.
 
 ## Hover, no JavaScript
 
@@ -288,7 +286,7 @@ Without `data-dropdown` the menu opens on hover or keyboard focus.
 | Platform | Props / attributes |
 |---|---|
 | HTML | `.m-dropdown` (+ `data-dropdown` for click), `.m-dropdown-menu` (`.is-right`, `.is-up`) of `a` / `button` items, `.is-danger`, `.m-menu-label`, `hr`, `kbd` |
-| React | `MDropdown`: `label`, `trigger`, `align`, `up`, `open`, `defaultOpen`, `onOpenChange`, `closeOnSelect`, `hover`, `menuClassName`, `menuStyle`; `MDropdownItem` (`icon`, `danger`, `shortcut`, `href`), `MDropdownLabel`, `MDropdownDivider` |
+| React | `MDropdown`: `label`, `icon`, `triggerVariant` (`default`, `icon`, `ghost`, `primary`, `light`), `caret` (default `true`), `triggerLabel` (the trigger's `aria-label`), `trigger` (a custom element), `align`, `up`, `open`, `defaultOpen`, `onOpenChange`, `closeOnSelect`, `hover`, `menuClassName`, `menuStyle`; `MDropdownItem` (`icon`, `danger`, `shortcut`, `href`), `MDropdownLabel`, `MDropdownDivider` |
 | Angular | `<m-dropdown>`: `label`, `icon`, `ariaLabel`, `align`, `up`, `caret`, `trigger` (`default`, `icon`, `ghost`, `primary`, `light`), `[(open)]`, `hover`, `triggerClass`, `menuStyle`, `block`; `[mDropdownItem]` (`icon`, `shortcut`, `danger`), `[mDropdownLabel]`, `<m-dropdown-divider>`, `[mDropdownTrigger]`, `[mTrigger]` |
-| Vue | `MDropdown`: `label`, `align`, `up`, `v-model:open`, `close-on-select`, `hover`, `menu-class`, `menu-style`; slots `default` (the menu), `label`, `trigger` (gets the toggle props to `v-bind` on your button); `MDropdownItem` (`icon`, `danger`, `shortcut`, `href`, `type`), `MDropdownLabel`, `MDropdownDivider` |
+| Vue | `MDropdown`: `label`, `icon`, `trigger-variant` (`default`, `icon`, `ghost`, `primary`, `light`), `caret` (default `true`), `trigger-label` (the trigger's `aria-label`), `align`, `up`, `v-model:open`, `close-on-select`, `hover`, `menu-class`, `menu-style`; slots `default` (the menu), `label`, `trigger` (gets the toggle props to `v-bind` on your button); `MDropdownItem` (`icon`, `danger`, `shortcut`, `href`, `type`), `MDropdownLabel`, `MDropdownDivider` |
 | WPF | `megh:Ui.DropDown="True"` on a button with a `ContextMenu`; `MenuItem` (`megh:Ui.Icon`, `InputGestureText`), `Megh.MenuItem.Danger`, `Megh.MenuLabel`, `Separator` |

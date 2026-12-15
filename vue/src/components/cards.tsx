@@ -62,7 +62,7 @@ export type MMediaActionProps = ExtractPublicPropTypes<typeof mediaActionProps>;
 export const MMediaAction = defineComponent({
   name: 'MMediaAction',
   props: mediaActionProps,
-  emits: ['update:pressed'],
+  emits: { 'update:pressed': (_pressed: boolean) => true },
   setup(props, { emit }) {
     const pressed = useVModel<boolean>(props, 'pressed', emit, props.defaultPressed);
     return () => h(
@@ -150,7 +150,7 @@ export type MRatingProps = ExtractPublicPropTypes<typeof ratingProps>;
 export const MRating = defineComponent({
   name: 'MRating',
   props: ratingProps,
-  emits: ['update:modelValue', 'change'],
+  emits: { 'update:modelValue': (_value: number) => true, change: (_value: number) => true },
   setup(props, { emit }) {
     const value = useVModel<number>(props, 'modelValue', emit, 0);
     const pick = (n: number) => { value.value = n; emit('change', n); };
@@ -219,12 +219,12 @@ export type MSwatchesProps = ExtractPublicPropTypes<typeof swatchesProps>;
 export const MSwatches = defineComponent({
   name: 'MSwatches',
   props: swatchesProps,
-  emits: ['update:modelValue', 'change'],
+  emits: { 'update:modelValue': (_value: string | null) => true, change: (_value: string | null) => true },
   setup(props, { emit }) {
     const value = useVModel<string | null>(props, 'modelValue', emit, props.defaultValue ?? props.options[0]?.value ?? null);
     return () => h(
       MToggleGroup,
-      { class: 'm-swatches', modelValue: value.value, 'onUpdate:modelValue': (v: string | null) => { value.value = v; }, onChange: (v: string) => emit('change', v) },
+      { class: 'm-swatches', modelValue: value.value, 'onUpdate:modelValue': (v: string | null) => { value.value = v; }, onChange: (v: string | null) => emit('change', v) },
       {
         default: () => props.options.map((o) => (
           <MToggleButton key={o.value} unstyled value={o.value} class="m-swatch-dot" style={{ '--c': o.color }} aria-label={o.label} />

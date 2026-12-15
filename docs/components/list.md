@@ -246,27 +246,28 @@ export class GetStarted {
 
 ```vue tab=vue
 <script setup lang="ts">
-import { h } from 'vue';
 import { MButton, MChecklist, type ChecklistStep } from '@meghjs/meghui-vue';
 
 const emit = defineEmits<{ copyCommand: [] }>();
 
 const steps: ChecklistStep[] = [
   { title: 'Create a workspace', description: 'Shop Events, ap-southeast-5', done: true },
-  {
-    title: 'Start a worker', description: 'Run megh worker:run next to your app.', active: true,
-    action: h(MButton, { variant: 'primary', size: 'sm', onClick: () => emit('copyCommand') }, () => 'Copy command'),
-  },
+  { title: 'Start a worker', description: 'Run megh worker:run next to your app.', active: true },
   { title: 'Invite your team', description: 'Members see jobs, failures and alerts.' },
 ];
 </script>
 
 <template>
-  <MChecklist :items="steps" />
+  <MChecklist :items="steps">
+    <template #action="{ item }">
+      <MButton v-if="item.active" variant="primary" size="sm" @click="emit('copyCommand')">Copy command</MButton>
+    </template>
+  </MChecklist>
 </template>
 ```
 
-Done steps get a tick, the active step is highlighted, and the rest are numbered.
+Done steps get a tick, the active step is highlighted, and the rest are numbered. In Vue, the
+`#description` and `#action` slots (`{ item, index }`) render a step's description or button.
 
 ## API
 
@@ -275,4 +276,4 @@ Done steps get a tick, the active step is highlighted, and the rest are numbered
 | HTML | `ul.m-list`, `li.is-unread`, `a.m-list-link`, `.m-list-meta`; `ol.m-checklist`, `li.is-done` / `.is-active` |
 | React | `MList` (every `<ul>` prop); `MListItem`: `href`, `unread`, `meta`; `MChecklist`: `items` (`title`, `description`, `done`, `active`, `action`) |
 | Angular | `ul[mList]` / `ol[mList]`, `li[mListItem]` (`unread`), `[mListLink]`, `[mListMeta]`; `ol[mChecklist]`, `li[mChecklistItem]`: `title`, `text`, `state` (`done` / `active`) |
-| Vue | `MList`; `MListItem`: `href`, `unread`, `meta` (or `#meta`); `MChecklist`: `items` (`title`, `description`, `done`, `active`, `action`; strings or VNodes made with `h`) |
+| Vue | `MList`; `MListItem`: `href`, `unread`, `meta` (or `#meta`); `MChecklist`: `items` (`title`, `description`, `done`, `active`, `action`); slots `#description`, `#action` (`{ item, index }`) |

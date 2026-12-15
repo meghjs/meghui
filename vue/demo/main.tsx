@@ -53,7 +53,11 @@ const Inner = defineComponent({
   },
 });
 
-createApp(defineComponent({ setup: () => () => <MToaster position="top-right"><MIconSprite /><Inner /></MToaster> })).mount('#app');
+if (location.hash === '#fixes') {
+  void import('./fixes').then(({ runFixes }) => runFixes());
+} else {
+  createApp(defineComponent({ setup: () => () => <MToaster position="top-right"><MIconSprite /><Inner /></MToaster> })).mount('#app');
+}
 
 // #test: drive the page with real DOM events and print what happened (used by the headless check).
 if (location.hash === '#test') {
