@@ -33,32 +33,67 @@ invited, connection lost. Use an alert instead when the message must stay on the
 ```
 
 ```tsx tab=react
-import { MToaster, useToast } from '@meghjs/meghui-react';
+import { MButton, MToaster, useToast } from '@meghjs/meghui-react';
 
-// once, around the app
-<MToaster position="top-right"><App /></MToaster>
+// Once, around the app.
+export function App() {
+  return (
+    <MToaster position="top-right">
+      <InvoiceActions />
+    </MToaster>
+  );
+}
 
-// in a component
-const toast = useToast();
-toast.success('Invoice sent');
-toast.danger('Connection lost', { timeout: 0 });
-toast('New version available', { position: 'bottom-center' });
-
-// outside components, `toast` from the package uses the last mounted <MToaster>
+// Anywhere below it. Outside components, `toast` from the package uses the last mounted <MToaster>.
+function InvoiceActions() {
+  const toast = useToast();
+  return (
+    <>
+      <MButton onClick={() => toast.success('Invoice sent')}>Send</MButton>
+      <MButton onClick={() => toast.danger('Connection lost', { timeout: 0 })}>Go offline</MButton>
+      <MButton onClick={() => toast('New version available', { position: 'bottom-center' })}>Check</MButton>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<!-- once, in the root component's template -->
-<m-toaster position="top-right" />
+```ts tab=angular
+import { Component, inject } from '@angular/core';
+import { MButton, MToaster, ToastService } from '@meghjs/meghui-angular';
 
-<!-- in a component class:
+@Component({
+  selector: 'app-root',
+  imports: [MButton, MToaster],
+  template: `
+    <m-toaster position="top-right" />
+    <button mButton (click)="send()">Send</button>
+    <button mButton (click)="goOffline()">Go offline</button>
+    <button mButton (click)="check()">Check</button>
+  `,
+})
+export class App {
   private readonly toast = inject(ToastService);
-  send() {
-    this.toast.success('Invoice sent');
-    this.toast.danger('Connection lost', { timeout: 0 });
-    this.toast.show('New version available', { position: 'bottom-center' });
-  }
--->
+
+  send() { this.toast.success('Invoice sent'); }
+  goOffline() { this.toast.danger('Connection lost', { timeout: 0 }); }
+  check() { this.toast.show('New version available', { position: 'bottom-center' }); }
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+// InvoiceActions.vue, rendered inside <MToaster position="top-right"> in App.vue.
+// Outside components, `toast` from the package uses the last mounted <MToaster>.
+import { MButton, useToast } from '@meghjs/meghui-vue';
+
+const toast = useToast();
+</script>
+
+<template>
+  <MButton @click="toast.success('Invoice sent')">Send</MButton>
+  <MButton @click="toast.danger('Connection lost', { timeout: 0 })">Go offline</MButton>
+  <MButton @click="toast('New version available', { position: 'bottom-center' })">Check</MButton>
+</template>
 ```
 
 ```csharp tab=wpf
@@ -92,14 +127,47 @@ A toast rendered in place, for a flash message from the server.
 ```
 
 ```tsx tab=react
+import { useState } from 'react';
 import { MToast } from '@meghjs/meghui-react';
 
-<MToast type="success" onClose={() => setFlash(null)}>User invited</MToast>
+export function FlashMessage({ initial }: { initial: string | null }) {
+  const [flash, setFlash] = useState<string | null>(initial);
+  if (!flash) return null;
+  return <MToast type="success" onClose={() => setFlash(null)}>{flash}</MToast>;
+}
 ```
 
-```html tab=angular
-<m-toast type="success">User invited</m-toast>
-<m-toast type="warning" [dismissible]="false">Storage 90% full</m-toast>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MToast } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-flash-message',
+  imports: [MToast],
+  template: `
+    @if (flash(); as message) {
+      <m-toast type="success">{{ message }}</m-toast>
+    }
+    <m-toast type="warning" [dismissible]="false">Storage 90% full</m-toast>
+  `,
+})
+export class FlashMessage {
+  readonly flash = input<string | null>(null);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MToast } from '@meghjs/meghui-vue';
+
+const props = defineProps<{ initial: string | null }>();
+const flash = ref<string | null>(props.initial);
+</script>
+
+<template>
+  <MToast v-if="flash" type="success" @close="flash = null">{{ flash }}</MToast>
+</template>
 ```
 
 ## API
@@ -109,4 +177,5 @@ import { MToast } from '@meghjs/meghui-react';
 | HTML | `meghToast(message, { type, timeout, position })`, `meghToast.position`; `data-toast`, `data-toast-type`, `data-toast-position`; `<body data-toast-position>`; static `m-toast is-static` + `is-success` / `-warning` / `-danger`, `m-toast-close` |
 | React | `MToaster`: `position`, `timeout`, `store`; `useToast()` and `toast`: `(message, { type, timeout, position })`, `.success`, `.warning`, `.danger`, `.dismiss(id)`; `MToast`: `type`, `onClose` |
 | Angular | `m-toaster`: `position`, `timeout`; `ToastService`: `show`, `success`, `warning`, `danger`, `dismiss`, `clear`, `defaultPosition`, `defaultTimeout`; `m-toast`: `type`, `dismissible` |
+| Vue | `MToaster`: `position`, `timeout`, `store`, wraps the app; `useToast()` and `toast`: `(message, { type, timeout, position })`, `.success`, `.warning`, `.danger`, `.dismiss(id)`; `MToast`: `type`, `@close` (shows the ×) |
 | WPF | `MeghToast.Show(message, ToastType, timeout, owner)` returns the toast; `Dismiss()` |

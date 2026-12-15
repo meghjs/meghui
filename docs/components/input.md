@@ -30,40 +30,58 @@ fits the value (`email`, `search`, `number`, `password`).
 import { useState } from 'react';
 import { MField, MInput } from '@meghjs/meghui-react';
 
-const [name, setName] = useState('');
+export function FullNameField() {
+  const [name, setName] = useState<string>('');
 
-<MField label="Full name">
-  <MInput placeholder="Jane Doe" value={name} onChange={(e) => setName(e.target.value)} />
-</MField>
+  return (
+    <MField label="Full name">
+      <MInput placeholder="Jane Doe" value={name} onChange={(e) => setName(e.target.value)} />
+    </MField>
+  );
+}
 ```
 
-```html tab=angular
-<m-field label="Full name" for="name">
-  <input mInput id="name" placeholder="Jane Doe" [(ngModel)]="name" />
-</m-field>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MField, MInput } from '@meghjs/meghui-angular';
 
-<!-- or in a reactive form -->
-<input mInput id="name" placeholder="Jane Doe" formControlName="name" />
+@Component({
+  selector: 'app-full-name-field',
+  imports: [FormsModule, MField, MInput],
+  template: `
+    <m-field label="Full name" for="name">
+      <input mInput id="name" placeholder="Jane Doe" [(ngModel)]="name" />
+    </m-field>
+  `,
+})
+export class FullNameField {
+  protected readonly name = signal('');
+}
 ```
 
 ```vue tab=vue
-<template>
-  <div class="m-field">
-    <label class="m-label" for="name">Full name</label>
-    <input class="m-input" id="name" placeholder="Jane Doe" v-model="name">
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref } from 'vue';
+import { MField, MInput } from '@meghjs/meghui-vue';
+
 const name = ref('');
 </script>
+
+<template>
+  <MField label="Full name">
+    <MInput v-model="name" placeholder="Jane Doe" />
+  </MField>
+</template>
 ```
 
 ```xml tab=wpf
 <TextBlock Style="{StaticResource Megh.Label}" Text="FULL NAME"/>
 <TextBox megh:Ui.Placeholder="Jane Doe" Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}"/>
 ```
+
+In Angular, `input[mInput]` is the native input, so `ngModel`, `formControlName` and `[formControl]`
+all work on it.
 
 ## Sizes
 
@@ -80,15 +98,45 @@ const name = ref('');
 ```
 
 ```tsx tab=react
-<MInput size="sm" placeholder="Small" />
-<MInput placeholder="Default" />
-<MInput size="lg" placeholder="Large" />
+import { MInput } from '@meghjs/meghui-react';
+
+export function InputSizes() {
+  return (
+    <>
+      <MInput size="sm" placeholder="Small" aria-label="Small" />
+      <MInput placeholder="Default" aria-label="Default" />
+      <MInput size="lg" placeholder="Large" aria-label="Large" />
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<input mInput size="sm" placeholder="Small" />
-<input mInput placeholder="Default" />
-<input mInput size="lg" placeholder="Large" />
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MInput } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-input-sizes',
+  imports: [MInput],
+  template: `
+    <input mInput size="sm" placeholder="Small" aria-label="Small" />
+    <input mInput placeholder="Default" aria-label="Default" />
+    <input mInput size="lg" placeholder="Large" aria-label="Large" />
+  `,
+})
+export class InputSizes {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MInput } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MInput size="sm" placeholder="Small" aria-label="Small" />
+  <MInput placeholder="Default" aria-label="Default" />
+  <MInput size="lg" placeholder="Large" aria-label="Large" />
+</template>
 ```
 
 ```xml tab=wpf
@@ -114,13 +162,54 @@ const name = ref('');
 ```
 
 ```tsx tab=react
-<MInput icon="search" type="search" placeholder="Name or queue" value={query} onChange={(e) => setQuery(e.target.value)} />
+import { useState } from 'react';
+import { MField, MInput } from '@meghjs/meghui-react';
+
+export function WorkerSearch() {
+  const [query, setQuery] = useState<string>('');
+
+  return (
+    <MField label="Search workers">
+      <MInput icon="search" type="search" placeholder="Name or queue" value={query} onChange={(e) => setQuery(e.target.value)} />
+    </MField>
+  );
+}
 ```
 
-```html tab=angular
-<m-input-icon icon="search">
-  <input mInput type="search" placeholder="Name or queue" [(ngModel)]="query" />
-</m-input-icon>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MField, MInput, MInputIcon } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-worker-search',
+  imports: [FormsModule, MField, MInput, MInputIcon],
+  template: `
+    <m-field label="Search workers" for="search">
+      <m-input-icon icon="search">
+        <input mInput id="search" type="search" placeholder="Name or queue" [(ngModel)]="query" />
+      </m-input-icon>
+    </m-field>
+  `,
+})
+export class WorkerSearch {
+  protected readonly query = signal('');
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MField, MInput } from '@meghjs/meghui-vue';
+
+const query = ref('');
+</script>
+
+<template>
+  <MField label="Search workers">
+    <MInput v-model="query" icon="search" type="search" placeholder="Name or queue" />
+  </MField>
+</template>
 ```
 
 ```xml tab=wpf
@@ -144,17 +233,58 @@ const name = ref('');
 ```
 
 ```tsx tab=react
-<MInput invalid value="jane@" />
-<MInput valid value="shop-events" />
-<MInput className="m-mono" value="sk_live_4f2a" readOnly />
-<MInput value="Locked" disabled />
+import { useState } from 'react';
+import { MInput } from '@meghjs/meghui-react';
+
+export function InputStates({ apiKey }: { apiKey: string }) {
+  const [email, setEmail] = useState<string>('jane@');
+  const invalid = !/^\S+@\S+\.\S+$/.test(email);
+
+  return (
+    <>
+      <MInput type="email" aria-label="Email" invalid={invalid} valid={!invalid} value={email} onChange={(e) => setEmail(e.target.value)} />
+      <MInput className="m-mono" aria-label="API key" value={apiKey} readOnly />
+      <MInput aria-label="Plan" value="Locked" disabled />
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<input mInput [invalid]="email.invalid" [formControl]="email" />
-<input mInput valid value="shop-events" />
-<input mInput class="m-mono" value="sk_live_4f2a" readonly />
-<input mInput value="Locked" disabled />
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MInput } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-input-states',
+  imports: [ReactiveFormsModule, MInput],
+  template: `
+    <input mInput type="email" aria-label="Email" [formControl]="email" [invalid]="email.invalid" [valid]="email.valid" />
+    <input mInput class="m-mono" aria-label="API key" [value]="apiKey()" readonly />
+    <input mInput aria-label="Plan" value="Locked" disabled />
+  `,
+})
+export class InputStates {
+  readonly apiKey = input.required<string>();
+  protected readonly email = new FormControl('jane@', { nonNullable: true, validators: [Validators.required, Validators.email] });
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { MInput } from '@meghjs/meghui-vue';
+
+defineProps<{ apiKey: string }>();
+const email = ref('jane@');
+const invalid = computed(() => !/^\S+@\S+\.\S+$/.test(email.value));
+</script>
+
+<template>
+  <MInput v-model="email" type="email" aria-label="Email" :invalid="invalid" :valid="!invalid" />
+  <MInput class="m-mono" aria-label="API key" :model-value="apiKey" readonly />
+  <MInput aria-label="Plan" model-value="Locked" disabled />
+</template>
 ```
 
 ```xml tab=wpf
@@ -173,4 +303,5 @@ const name = ref('');
 | HTML | `m-input`, `m-input-sm` / `-lg`, `is-danger`, `is-success`, wrapper `m-input-icon` with an `m-icon` first |
 | React | `MInput`: `size`, `invalid`, `valid`, `icon`, plus every `<input>` prop (`value`, `onChange`, `placeholder`…) |
 | Angular | `input[mInput]`: `size`, `invalid`, `valid`; works with `ngModel` and reactive forms. `m-input-icon`: `icon` |
+| Vue | `MInput`: `v-model` (a number for `type="number"`), `size`, `invalid`, `valid`, `icon`; other attrs and listeners go on the `<input>` |
 | WPF | `TextBox` (styled by default), `megh:Ui.Placeholder`, `megh:Ui.Icon`, `megh:Ui.Size`, `megh:Ui.State` |

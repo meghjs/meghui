@@ -40,33 +40,68 @@ arrives. Match the layout you are waiting for: a circle for an avatar, a title b
 ```tsx tab=react
 import { MCard, MSkeleton } from '@meghjs/meghui-react';
 
-<MCard body aria-busy="true">
-  <div className="m-row m-row-nowrap">
-    <MSkeleton variant="circle" />
-    <div className="m-w-full">
-      <MSkeleton width="40%" />
-      <MSkeleton width="25%" />
-    </div>
-  </div>
-  <MSkeleton variant="title" />
-  <MSkeleton />
-  <MSkeleton width="70%" />
-</MCard>
+export function PostSkeleton() {
+  return (
+    <MCard body aria-busy="true">
+      <div className="m-row m-row-nowrap">
+        <MSkeleton variant="circle" />
+        <div className="m-w-full">
+          <MSkeleton width="40%" />
+          <MSkeleton width="25%" />
+        </div>
+      </div>
+      <MSkeleton variant="title" />
+      <MSkeleton />
+      <MSkeleton width="70%" />
+    </MCard>
+  );
+}
 ```
 
-```html tab=angular
-<m-card body aria-busy="true">
-  <div class="m-row m-row-nowrap">
-    <m-skeleton variant="circle" />
-    <div class="m-w-full">
-      <m-skeleton variant="text" width="40%" />
-      <m-skeleton variant="text" width="25%" />
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MCard, MSkeleton } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-post-skeleton',
+  imports: [MCard, MSkeleton],
+  template: `
+    <m-card body aria-busy="true">
+      <div class="m-row m-row-nowrap">
+        <m-skeleton variant="circle" />
+        <div class="m-w-full">
+          <m-skeleton variant="text" width="40%" />
+          <m-skeleton variant="text" width="25%" />
+        </div>
+      </div>
+      <m-skeleton variant="title" />
+      <m-skeleton variant="text" />
+      <m-skeleton variant="text" width="70%" />
+    </m-card>
+  `,
+})
+export class PostSkeleton {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MCard, MSkeleton } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MCard body aria-busy="true">
+    <div class="m-row m-row-nowrap">
+      <MSkeleton variant="circle" />
+      <div class="m-w-full">
+        <MSkeleton width="40%" />
+        <MSkeleton width="25%" />
+      </div>
     </div>
-  </div>
-  <m-skeleton variant="title" />
-  <m-skeleton variant="text" />
-  <m-skeleton variant="text" width="70%" />
-</m-card>
+    <MSkeleton variant="title" />
+    <MSkeleton />
+    <MSkeleton width="70%" />
+  </MCard>
+</template>
 ```
 
 A bare `m-skeleton` with a height makes a block, for a chart or an image:
@@ -80,3 +115,4 @@ put `aria-busy="true"` on the container while it loads.
 | HTML | `m-skeleton` + `m-skeleton-text` / `-title` / `-circle`; size with `style="width:…"` |
 | React | `variant` (`text` default, `title`, `circle`), `width`, plus every `<span>` prop |
 | Angular | `variant` (`text`, `title`, `circle`), `width` |
+| Vue | `variant` (`text` default, `title`, `circle`), `width` |

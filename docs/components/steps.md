@@ -33,11 +33,39 @@ Steps before the current one are done, the current one is lit, and the rest are 
 ```tsx tab=react
 import { MSteps } from '@meghjs/meghui-react';
 
-<MSteps steps={['Account', 'Database', 'Messaging', 'Deploy']} current={2} />
+const setupSteps = ['Account', 'Database', 'Messaging', 'Deploy'];
+
+export function SetupProgress({ current }: { current: number }) {
+  return <MSteps steps={setupSteps} current={current} />;
+}
 ```
 
-```html tab=angular
-<m-steps [steps]="['Account', 'Database', 'Messaging', 'Deploy']" [current]="2" />
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MSteps } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-setup-progress',
+  imports: [MSteps],
+  template: `<m-steps [steps]="steps" [current]="current()" />`,
+})
+export class SetupProgress {
+  readonly current = input(0);
+  protected readonly steps = ['Account', 'Database', 'Messaging', 'Deploy'];
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MSteps } from '@meghjs/meghui-vue';
+
+defineProps<{ current: number }>();
+const steps = ['Account', 'Database', 'Messaging', 'Deploy'];
+</script>
+
+<template>
+  <MSteps :steps="steps" :current="current" />
+</template>
 ```
 
 ```xml tab=wpf
@@ -59,4 +87,5 @@ import { MSteps } from '@meghjs/meghui-react';
 | HTML | `ol.m-steps` of `li`, `.is-done`, `.is-active` |
 | React | `MSteps`: `steps`, `current`, plus `<ol>` props |
 | Angular | `<m-steps>`: `steps`, `current` |
+| Vue | `MSteps`: `steps`, `current` |
 | WPF | `megh:Steps` (an `ItemsControl`): `Current`, items or `ItemsSource` |

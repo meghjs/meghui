@@ -34,37 +34,65 @@ It is still a real `<input type="file">`, so it posts with the form.
 ```
 
 ```tsx tab=react
+import { useState } from 'react';
 import { MDropzone } from '@meghjs/meghui-react';
 
-<MDropzone accept=".csv" name="customers" onFiles={(files) => setFile(files[0])}>
-  <span><strong>Drop a CSV here</strong> or click to choose one</span>
-  <span className="m-text-xs m-mono">.csv up to 10 MB</span>
-</MDropzone>
+export function CustomerImport() {
+  const [file, setFile] = useState<File | null>(null);
+
+  return (
+    <>
+      <MDropzone accept=".csv" name="customers" onFiles={(files) => setFile(files[0] ?? null)}>
+        <span><strong>Drop a CSV here</strong> or click to choose one</span>
+        <span className="m-text-xs m-mono">.csv up to 10 MB</span>
+      </MDropzone>
+      {file && <p className="m-help">{file.name}</p>}
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-dropzone accept=".csv" name="customers" title="Drop a CSV here" text="or click to choose one"
-  hint=".csv up to 10 MB" (files)="file.set($event[0])" />
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { MDropzone } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-customer-import',
+  imports: [MDropzone],
+  template: `
+    <m-dropzone accept=".csv" name="customers" title="Drop a CSV here" text="or click to choose one"
+      hint=".csv up to 10 MB" (files)="file.set($event[0] ?? null)" />
+    @if (file(); as f) { <p class="m-help">{{ f.name }}</p> }
+  `,
+})
+export class CustomerImport {
+  protected readonly file = signal<File | null>(null);
+}
 ```
 
 ```vue tab=vue
-<template>
-  <label class="m-dropzone">
-    <svg class="m-icon"><use href="#i-upload"/></svg>
-    <span><strong>Drop a CSV here</strong> or click to choose one</span>
-    <span class="m-text-xs m-mono">.csv up to 10 MB</span>
-    <input type="file" name="customers" accept=".csv" @change="file = ($event.target as HTMLInputElement).files?.[0]">
-  </label>
-</template>
-
 <script setup lang="ts">
 import { ref } from 'vue';
-const file = ref<File>();
+import { MDropzone } from '@meghjs/meghui-vue';
+
+const file = ref<File | null>(null);
+
+function onFiles(files: File[]) {
+  file.value = files[0] ?? null;
+}
 </script>
+
+<template>
+  <MDropzone accept=".csv" name="customers" @files="onFiles">
+    <span><strong>Drop a CSV here</strong> or click to choose one</span>
+    <span class="m-text-xs m-mono">.csv up to 10 MB</span>
+  </MDropzone>
+  <p v-if="file" class="m-help">{{ file.name }}</p>
+</template>
 ```
 
-The React and Angular components add `is-dragover` while a file is over the zone and hand you the
-picked or dropped files.
+The React, Angular and Vue components add `is-dragover` while a file is over the zone and hand you
+the picked or dropped files.
 
 ## Compact, several files
 
@@ -84,16 +112,58 @@ picked or dropped files.
 ```
 
 ```tsx tab=react
-<MDropzone compact icon="paperclip" multiple name="attachments" onFiles={setAttachments}>
-  <span><strong>Attach files</strong> <span className="m-text-sm">up to 3, 2 MB each</span></span>
-</MDropzone>
+import { useState } from 'react';
+import { MDropzone } from '@meghjs/meghui-react';
+
+export function Attachments() {
+  const [attachments, setAttachments] = useState<File[]>([]);
+
+  return (
+    <>
+      <MDropzone compact icon="paperclip" multiple name="attachments" onFiles={setAttachments}>
+        <span><strong>Attach files</strong> <span className="m-text-sm">up to 3, 2 MB each</span></span>
+      </MDropzone>
+      <p className="m-help">{attachments.length} attached</p>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-dropzone icon="paperclip" multiple name="attachments" title="Attach files" text="up to 3, 2 MB each"
-  (files)="attachments.set($event)" />
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { MDropzone } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-attachments',
+  imports: [MDropzone],
+  template: `
+    <m-dropzone icon="paperclip" multiple name="attachments" title="Attach files" text="up to 3, 2 MB each"
+      (files)="attachments.set($event)" />
+    <p class="m-help">{{ attachments().length }} attached</p>
+  `,
+})
+export class Attachments {
+  protected readonly attachments = signal<File[]>([]);
+}
 ```
 
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MDropzone } from '@meghjs/meghui-vue';
+
+const attachments = ref<File[]>([]);
+</script>
+
+<template>
+  <MDropzone compact icon="paperclip" multiple name="attachments" @files="attachments = $event">
+    <span><strong>Attach files</strong> <span class="m-text-sm">up to 3, 2 MB each</span></span>
+  </MDropzone>
+  <p class="m-help">{{ attachments.length }} attached</p>
+</template>
+```
+
+Angular has no compact input: its `m-dropzone` always renders the full-size zone.
 For upload progress, retries and a file list, wrap the dropzone in the [uploader](uploader.html) (`[data-uploader]`).
 
 ## API
@@ -103,3 +173,4 @@ For upload progress, retries and a file list, wrap the dropzone in the [uploader
 | HTML | `label.m-dropzone` around an `m-icon`, text and `input[type=file]`; `is-compact`, `is-dragover` |
 | React | `MDropzone`: `icon` (default `upload`), `compact`, `accept`, `multiple`, `name`, `onFiles`; children are the text |
 | Angular | `m-dropzone`: `icon`, `title`, `text`, `hint`, `accept`, `multiple`, `name`, `(files)` |
+| Vue | `MDropzone`: `icon` (default `upload`), `compact`, `accept`, `multiple`, `name`; `@files` (`File[]`); the default slot is the text |

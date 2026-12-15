@@ -34,23 +34,62 @@ a job or a deploy. Colour a dot to mark a success, a failure or a step that hasn
 ```
 
 ```tsx tab=react
-import { MTimeline } from '@meghjs/meghui-react';
+import { MTimeline, type TimelineEntry } from '@meghjs/meghui-react';
 
-<MTimeline as="ul" items={[
-  { time: '12:04:11', content: <><strong className="m-text-strong">OrderPlaced</strong> <span className="m-muted">on web-2</span></>, className: 'is-success' },
-  { time: '12:04:12', content: <><strong className="m-text-strong">ClearCatalogCache</strong> <span className="m-muted">on 2 replicas</span></> },
-  { time: '12:04:14', content: <><strong className="m-text-strong">SendReceipt</strong> <span className="m-muted">failed, retrying</span></>, className: 'is-danger' },
-  { time: 'pending', content: <span className="m-muted">BuildReport</span>, className: 'is-muted' },
-]} />
+interface OrderEvent { time: string; name: string; note: string; tone?: 'success' | 'danger' | 'muted' }
+
+export function OrderTimeline({ events }: { events: OrderEvent[] }) {
+  const items: TimelineEntry[] = events.map((e) => ({
+    time: e.time,
+    content: <><strong className="m-text-strong">{e.name}</strong> <span className="m-muted">{e.note}</span></>,
+    className: e.tone && `is-${e.tone}`,
+  }));
+  return <MTimeline as="ul" items={items} />;
+}
 ```
 
-```html tab=angular
-<ul mTimeline>
-  <li mTimelineItem time="12:04:11" tone="success"><strong class="m-text-strong">OrderPlaced</strong> <span class="m-muted">on web-2</span></li>
-  <li mTimelineItem time="12:04:12"><strong class="m-text-strong">ClearCatalogCache</strong> <span class="m-muted">on 2 replicas</span></li>
-  <li mTimelineItem time="12:04:14" tone="danger"><strong class="m-text-strong">SendReceipt</strong> <span class="m-muted">failed, retrying</span></li>
-  <li mTimelineItem time="pending" tone="muted"><span class="m-muted">BuildReport</span></li>
-</ul>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MTimeline, MTimelineItem } from '@meghjs/meghui-angular';
+
+interface OrderEvent { time: string; name: string; note: string; tone?: 'success' | 'danger' | 'muted' }
+
+@Component({
+  selector: 'app-order-timeline',
+  imports: [MTimeline, MTimelineItem],
+  template: `
+    <ul mTimeline>
+      @for (e of events(); track $index) {
+        <li mTimelineItem [time]="e.time" [tone]="e.tone">
+          <strong class="m-text-strong">{{ e.name }}</strong> <span class="m-muted">{{ e.note }}</span>
+        </li>
+      }
+    </ul>
+  `,
+})
+export class OrderTimeline {
+  readonly events = input<OrderEvent[]>([]);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { computed, h } from 'vue';
+import { MTimeline, type TimelineEntry } from '@meghjs/meghui-vue';
+
+interface OrderEvent { time: string; name: string; note: string; tone?: 'success' | 'danger' | 'muted' }
+
+const props = defineProps<{ events: OrderEvent[] }>();
+const items = computed<TimelineEntry[]>(() => props.events.map((e) => ({
+  time: e.time,
+  content: [h('strong', { class: 'm-text-strong' }, e.name), ' ', h('span', { class: 'm-muted' }, e.note)],
+  className: e.tone && `is-${e.tone}`,
+})));
+</script>
+
+<template>
+  <MTimeline as="ul" :items="items" />
+</template>
 ```
 
 ```xml tab=wpf
@@ -62,7 +101,7 @@ import { MTimeline } from '@meghjs/meghui-react';
 </megh:Timeline>
 ```
 
-Use an `ol` when the order matters (an audit log), a `ul` for a feed. React's `MTimeline` renders an `ol`
+Use an `ol` when the order matters (an audit log), a `ul` for a feed. `MTimeline` (React and Vue) renders an `ol`
 unless you pass `as="ul"`.
 
 ## API
@@ -72,4 +111,5 @@ unless you pass `as="ul"`.
 | HTML | `ul.m-timeline` or `ol.m-timeline`; `li.is-success` / `.is-danger` / `.is-muted`; `.m-timeline-time` |
 | React | `MTimeline`: `items` (`time`, `content`, `className`), `as` (`ol` / `ul`) |
 | Angular | `ul[mTimeline]` / `ol[mTimeline]`; `li[mTimelineItem]`: `time`, `tone` |
+| Vue | `MTimeline`: `items` (`time`, `content`, `className`; strings or VNodes made with `h`), `as` (`ol` / `ul`) |
 | WPF | `Timeline`; `TimelineItem`: `Header` (the time), `Tone` (`Default` / `Success` / `Danger` / `Muted`), content |

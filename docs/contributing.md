@@ -15,13 +15,14 @@ an npm-workspaces monorepo managed with Lerna.
 | `html/` | `@meghjs/meghui` | **Source of truth**: `scss/` builds `megh-ui-future.css`; `index.html` is the showcase and holds the icon sprite |
 | `react/` | `@meghjs/meghui-react` | Built with `tsc` to `dist/` |
 | `angular/` | `@meghjs/meghui-angular` | Built with ng-packagr; published from `dist/` |
+| `vue/` | `@meghjs/meghui-vue` | Vue 3 render functions in TSX, built with `tsc` to `dist/`; `vue/PORTING.md` maps React patterns to Vue |
 | `xaml/` | `MeghJs.MeghUI` (NuGet) | .NET 10 WPF library + gallery sample |
-| `shared/` | — | `core.ts`: framework-neutral logic copied into React and Angular |
+| `shared/` | — | `core.ts`: framework-neutral logic copied into React, Angular and Vue |
 | `docs/` | — | This site (Markdown) |
 
 Some files are **generated** and never edited by hand:
 
-- `react/src/{styles,core,vendor}` and `angular/src/lib/{styles,core,vendor}` come from `html/`
+- `react/src/{styles,core,vendor}`, `vue/src/{styles,core,vendor}` and `angular/src/lib/{styles,core,vendor}` come from `html/`
   and `shared/core.ts`: run `npm run sync`.
 - `html/megh-icons.svg` comes from `html/index.html`: `node html/build-sprite.mjs`.
 - `xaml/src/MeghUI/Themes/{Dark,Light,Icons,Logo}.xaml` come from `xaml/build-*.mjs`:
@@ -31,17 +32,19 @@ Some files are **generated** and never edited by hand:
 
 ```sh
 npm install              # every workspace, from the root
-npm run sync             # copy the HTML kit into React and Angular
+npm run sync             # copy the HTML kit into React, Angular and Vue
 npm run build            # build every package
 npm run typecheck        # typecheck every package
 npm run docs             # build this site into _site/
 npm run demo -w @meghjs/meghui-react      # React demo on :5181
 npm run demo -w @meghjs/meghui-angular    # Angular demo on :5191
+npm run demo -w @meghjs/meghui-vue        # Vue demo (also demo/template.html: the kit from templates)
+npm test -w @meghjs/meghui-vue            # server-renders every Vue component, type-checks a sample SFC
 npm run gallery -w meghui-xaml            # WPF gallery
 ```
 
 A change to a component usually goes: edit the SCSS (and `index.html` for the showcase), run
-`npm run sync`, update the React and Angular components if the markup changed, and update the XAML
+`npm run sync`, update the React, Angular and Vue components if the markup changed, and update the XAML
 styles if the look changed.
 
 ## Versions
@@ -94,3 +97,13 @@ The `:::preview` block is rendered as live HTML with the kit's CSS and script. B
 fences tagged `tab=html|react|angular|vue|wpf` become one tabbed block. A missing `vue` tab is
 generated from the HTML one; a missing `wpf` tab says the component isn't in the WPF kit yet.
 The chosen platform carries across every page.
+
+The React, Angular and Vue tabs are complete files, and they are compiled against the packages:
+
+```sh
+npm run build -w @meghjs/meghui-angular -w @meghjs/meghui-vue   # the checker reads their dist/
+npm run docs:check                     # every page; or: node scripts/check-examples.mjs button modal
+```
+
+React goes through `tsc`, Vue through `vue-tsc` and Angular through `ngc` with `strictTemplates`,
+so a wrong prop, event, slot or template binding fails the check.

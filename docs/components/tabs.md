@@ -32,35 +32,81 @@ tab has a glowing underline. Use tabs with panels inside one page, or as links b
   <button role="tab" aria-selected="false" aria-controls="tab-env">Environment</button>
 </nav>
 <div class="m-tab-panel" id="tab-overview" role="tabpanel">4 web replicas and 1 worker are running.</div>
-<div class="m-tab-panel" id="tab-logs" role="tabpanel" hidden>…</div>
-<div class="m-tab-panel" id="tab-env" role="tabpanel" hidden>…</div>
+<div class="m-tab-panel" id="tab-logs" role="tabpanel" hidden><span class="m-mono m-text-sm">[12:04:11] worker started</span></div>
+<div class="m-tab-panel" id="tab-env" role="tabpanel" hidden><span class="m-mono m-text-sm">NODE_ENV=production</span></div>
 ```
 
 ```tsx tab=react
-import { MTabPanel, MTabs } from '@meghjs/meghui-react';
+import { useState } from 'react';
+import { MTabPanel, MTabs, type TabItem } from '@meghjs/meghui-react';
 
-<MTabs
-  items={[
-    { value: 'overview', label: 'Overview', icon: 'dashboard' },
-    { value: 'logs', label: 'Logs', icon: 'terminal' },
-    { value: 'env', label: 'Environment' },
-  ]}
-  value={tab}
-  onChange={setTab}
->
-  <MTabPanel value="overview">4 web replicas and 1 worker are running.</MTabPanel>
-  <MTabPanel value="logs">…</MTabPanel>
-  <MTabPanel value="env">…</MTabPanel>
-</MTabs>
+const tabs: TabItem[] = [
+  { value: 'overview', label: 'Overview', icon: 'dashboard' },
+  { value: 'logs', label: 'Logs', icon: 'terminal' },
+  { value: 'env', label: 'Environment' },
+];
+
+export function JobTabs({ logLine, env }: { logLine: string; env: string }) {
+  const [tab, setTab] = useState('overview');
+
+  return (
+    <MTabs items={tabs} value={tab} onChange={setTab} aria-label="Job">
+      <MTabPanel value="overview">4 web replicas and 1 worker are running.</MTabPanel>
+      <MTabPanel value="logs"><span className="m-mono m-text-sm">{logLine}</span></MTabPanel>
+      <MTabPanel value="env"><span className="m-mono m-text-sm">{env}</span></MTabPanel>
+    </MTabs>
+  );
+}
 ```
 
-```html tab=angular
-<!-- tabs = [{ value: 'overview', label: 'Overview', icon: 'dashboard' }, { value: 'logs', label: 'Logs', badge: 3 }, …] -->
-<m-tabs [items]="tabs" [(value)]="tab" label="Job">
-  <m-tab-panel value="overview">4 web replicas and 1 worker are running.</m-tab-panel>
-  <m-tab-panel value="logs">…</m-tab-panel>
-  <m-tab-panel value="env">…</m-tab-panel>
-</m-tabs>
+```ts tab=angular
+import { Component, input, signal } from '@angular/core';
+import { MTabPanel, MTabs, type TabItem } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-job-tabs',
+  imports: [MTabPanel, MTabs],
+  template: `
+    <m-tabs [items]="tabs" [(value)]="tab" label="Job">
+      <m-tab-panel value="overview">4 web replicas and 1 worker are running.</m-tab-panel>
+      <m-tab-panel value="logs"><span class="m-mono m-text-sm">{{ logLine() }}</span></m-tab-panel>
+      <m-tab-panel value="env"><span class="m-mono m-text-sm">{{ env() }}</span></m-tab-panel>
+    </m-tabs>
+  `,
+})
+export class JobTabs {
+  readonly logLine = input('');
+  readonly env = input('');
+  protected readonly tab = signal<string | undefined>('overview');
+  protected readonly tabs: TabItem[] = [
+    { value: 'overview', label: 'Overview', icon: 'dashboard' },
+    { value: 'logs', label: 'Logs', icon: 'terminal', badge: 3 },
+    { value: 'env', label: 'Environment' },
+  ];
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MTabPanel, MTabs, type TabItem } from '@meghjs/meghui-vue';
+
+defineProps<{ logLine: string; env: string }>();
+const tab = ref('overview');
+const tabs: TabItem[] = [
+  { value: 'overview', label: 'Overview', icon: 'dashboard' },
+  { value: 'logs', label: 'Logs', icon: 'terminal' },
+  { value: 'env', label: 'Environment' },
+];
+</script>
+
+<template>
+  <MTabs v-model="tab" :items="tabs" aria-label="Job">
+    <MTabPanel value="overview">4 web replicas and 1 worker are running.</MTabPanel>
+    <MTabPanel value="logs"><span class="m-mono m-text-sm">{{ logLine }}</span></MTabPanel>
+    <MTabPanel value="env"><span class="m-mono m-text-sm">{{ env }}</span></MTabPanel>
+  </MTabs>
+</template>
 ```
 
 ```xml tab=wpf
@@ -71,8 +117,8 @@ import { MTabPanel, MTabs } from '@meghjs/meghui-react';
 </TabControl>
 ```
 
-In HTML, `data-tabs` shows the panel named by the clicked tab's `aria-controls`. The React and Angular
-components add arrow-key, Home and End navigation.
+In HTML, `data-tabs` shows the panel named by the clicked tab's `aria-controls`. The React, Angular and
+Vue components add arrow-key, Home and End navigation.
 
 ## Link tabs
 
@@ -91,18 +137,67 @@ components add arrow-key, Home and End navigation.
 
 ```tsx tab=react
 // MTabs always draws tab buttons; for page links use the classes.
-<nav className="m-tabs">
-  <a href="/settings/profile" className="is-active" aria-current="page">Profile</a>
-  <a href="/settings/security">Security</a>
-</nav>
+const links = [
+  { href: '/settings/profile', label: 'Profile' },
+  { href: '/settings/security', label: 'Security' },
+  { href: '/settings/sessions', label: 'Sessions' },
+];
+
+export function SettingsTabs({ current }: { current: string }) {
+  return (
+    <nav className="m-tabs">
+      {links.map((l) => (
+        <a key={l.href} href={l.href} className={l.href === current ? 'is-active' : undefined} aria-current={l.href === current ? 'page' : undefined}>
+          {l.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
 ```
 
-```html tab=angular
-<!-- items with an href render as links: no panels -->
-<m-tabs [items]="[
-  { value: 'profile', label: 'Profile', href: '/settings/profile' },
-  { value: 'security', label: 'Security', href: '/settings/security' }
-]" value="profile" />
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MTabs, type TabItem } from '@meghjs/meghui-angular';
+
+// Items with an href render as links: no panels.
+@Component({
+  selector: 'app-settings-tabs',
+  imports: [MTabs],
+  template: `<m-tabs [items]="tabs" [value]="current()" label="Settings" />`,
+})
+export class SettingsTabs {
+  readonly current = input('profile');
+  protected readonly tabs: TabItem[] = [
+    { value: 'profile', label: 'Profile', href: '/settings/profile' },
+    { value: 'security', label: 'Security', href: '/settings/security' },
+    { value: 'sessions', label: 'Sessions', href: '/settings/sessions' },
+  ];
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+// MTabs always draws tab buttons; for page links use the classes.
+defineProps<{ current: string }>();
+const links = [
+  { href: '/settings/profile', label: 'Profile' },
+  { href: '/settings/security', label: 'Security' },
+  { href: '/settings/sessions', label: 'Sessions' },
+];
+</script>
+
+<template>
+  <nav class="m-tabs">
+    <a
+      v-for="l in links"
+      :key="l.href"
+      :href="l.href"
+      :class="{ 'is-active': l.href === current }"
+      :aria-current="l.href === current ? 'page' : undefined"
+    >{{ l.label }}</a>
+  </nav>
+</template>
 ```
 
 ## API
@@ -112,4 +207,5 @@ components add arrow-key, Home and End navigation.
 | HTML | `nav.m-tabs` of `a` or `button`, `.is-active` (or `aria-selected="true"`); `data-tabs` + `aria-controls` toggles `.m-tab-panel`s |
 | React | `MTabs`: `items` (`value`, `label`, `icon`, `disabled`), `value`, `defaultValue`, `onChange`, `idPrefix`, children `MTabPanel` (`value`) |
 | Angular | `<m-tabs>`: `items` (`value`, `label`, `icon`, `badge`, `href`), `[(value)]`, `label`; `<m-tab-panel value>` |
+| Vue | `MTabs`: `items` (`value`, `label`, `icon`, `disabled`), `v-model`, `id-prefix`, `@change`, slot `label-<value>`; default slot of `MTabPanel` (`value`) |
 | WPF | `TabControl` / `TabItem` are styled; `megh:Ui.Icon` on a `TabItem` |

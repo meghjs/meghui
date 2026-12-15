@@ -22,3 +22,4 @@ artifacts/
 
 # docs site build
 _site/
+.docs-check/

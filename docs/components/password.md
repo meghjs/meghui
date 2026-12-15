@@ -29,17 +29,52 @@ as you type. Use the meter and rules where people choose a new password, and the
 ```
 
 ```tsx tab=react
+import { useState } from 'react';
 import { MField, MPasswordInput } from '@meghjs/meghui-react';
 
-<MField label="Password">
-  <MPasswordInput autoComplete="current-password" value={password} onChange={setPassword} />
-</MField>
+export function SignInPassword() {
+  const [password, setPassword] = useState<string>('');
+
+  return (
+    <MField label="Password">
+      <MPasswordInput name="password" autoComplete="current-password" value={password} onChange={setPassword} required />
+    </MField>
+  );
+}
 ```
 
-```html tab=angular
-<m-field label="Password" for="password">
-  <m-password-input id="password" name="password" [(ngModel)]="password" />
-</m-field>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MField, MPasswordInput } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-sign-in-password',
+  imports: [FormsModule, MField, MPasswordInput],
+  template: `
+    <m-field label="Password" for="password">
+      <m-password-input id="password" name="password" required [(ngModel)]="password" />
+    </m-field>
+  `,
+})
+export class SignInPassword {
+  protected readonly password = signal<string>('');
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MField, MPasswordInput } from '@meghjs/meghui-vue';
+
+const password = ref<string>('');
+</script>
+
+<template>
+  <MField label="Password">
+    <MPasswordInput v-model="password" name="password" autocomplete="current-password" required />
+  </MField>
+</template>
 ```
 
 ```xml tab=wpf
@@ -62,7 +97,9 @@ The button flips the input between `password` and `text` and updates `aria-press
 ```html tab=html
 <div class="m-input-action">
   <input class="m-input" id="new-pass" type="password" autocomplete="new-password" data-strength="pass-meter">
-  <button type="button" class="m-input-action-btn" data-reveal aria-pressed="false" aria-label="Show password" aria-controls="new-pass">…</button>
+  <button type="button" class="m-input-action-btn" data-reveal aria-pressed="false" aria-label="Show password" aria-controls="new-pass">
+    <svg class="m-icon m-icon-on"><use href="#i-eye"/></svg><svg class="m-icon m-icon-off"><use href="#i-eye-off"/></svg>
+  </button>
 </div>
 <div>
   <div class="m-strength" id="pass-meter" data-level="0"><i></i><i></i><i></i><i></i></div>
@@ -77,7 +114,8 @@ The button flips the input between `password` and `text` and updates `aria-press
 ```
 
 ```tsx tab=react
-import type { PasswordRuleItem } from '@meghjs/meghui-react';
+import { useState } from 'react';
+import { MField, MPasswordInput, type PasswordRuleItem } from '@meghjs/meghui-react';
 
 const rules: PasswordRuleItem[] = [
   { rule: 'length:8', label: '8+ characters' },
@@ -86,16 +124,61 @@ const rules: PasswordRuleItem[] = [
   { rule: 'symbol', label: 'A symbol' },
 ];
 
-<MField label="New password">
-  <MPasswordInput autoComplete="new-password" value={password} onChange={setPassword} strength rules={rules} />
-</MField>
+export function NewPassword() {
+  const [password, setPassword] = useState<string>('');
+
+  return (
+    <MField label="New password">
+      <MPasswordInput autoComplete="new-password" value={password} onChange={setPassword} strength rules={rules} />
+    </MField>
+  );
+}
 ```
 
-```html tab=angular
-<!-- rules = [{ rule: 'length:8', text: '8+ characters' }, { rule: 'upper', text: 'An uppercase letter' }, …] -->
-<m-field label="New password" for="new-pass">
-  <m-password-input id="new-pass" autocomplete="new-password" [(ngModel)]="password" strength [rules]="rules" />
-</m-field>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MField, MPasswordInput, type PasswordRuleItem } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-new-password',
+  imports: [FormsModule, MField, MPasswordInput],
+  template: `
+    <m-field label="New password" for="new-pass">
+      <m-password-input id="new-pass" name="password" autocomplete="new-password" [(ngModel)]="password" strength [rules]="rules" />
+    </m-field>
+  `,
+})
+export class NewPassword {
+  protected readonly password = signal<string>('');
+  protected readonly rules: PasswordRuleItem[] = [
+    { rule: 'length:8', text: '8+ characters' },
+    { rule: 'upper', text: 'An uppercase letter' },
+    { rule: 'number', text: 'A number' },
+    { rule: 'symbol', text: 'A symbol' },
+  ];
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MField, MPasswordInput, type PasswordRuleItem } from '@meghjs/meghui-vue';
+
+const password = ref<string>('');
+const rules: PasswordRuleItem[] = [
+  { rule: 'length:8', label: '8+ characters' },
+  { rule: 'upper', label: 'An uppercase letter' },
+  { rule: 'number', label: 'A number' },
+  { rule: 'symbol', label: 'A symbol' },
+];
+</script>
+
+<template>
+  <MField label="New password">
+    <MPasswordInput v-model="password" autocomplete="new-password" strength :rules="rules" />
+  </MField>
+</template>
 ```
 
 The meter has four levels (Weak, Fair, Good, Strong). Rules are `length:N`, `upper`, `lower`, `number`,
@@ -123,21 +206,90 @@ The meter has four levels (Weak, Fair, Good, Strong). Rules are `length:N`, `upp
 ```
 
 ```tsx tab=react
-import { MReqList } from '@meghjs/meghui-react';
+import { useState } from 'react';
+import { MField, MPasswordInput, MReqList, type PasswordRuleItem } from '@meghjs/meghui-react';
 
-<MReqList stacked value={password} matchValue={confirm} rules={[
+const rules: PasswordRuleItem[] = [
   { rule: 'length:8', label: 'At least 8 characters' },
   { rule: 'match', label: 'Both passwords match' },
-]} />
+];
+
+export function SetPassword() {
+  const [password, setPassword] = useState<string>('');
+  const [confirm, setConfirm] = useState<string>('');
+
+  return (
+    <>
+      <MField label="New password">
+        <MPasswordInput autoComplete="new-password" value={password} onChange={setPassword} />
+      </MField>
+      <MField label="Confirm">
+        <MPasswordInput autoComplete="new-password" value={confirm} onChange={setConfirm} />
+        <MReqList stacked value={password} matchValue={confirm} rules={rules} />
+      </MField>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<!-- rules = [{ rule: 'length:8', text: 'At least 8 characters' }, { rule: 'match', text: 'Both passwords match' }] -->
-<m-req-list stacked [rules]="rules" [value]="password" [matchValue]="confirm" />
+```ts tab=angular
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MField, MPasswordInput, MReqList, type PasswordRuleItem } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-set-password',
+  imports: [ReactiveFormsModule, MField, MPasswordInput, MReqList],
+  template: `
+    <form [formGroup]="form">
+      <m-field label="New password" for="new-pass">
+        <m-password-input id="new-pass" autocomplete="new-password" formControlName="password" />
+      </m-field>
+      <m-field label="Confirm" for="confirm-pass">
+        <m-password-input id="confirm-pass" autocomplete="new-password" formControlName="confirm" />
+        <m-req-list stacked [rules]="rules" [value]="form.controls.password.value" [matchValue]="form.controls.confirm.value" />
+      </m-field>
+    </form>
+  `,
+})
+export class SetPassword {
+  protected readonly form = new FormGroup({
+    password: new FormControl('', { nonNullable: true }),
+    confirm: new FormControl('', { nonNullable: true }),
+  });
+  protected readonly rules: PasswordRuleItem[] = [
+    { rule: 'length:8', text: 'At least 8 characters' },
+    { rule: 'match', text: 'Both passwords match' },
+  ];
+}
 ```
 
-In React and Angular the `match` rule compares with `matchValue`. `MStrength` / `<m-strength>` is the
-meter on its own.
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MField, MPasswordInput, MReqList, type PasswordRuleItem } from '@meghjs/meghui-vue';
+
+const password = ref<string>('');
+const confirm = ref<string>('');
+const rules: PasswordRuleItem[] = [
+  { rule: 'length:8', label: 'At least 8 characters' },
+  { rule: 'match', label: 'Both passwords match' },
+];
+</script>
+
+<template>
+  <MField label="New password">
+    <MPasswordInput v-model="password" autocomplete="new-password" />
+  </MField>
+  <MField label="Confirm">
+    <MPasswordInput v-model="confirm" autocomplete="new-password" />
+    <MReqList stacked :value="password" :match-value="confirm" :rules="rules" />
+  </MField>
+</template>
+```
+
+In React, Angular and Vue the `match` rule compares with `matchValue`. `MStrength` / `<m-strength>` is
+the meter on its own.
 
 ## API
 
@@ -146,4 +298,5 @@ meter on its own.
 | HTML | `.m-input-action` + `.m-input-action-btn[data-reveal]` (`.m-icon-on` / `.m-icon-off`); `input[data-strength="meter-id"]` + `.m-strength[data-level]` and `[data-strength-text]`; `.m-req-list[data-rules-for="input-id"]` (`.is-stacked`) with `li[data-rule]` |
 | React | `MPasswordInput`: `value`, `defaultValue`, `onChange(value, e)`, `strength`, `rules` (`{ rule, label }`), `matchValue`, `invalid`, plus every `<input>` prop; `MStrength` (`value`); `MReqList` (`value`, `rules`, `matchValue`, `stacked`) |
 | Angular | `<m-password-input>`: `[(value)]` or `ngModel`, `id`, `name`, `placeholder`, `autocomplete`, `required`, `minlength`, `disabled`, `invalid`, `strength`, `rules` (`{ rule, text }`), `matchValue`, `stackedRules`; `<m-strength>` (`value`, `showLabel`, `caption`, `meterId`); `<m-req-list>` (`rules`, `value`, `matchValue`, `stacked`) |
+| Vue | `MPasswordInput`: `v-model`, `strength`, `rules` (`{ rule, label }`), `matchValue`, `invalid`, `id`; other attrs (`name`, `autocomplete`, `required`, `placeholder`) go on the `<input>`; `MStrength` (`value`); `MReqList` (`value`, `rules`, `match-value`, `stacked`) |
 | WPF | `PasswordBox` is styled; `megh:Ui.Placeholder`, `megh:Ui.Icon`, `megh:Ui.State`, `megh:Ui.Size`. No reveal button, meter or rules yet |

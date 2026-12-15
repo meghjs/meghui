@@ -32,19 +32,67 @@ onboarding.
 ```
 
 ```tsx tab=react
-import { MList, MListItem, MAvatar } from '@meghjs/meghui-react';
+import { MAvatar, MList, MListItem } from '@meghjs/meghui-react';
 
-<MList>
-  <MListItem meta="2m"><MAvatar size="sm" initials="HI" /><span><strong>Humasha</strong> signed up</span></MListItem>
-  <MListItem meta="18m"><MAvatar size="sm" tone="red" initials="MK" /><span><strong>Marco</strong> was banned</span></MListItem>
-</MList>
+interface Activity { id: number; initials: string; tone?: 'red' | 'dark'; name: string; action: string; ago: string }
+
+export function RecentActivity({ items }: { items: Activity[] }) {
+  return (
+    <MList>
+      {items.map((a) => (
+        <MListItem key={a.id} meta={a.ago}>
+          <MAvatar size="sm" tone={a.tone} initials={a.initials} />
+          <span><strong>{a.name}</strong> {a.action}</span>
+        </MListItem>
+      ))}
+    </MList>
+  );
+}
 ```
 
-```html tab=angular
-<ul mList>
-  <li><m-avatar size="sm" initials="HI" /><span><strong>Humasha</strong> signed up</span><span mListMeta>2m</span></li>
-  <li><m-avatar size="sm" tone="red" initials="MK" /><span><strong>Marco</strong> was banned</span><span mListMeta>18m</span></li>
-</ul>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MAvatar, MList, MListMeta } from '@meghjs/meghui-angular';
+
+interface Activity { id: number; initials: string; tone?: 'red' | 'dark'; name: string; action: string; ago: string }
+
+@Component({
+  selector: 'app-recent-activity',
+  imports: [MAvatar, MList, MListMeta],
+  template: `
+    <ul mList>
+      @for (a of items(); track a.id) {
+        <li>
+          <m-avatar size="sm" [tone]="a.tone" [initials]="a.initials" />
+          <span><strong>{{ a.name }}</strong> {{ a.action }}</span>
+          <span mListMeta>{{ a.ago }}</span>
+        </li>
+      }
+    </ul>
+  `,
+})
+export class RecentActivity {
+  readonly items = input<Activity[]>([]);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MAvatar, MList, MListItem } from '@meghjs/meghui-vue';
+
+interface Activity { id: number; initials: string; tone?: 'red' | 'dark'; name: string; action: string; ago: string }
+
+defineProps<{ items: Activity[] }>();
+</script>
+
+<template>
+  <MList>
+    <MListItem v-for="a in items" :key="a.id" :meta="a.ago">
+      <MAvatar size="sm" :tone="a.tone" :initials="a.initials" />
+      <span><strong>{{ a.name }}</strong> {{ a.action }}</span>
+    </MListItem>
+  </MList>
+</template>
 ```
 
 ## Links and unread rows
@@ -76,27 +124,62 @@ import { MList, MListItem, MAvatar } from '@meghjs/meghui-react';
 ```tsx tab=react
 import { MList, MListItem, MStatIcon } from '@meghjs/meghui-react';
 
-<MList>
-  <MListItem href="/jobs/sync-stock" unread meta="1m">
-    <MStatIcon icon="alert" tone="red" /><span>Job <strong>SyncStock</strong> failed 5 times</span>
-  </MListItem>
-  <MListItem href="/backups" meta="1d">
-    <MStatIcon icon="check" tone="green" /><span>Backup finished</span>
-  </MListItem>
-</MList>
+export function Notifications({ failures }: { failures: number }) {
+  return (
+    <MList>
+      <MListItem href="/jobs/sync-stock" unread meta="1m">
+        <MStatIcon icon="alert" tone="red" /><span>Job <strong>SyncStock</strong> failed {failures} times</span>
+      </MListItem>
+      <MListItem href="/backups" meta="1d">
+        <MStatIcon icon="check" tone="green" /><span>Backup finished</span>
+      </MListItem>
+    </MList>
+  );
+}
 ```
 
-```html tab=angular
-<ul mList>
-  <li mListItem unread>
-    <a mListLink href="/jobs/sync-stock">
-      <span class="m-stat-icon is-red"><m-icon name="alert" /></span>
-      <span>Job <strong>SyncStock</strong> failed 5 times</span>
-      <span mListMeta>1m</span>
-    </a>
-  </li>
-  <li mListItem><a mListLink href="/backups"><span>Backup finished</span><span mListMeta>1d</span></a></li>
-</ul>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MIcon, MList, MListItem, MListLink, MListMeta } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-notifications',
+  imports: [MIcon, MList, MListItem, MListLink, MListMeta],
+  template: `
+    <ul mList>
+      <li mListItem unread>
+        <a mListLink href="/jobs/sync-stock">
+          <span class="m-stat-icon is-red"><m-icon name="alert" /></span>
+          <span>Job <strong>SyncStock</strong> failed {{ failures() }} times</span>
+          <span mListMeta>1m</span>
+        </a>
+      </li>
+      <li mListItem><a mListLink href="/backups"><span>Backup finished</span><span mListMeta>1d</span></a></li>
+    </ul>
+  `,
+})
+export class Notifications {
+  readonly failures = input(0);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MList, MListItem, MStatIcon } from '@meghjs/meghui-vue';
+
+defineProps<{ failures: number }>();
+</script>
+
+<template>
+  <MList>
+    <MListItem href="/jobs/sync-stock" unread meta="1m">
+      <MStatIcon icon="alert" tone="red" /><span>Job <strong>SyncStock</strong> failed {{ failures }} times</span>
+    </MListItem>
+    <MListItem href="/backups" meta="1d">
+      <MStatIcon icon="check" tone="green" /><span>Backup finished</span>
+    </MListItem>
+  </MList>
+</template>
 ```
 
 ## Checklist
@@ -125,24 +208,62 @@ import { MList, MListItem, MStatIcon } from '@meghjs/meghui-react';
 ```
 
 ```tsx tab=react
-import { MChecklist, MButton } from '@meghjs/meghui-react';
+import { MButton, MChecklist } from '@meghjs/meghui-react';
 
-<MChecklist items={[
-  { title: 'Create a workspace', description: 'Shop Events, ap-southeast-5', done: true },
-  { title: 'Start a worker', description: 'Run megh worker:run next to your app.', active: true,
-    action: <MButton variant="primary" size="sm" onClick={copyCommand}>Copy command</MButton> },
-  { title: 'Invite your team', description: 'Members see jobs, failures and alerts.' },
-]} />
+export function GetStarted({ onCopyCommand }: { onCopyCommand: () => void }) {
+  return (
+    <MChecklist items={[
+      { title: 'Create a workspace', description: 'Shop Events, ap-southeast-5', done: true },
+      { title: 'Start a worker', description: 'Run megh worker:run next to your app.', active: true,
+        action: <MButton variant="primary" size="sm" onClick={onCopyCommand}>Copy command</MButton> },
+      { title: 'Invite your team', description: 'Members see jobs, failures and alerts.' },
+    ]} />
+  );
+}
 ```
 
-```html tab=angular
-<ol mChecklist>
-  <li mChecklistItem title="Create a workspace" text="Shop Events, ap-southeast-5" state="done"></li>
-  <li mChecklistItem title="Start a worker" text="Run megh worker:run next to your app." state="active">
-    <button mButton variant="primary" size="sm" (click)="copyCommand()">Copy command</button>
-  </li>
-  <li mChecklistItem title="Invite your team" text="Members see jobs, failures and alerts."></li>
-</ol>
+```ts tab=angular
+import { Component, output } from '@angular/core';
+import { MButton, MChecklist, MChecklistItem } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-get-started',
+  imports: [MButton, MChecklist, MChecklistItem],
+  template: `
+    <ol mChecklist>
+      <li mChecklistItem title="Create a workspace" text="Shop Events, ap-southeast-5" state="done"></li>
+      <li mChecklistItem title="Start a worker" text="Run megh worker:run next to your app." state="active">
+        <button mButton variant="primary" size="sm" (click)="copyCommand.emit()">Copy command</button>
+      </li>
+      <li mChecklistItem title="Invite your team" text="Members see jobs, failures and alerts."></li>
+    </ol>
+  `,
+})
+export class GetStarted {
+  readonly copyCommand = output<void>();
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { h } from 'vue';
+import { MButton, MChecklist, type ChecklistStep } from '@meghjs/meghui-vue';
+
+const emit = defineEmits<{ copyCommand: [] }>();
+
+const steps: ChecklistStep[] = [
+  { title: 'Create a workspace', description: 'Shop Events, ap-southeast-5', done: true },
+  {
+    title: 'Start a worker', description: 'Run megh worker:run next to your app.', active: true,
+    action: h(MButton, { variant: 'primary', size: 'sm', onClick: () => emit('copyCommand') }, () => 'Copy command'),
+  },
+  { title: 'Invite your team', description: 'Members see jobs, failures and alerts.' },
+];
+</script>
+
+<template>
+  <MChecklist :items="steps" />
+</template>
 ```
 
 Done steps get a tick, the active step is highlighted, and the rest are numbered.
@@ -154,3 +275,4 @@ Done steps get a tick, the active step is highlighted, and the rest are numbered
 | HTML | `ul.m-list`, `li.is-unread`, `a.m-list-link`, `.m-list-meta`; `ol.m-checklist`, `li.is-done` / `.is-active` |
 | React | `MList` (every `<ul>` prop); `MListItem`: `href`, `unread`, `meta`; `MChecklist`: `items` (`title`, `description`, `done`, `active`, `action`) |
 | Angular | `ul[mList]` / `ol[mList]`, `li[mListItem]` (`unread`), `[mListLink]`, `[mListMeta]`; `ol[mChecklist]`, `li[mChecklistItem]`: `title`, `text`, `state` (`done` / `active`) |
+| Vue | `MList`; `MListItem`: `href`, `unread`, `meta` (or `#meta`); `MChecklist`: `items` (`title`, `description`, `done`, `active`, `action`; strings or VNodes made with `h`) |

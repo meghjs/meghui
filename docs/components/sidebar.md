@@ -51,27 +51,66 @@ in on phones.
 ```tsx tab=react
 import { MSidebar, MSidebarLabel, MSidebarLink, MSidebarGroup, MBadge } from '@meghjs/meghui-react';
 
-<MSidebar>
-  <MSidebarLabel>Main</MSidebarLabel>
-  <MSidebarLink href="/" icon="dashboard" active>Dashboard</MSidebarLink>
-  <MSidebarLink href="/orders" icon="inbox" badge={<MBadge count variant="accent">12</MBadge>}>Orders</MSidebarLink>
-  <MSidebarGroup label="Catalog" icon="package" defaultOpen>
-    <a href="/products">Products</a>
-    <a href="/categories" className="is-active">Categories</a>
-  </MSidebarGroup>
-</MSidebar>
+export function ShopSidebar({ openOrders }: { openOrders: number }) {
+  return (
+    <MSidebar>
+      <MSidebarLabel>Main</MSidebarLabel>
+      <MSidebarLink href="/" icon="dashboard" active>Dashboard</MSidebarLink>
+      <MSidebarLink href="/orders" icon="inbox" badge={<MBadge count variant="accent">{openOrders}</MBadge>}>Orders</MSidebarLink>
+      <MSidebarGroup label="Catalog" icon="package" defaultOpen>
+        <a href="/products">Products</a>
+        <a href="/categories" className="is-active">Categories</a>
+      </MSidebarGroup>
+    </MSidebar>
+  );
+}
 ```
 
-```html tab=angular
-<aside mSidebar>
-  <p mSidebarLabel>Main</p>
-  <a mSidebarLink href="/" icon="dashboard" active>Dashboard</a>
-  <a mSidebarLink href="/orders" icon="inbox">Orders <m-badge count variant="accent">12</m-badge></a>
-  <m-sidebar-group label="Catalog" icon="package" open>
-    <a href="/products">Products</a>
-    <a href="/categories" class="is-active">Categories</a>
-  </m-sidebar-group>
-</aside>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MSidebar, MSidebarLabel, MSidebarLink, MSidebarGroup, MBadge } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-shop-sidebar',
+  imports: [MSidebar, MSidebarLabel, MSidebarLink, MSidebarGroup, MBadge],
+  template: `
+    <aside mSidebar>
+      <p mSidebarLabel>Main</p>
+      <a mSidebarLink href="/" icon="dashboard" active>Dashboard</a>
+      <a mSidebarLink href="/orders" icon="inbox">Orders <m-badge count variant="accent">{{ openOrders() }}</m-badge></a>
+      <m-sidebar-group label="Catalog" icon="package" open>
+        <a href="/products">Products</a>
+        <a href="/categories" class="is-active">Categories</a>
+      </m-sidebar-group>
+    </aside>
+  `,
+})
+export class ShopSidebar {
+  readonly openOrders = input(0);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MSidebar, MSidebarLabel, MSidebarLink, MSidebarGroup, MBadge } from '@meghjs/meghui-vue';
+
+defineProps<{ openOrders: number }>();
+</script>
+
+<template>
+  <MSidebar>
+    <MSidebarLabel>Main</MSidebarLabel>
+    <MSidebarLink href="/" icon="dashboard" active>Dashboard</MSidebarLink>
+    <MSidebarLink href="/orders" icon="inbox">
+      Orders
+      <template #badge><MBadge count variant="accent">{{ openOrders }}</MBadge></template>
+    </MSidebarLink>
+    <MSidebarGroup label="Catalog" icon="package" default-open>
+      <a href="/products">Products</a>
+      <a href="/categories" class="is-active">Categories</a>
+    </MSidebarGroup>
+  </MSidebar>
+</template>
 ```
 
 ```xml tab=wpf
@@ -128,26 +167,73 @@ Wrap link text in `m-sidebar-text` so the icon rail can hide it; screen readers 
 ```
 
 ```tsx tab=react
-<MSidebar
-  header={<MSidebarAccount avatar={<MSidebarLogo>SH</MSidebarLogo>} name="Shop Events" meta="Production" />}
-  footerEnd={<MSidebarAccount avatar={<MAvatar initials="HI" size="sm" />} name="Humasha Iqra" meta="humasha@example.com" icon="more" />}
->
-  <MSidebarSearch kbd="/" aria-label="Search the app" />
-  <MSidebarLink href="/" icon="dashboard" active>Dashboard</MSidebarLink>
-</MSidebar>
+import { useState } from 'react';
+import { MSidebar, MSidebarAccount, MSidebarLogo, MSidebarSearch, MSidebarLink, MAvatar } from '@meghjs/meghui-react';
+
+export function WorkspaceSidebar() {
+  const [query, setQuery] = useState('');
+
+  return (
+    <MSidebar
+      header={<MSidebarAccount avatar={<MSidebarLogo>SH</MSidebarLogo>} name="Shop Events" meta="Production" />}
+      footerEnd={<MSidebarAccount avatar={<MAvatar initials="HI" size="sm" />} name="Humasha Iqra" meta="humasha@example.com" icon="more" />}
+    >
+      <MSidebarSearch kbd="/" aria-label="Search the app" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <MSidebarLink href="/" icon="dashboard" active>Dashboard</MSidebarLink>
+    </MSidebar>
+  );
+}
 ```
 
-```html tab=angular
-<aside mSidebar>
-  <div mSidebarHeader>
-    <button mSidebarAccount title="Shop Events" subtitle="Production"><span mSidebarLogo>SH</span></button>
-  </div>
-  <m-sidebar-search kbd="/" ariaLabel="Search the app" />
-  <a mSidebarLink href="/" icon="dashboard" active>Dashboard</a>
-  <div mSidebarFooter>
-    <button mSidebarAccount title="Humasha Iqra" subtitle="humasha@example.com" icon="more"><m-avatar initials="HI" size="sm" /></button>
-  </div>
-</aside>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { MSidebar, MSidebarHeader, MSidebarFooter, MSidebarAccount, MSidebarLogo, MSidebarSearch, MSidebarLink, MAvatar } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-workspace-sidebar',
+  imports: [MSidebar, MSidebarHeader, MSidebarFooter, MSidebarAccount, MSidebarLogo, MSidebarSearch, MSidebarLink, MAvatar],
+  template: `
+    <aside mSidebar>
+      <div mSidebarHeader>
+        <button mSidebarAccount title="Shop Events" subtitle="Production"><span mSidebarLogo>SH</span></button>
+      </div>
+      <m-sidebar-search kbd="/" ariaLabel="Search the app" [(value)]="query" />
+      <a mSidebarLink href="/" icon="dashboard" active>Dashboard</a>
+      <div mSidebarFooter>
+        <button mSidebarAccount title="Humasha Iqra" subtitle="humasha@example.com" icon="more"><m-avatar initials="HI" size="sm" /></button>
+      </div>
+    </aside>
+  `,
+})
+export class WorkspaceSidebar {
+  protected readonly query = signal('');
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MSidebar, MSidebarAccount, MSidebarLogo, MSidebarSearch, MSidebarLink, MAvatar } from '@meghjs/meghui-vue';
+
+const query = ref('');
+</script>
+
+<template>
+  <MSidebar>
+    <template #header>
+      <MSidebarAccount name="Shop Events" meta="Production">
+        <template #avatar><MSidebarLogo>SH</MSidebarLogo></template>
+      </MSidebarAccount>
+    </template>
+    <MSidebarSearch v-model="query" kbd="/" aria-label="Search the app" />
+    <MSidebarLink href="/" icon="dashboard" active>Dashboard</MSidebarLink>
+    <template #footerEnd>
+      <MSidebarAccount name="Humasha Iqra" meta="humasha@example.com" icon="more">
+        <template #avatar><MAvatar initials="HI" size="sm" /></template>
+      </MSidebarAccount>
+    </template>
+  </MSidebar>
+</template>
 ```
 
 The header and footer stay pinned while `m-sidebar-nav` scrolls. Use the account button as the
@@ -183,24 +269,79 @@ trigger of a dropdown for a workspace switcher or a user menu.
 ```
 
 ```tsx tab=react
-<MSidebar collapsible remember>…</MSidebar>
+import { useState } from 'react';
+import { MSidebar, MSidebarLink } from '@meghjs/meghui-react';
 
-// or controlled
-<MSidebar collapsed={rail} onCollapsedChange={setRail}>…</MSidebar>
+export function RailSidebar() {
+  const [rail, setRail] = useState(false);
+
+  return (
+    <>
+      {/* remembered in localStorage, with the built-in collapse button */}
+      <MSidebar collapsible remember>
+        <MSidebarLink href="/" icon="dashboard" active>Dashboard</MSidebarLink>
+      </MSidebar>
+
+      {/* or controlled */}
+      <MSidebar collapsed={rail} onCollapsedChange={setRail}>
+        <MSidebarLink href="/" icon="dashboard" active>Dashboard</MSidebarLink>
+        <MSidebarLink href="/orders" icon="inbox">Orders</MSidebarLink>
+      </MSidebar>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<aside mSidebar collapsible remember>…</aside>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { MSidebar, MSidebarLink, MSidebarFooter, MSidebarCollapse } from '@meghjs/meghui-angular';
 
-<!-- or controlled, with the button where you want it -->
-<aside mSidebar [(collapsed)]="rail">
-  …
-  <div mSidebarFooter><button mSidebarCollapse></button></div>
-</aside>
+@Component({
+  selector: 'app-rail-sidebar',
+  imports: [MSidebar, MSidebarLink, MSidebarFooter, MSidebarCollapse],
+  template: `
+    <!-- remembered in localStorage, with the built-in collapse button -->
+    <aside mSidebar collapsible remember>
+      <a mSidebarLink href="/" icon="dashboard" active>Dashboard</a>
+    </aside>
+
+    <!-- or controlled, with the button where you want it -->
+    <aside mSidebar [(collapsed)]="rail">
+      <a mSidebarLink href="/" icon="dashboard" active>Dashboard</a>
+      <a mSidebarLink href="/orders" icon="inbox">Orders</a>
+      <div mSidebarFooter><button mSidebarCollapse></button></div>
+    </aside>
+  `,
+})
+export class RailSidebar {
+  protected readonly rail = signal(false);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MSidebar, MSidebarLink } from '@meghjs/meghui-vue';
+
+const rail = ref(false);
+</script>
+
+<template>
+  <!-- remembered in localStorage, with the built-in collapse button -->
+  <MSidebar collapsible remember>
+    <MSidebarLink href="/" icon="dashboard" active>Dashboard</MSidebarLink>
+  </MSidebar>
+
+  <!-- or controlled -->
+  <MSidebar v-model:collapsed="rail">
+    <MSidebarLink href="/" icon="dashboard" active>Dashboard</MSidebarLink>
+    <MSidebarLink href="/orders" icon="inbox">Orders</MSidebarLink>
+  </MSidebar>
+</template>
 ```
 
 `is-collapsed` is the rail, on desktop only: names show in a floating tip and badges turn into dots.
-A click on a group in the rail expands the sidebar and opens the group. `data-remember` (React and
+A click on a group in the rail expands the sidebar and opens the group. `data-remember` (React, Vue and
 Angular `remember`) keeps the choice in localStorage across visits.
 
 ## Off-canvas on phones
@@ -239,27 +380,76 @@ Angular `remember`) keeps the choice in localStorage across visits.
 ```
 
 ```tsx tab=react
-const [menu, setMenu] = useState(false);
+import { useState } from 'react';
+import { MAppHeader, MHeaderBox, MIcon, MApp, MSidebar, MSidebarLink, MPage } from '@meghjs/meghui-react';
 
-<MAppHeader>
-  <MHeaderBox className="m-menu-toggle" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-    <MIcon name="menu" />
-  </MHeaderBox>
-</MAppHeader>
-<MApp>
-  <MSidebar offcanvas open={menu} onOpenChange={setMenu}>…</MSidebar>
-  <MPage>…</MPage>
-</MApp>
+export function MobileNav() {
+  const [menu, setMenu] = useState(false);
+
+  return (
+    <>
+      <MAppHeader>
+        <MHeaderBox className="m-menu-toggle" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+          <MIcon name="menu" />
+        </MHeaderBox>
+      </MAppHeader>
+      <MApp>
+        <MSidebar offcanvas open={menu} onOpenChange={setMenu}>
+          <MSidebarLink href="/users" icon="users" active>Users</MSidebarLink>
+          <MSidebarLink href="/invoices" icon="receipt">Invoices</MSidebarLink>
+        </MSidebar>
+        <MPage><h1 className="m-page-title">Users</h1></MPage>
+      </MApp>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<header mAppHeader>
-  <button [mSidebarToggle]="nav"></button>
-</header>
-<m-app>
-  <aside mSidebar #nav="mSidebar" offcanvas>…</aside>
-  <main mPage>…</main>
-</m-app>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MAppHeader, MSidebarToggle, MApp, MSidebar, MSidebarLink, MPage } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-mobile-nav',
+  imports: [MAppHeader, MSidebarToggle, MApp, MSidebar, MSidebarLink, MPage],
+  template: `
+    <header mAppHeader>
+      <button [mSidebarToggle]="nav"></button>
+    </header>
+    <m-app>
+      <aside mSidebar #nav="mSidebar" offcanvas>
+        <a mSidebarLink href="/users" icon="users" active>Users</a>
+        <a mSidebarLink href="/invoices" icon="receipt">Invoices</a>
+      </aside>
+      <main mPage><h1 class="m-page-title">Users</h1></main>
+    </m-app>
+  `,
+})
+export class MobileNav {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MAppHeader, MHeaderBox, MIcon, MApp, MSidebar, MSidebarLink, MPage } from '@meghjs/meghui-vue';
+
+const menu = ref(false);
+</script>
+
+<template>
+  <MAppHeader>
+    <MHeaderBox class="m-menu-toggle" aria-label="Menu" :aria-expanded="menu" @click="menu = !menu">
+      <MIcon name="menu" />
+    </MHeaderBox>
+  </MAppHeader>
+  <MApp>
+    <MSidebar v-model:open="menu" offcanvas>
+      <MSidebarLink href="/users" icon="users" active>Users</MSidebarLink>
+      <MSidebarLink href="/invoices" icon="receipt">Invoices</MSidebarLink>
+    </MSidebar>
+    <MPage><h1 class="m-page-title">Users</h1></MPage>
+  </MApp>
+</template>
 ```
 
 Below 768px an off-canvas sidebar slides in from the left over a backdrop. The backdrop, Esc or a
@@ -272,4 +462,5 @@ click on a link closes it. Without `m-sidebar-offcanvas` the links wrap into a r
 | HTML | `m-sidebar`, `m-sidebar-header` / `-nav` / `-footer`, `m-sidebar-label`, `m-sidebar-link` + `is-active`, `m-sidebar-text`, `m-sidebar-group` + `m-sidebar-sub`, `m-sidebar-search`, `m-sidebar-account`, `m-sidebar-logo`, `m-sidebar-collapse`, `is-collapsed`, `m-sidebar-offcanvas`, `m-menu-toggle`, `data-sidebar-collapse="id"`, `data-remember`, `data-sidebar-toggle="id"` |
 | React | `MSidebar` (`collapsed`, `defaultCollapsed`, `onCollapsedChange`, `collapsible`, `remember`, `offcanvas`, `open`, `defaultOpen`, `onOpenChange`, `header`, `footer`, `footerEnd`, `plain`), `MSidebarLabel`, `MSidebarLink` (`icon`, `active`, `badge`), `MSidebarGroup` (`label`, `icon`, `badge`, `defaultOpen`), `MSidebarSearch` (`kbd`), `MSidebarAccount` (`avatar`, `name`, `meta`, `icon`), `MSidebarLogo` |
 | Angular | `aside[mSidebar]` (`[(collapsed)]`, `[(open)]`, `offcanvas`, `collapsible`, `remember`, `label`; `exportAs: mSidebar`), `[mSidebarHeader]`, `[mSidebarFooter]`, `[mSidebarLabel]`, `a[mSidebarLink]` (`icon`, `active`), `m-sidebar-group` (`label`, `icon`, `open`), `m-sidebar-search` (`placeholder`, `ariaLabel`, `kbd`, `[(value)]`), `button[mSidebarAccount]` (`title`, `subtitle`, `icon`), `[mSidebarLogo]`, `button[mSidebarCollapse]` (`text`), `button[mSidebarToggle]` (`label`) |
+| Vue | `MSidebar` (`v-model:collapsed`, `default-collapsed`, `collapsible`, `remember`, `offcanvas`, `v-model:open`, `default-open`, `header`, `footer`, `footer-end`, `plain`; `#header`, `#footer`, `#footerEnd` slots), `MSidebarLabel`, `MSidebarLink` (`icon`, `active`, `badge`; `#badge` slot), `MSidebarGroup` (`label`, `icon`, `badge`, `default-open`; `#label`, `#badge` slots), `MSidebarSearch` (`kbd`, `placeholder`, `v-model`; `@change`), `MSidebarAccount` (`avatar`, `name`, `meta`, `icon`; `#avatar`, `#name`, `#meta` slots), `MSidebarLogo` |
 | WPF | `Megh.Sidebar` (Border), `Megh.SidebarLink` (RadioButton, `megh:Ui.Icon`), `Megh.SidebarLabel` |

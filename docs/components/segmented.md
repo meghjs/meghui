@@ -27,15 +27,57 @@ a chart's time range or a list / grid switch.
 ```
 
 ```tsx tab=react
+import { useState } from 'react';
 import { MSegmented } from '@meghjs/meghui-react';
 
-<MSegmented options={['24h', '7d', '30d', '90d']} value={range} onChange={setRange} aria-label="Range" />
-<MSegmented options={[{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }]} defaultValue="list" aria-label="View" />
+type Range = '24h' | '7d' | '30d' | '90d';
+
+export function ChartControls() {
+  const [range, setRange] = useState<Range>('24h');
+
+  return (
+    <>
+      <MSegmented options={['24h', '7d', '30d', '90d']} value={range} onChange={(v) => setRange(v as Range)} aria-label="Range" />
+      <MSegmented options={[{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }]} defaultValue="list" aria-label="View" />
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-segmented [options]="['24h', '7d', '30d', '90d']" [(value)]="range" label="Range" />
-<m-segmented [options]="[{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }]" [(value)]="view" label="View" />
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { MSegmented, type SegmentOption } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-chart-controls',
+  imports: [MSegmented],
+  template: `
+    <m-segmented [options]="ranges" [(value)]="range" label="Range" />
+    <m-segmented [options]="views" [(value)]="view" label="View" />
+  `,
+})
+export class ChartControls {
+  protected readonly ranges = ['24h', '7d', '30d', '90d'];
+  protected readonly views: SegmentOption[] = [{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }];
+  protected readonly range = signal<string | undefined>('24h');
+  protected readonly view = signal<string | undefined>('list');
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MSegmented } from '@meghjs/meghui-vue';
+
+const range = ref('24h');
+const view = ref('list');
+const views = [{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }];
+</script>
+
+<template>
+  <MSegmented v-model="range" :options="['24h', '7d', '30d', '90d']" aria-label="Range" />
+  <MSegmented v-model="view" :options="views" aria-label="View" />
+</template>
 ```
 
 ```xml tab=wpf
@@ -49,8 +91,8 @@ import { MSegmented } from '@meghjs/meghui-react';
 </Border>
 ```
 
-The kit styles `.is-active`; with buttons, keep `aria-pressed` in step. The React and Angular
-components set both.
+The kit styles `.is-active`; with buttons, keep `aria-pressed` in step. The React, Angular and
+Vue components set both.
 
 ## API
 
@@ -59,4 +101,5 @@ components set both.
 | HTML | `nav.m-segmented` of `a` or `button`, `.is-active` on the current one |
 | React | `MSegmented`: `options` (strings or `{ value, label }`), `value`, `defaultValue`, `onChange`, plus `<nav>` props |
 | Angular | `<m-segmented>`: `options` (strings or `{ value, label }`), `[(value)]`, `label` |
+| Vue | `MSegmented`: `options` (strings or `{ value, label }`), `v-model`, `@change`; `aria-label` goes on the `<nav>` |
 | WPF | `Megh.SegmentedGroup` (on a `Border`) around `RadioButton`s with `Megh.Segment` and one `GroupName`; `megh:Ui.Icon` |

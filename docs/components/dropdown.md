@@ -41,23 +41,68 @@ actions on selected rows or a row's "more" menu.
 ```tsx tab=react
 import { MDropdown, MDropdownDivider, MDropdownItem, MDropdownLabel } from '@meghjs/meghui-react';
 
-<MDropdown label="Bulk actions">
-  <MDropdownLabel>3 selected</MDropdownLabel>
-  <MDropdownItem icon="refresh" onClick={retry}>Retry</MDropdownItem>
-  <MDropdownItem icon="download" onClick={exportCsv}>Export</MDropdownItem>
-  <MDropdownDivider />
-  <MDropdownItem icon="trash" danger onClick={remove}>Delete</MDropdownItem>
-</MDropdown>
+interface BulkActionsProps {
+  selected: number;
+  onRetry: () => void;
+  onExport: () => void;
+  onDelete: () => void;
+}
+
+export function BulkActions({ selected, onRetry, onExport, onDelete }: BulkActionsProps) {
+  return (
+    <MDropdown label="Bulk actions">
+      <MDropdownLabel>{selected} selected</MDropdownLabel>
+      <MDropdownItem icon="refresh" onClick={onRetry}>Retry</MDropdownItem>
+      <MDropdownItem icon="download" onClick={onExport}>Export</MDropdownItem>
+      <MDropdownDivider />
+      <MDropdownItem icon="trash" danger onClick={onDelete}>Delete</MDropdownItem>
+    </MDropdown>
+  );
+}
 ```
 
-```html tab=angular
-<m-dropdown label="Bulk actions">
-  <p mDropdownLabel>3 selected</p>
-  <button mDropdownItem icon="refresh" (click)="retry()">Retry</button>
-  <button mDropdownItem icon="download" (click)="exportCsv()">Export</button>
-  <m-dropdown-divider />
-  <button mDropdownItem icon="trash" danger (click)="remove()">Delete</button>
-</m-dropdown>
+```ts tab=angular
+import { Component, input, output } from '@angular/core';
+import { MDropdown, MDropdownDivider, MDropdownItem, MDropdownLabel } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-bulk-actions',
+  imports: [MDropdown, MDropdownDivider, MDropdownItem, MDropdownLabel],
+  template: `
+    <m-dropdown label="Bulk actions">
+      <p mDropdownLabel>{{ selected() }} selected</p>
+      <button mDropdownItem icon="refresh" (click)="retry.emit()">Retry</button>
+      <button mDropdownItem icon="download" (click)="exportCsv.emit()">Export</button>
+      <m-dropdown-divider />
+      <button mDropdownItem icon="trash" danger (click)="remove.emit()">Delete</button>
+    </m-dropdown>
+  `,
+})
+export class BulkActions {
+  readonly selected = input(0);
+  readonly retry = output<void>();
+  readonly exportCsv = output<void>();
+  readonly remove = output<void>();
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MDropdown, MDropdownDivider, MDropdownItem, MDropdownLabel } from '@meghjs/meghui-vue';
+
+defineProps<{ selected: number }>();
+const emit = defineEmits<{ retry: []; export: []; delete: [] }>();
+</script>
+
+<template>
+  <MDropdown label="Bulk actions">
+    <MDropdownLabel>{{ selected }} selected</MDropdownLabel>
+    <MDropdownItem icon="refresh" @click="emit('retry')">Retry</MDropdownItem>
+    <MDropdownItem icon="download" @click="emit('export')">Export</MDropdownItem>
+    <MDropdownDivider />
+    <MDropdownItem icon="trash" danger @click="emit('delete')">Delete</MDropdownItem>
+  </MDropdown>
+</template>
 ```
 
 ```xml tab=wpf
@@ -75,7 +120,7 @@ import { MDropdown, MDropdownDivider, MDropdownItem, MDropdownLabel } from '@meg
 ```
 
 With `data-dropdown`, a click opens the menu, and Esc, an outside click or picking an item closes it.
-The React and Angular components also move between items with the arrow keys.
+The React, Angular and Vue components also move between items with the arrow keys.
 
 ## Aligned right, with shortcuts
 
@@ -101,19 +146,54 @@ The React and Angular components also move between items with the arrow keys.
 ```
 
 ```tsx tab=react
-import { MButton } from '@meghjs/meghui-react';
+import { MButton, MDropdown, MDropdownItem } from '@meghjs/meghui-react';
 
-<MDropdown align="right" trigger={<MButton iconOnly icon="more" aria-label="More" />}>
-  <MDropdownItem icon="edit" shortcut="F2">Rename</MDropdownItem>
-  <MDropdownItem icon="copy" shortcut="Ctrl D">Duplicate</MDropdownItem>
-</MDropdown>
+export function RowMenu({ onRename, onDuplicate }: { onRename: () => void; onDuplicate: () => void }) {
+  return (
+    <MDropdown align="right" trigger={<MButton iconOnly icon="more" aria-label="More" />}>
+      <MDropdownItem icon="edit" shortcut="F2" onClick={onRename}>Rename</MDropdownItem>
+      <MDropdownItem icon="copy" shortcut="Ctrl D" onClick={onDuplicate}>Duplicate</MDropdownItem>
+    </MDropdown>
+  );
+}
 ```
 
-```html tab=angular
-<m-dropdown trigger="icon" icon="more" [caret]="false" ariaLabel="More" align="right">
-  <button mDropdownItem icon="edit" shortcut="F2">Rename</button>
-  <button mDropdownItem icon="copy" shortcut="Ctrl D">Duplicate</button>
-</m-dropdown>
+```ts tab=angular
+import { Component, output } from '@angular/core';
+import { MDropdown, MDropdownItem } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-row-menu',
+  imports: [MDropdown, MDropdownItem],
+  template: `
+    <m-dropdown trigger="icon" icon="more" [caret]="false" ariaLabel="More" align="right">
+      <button mDropdownItem icon="edit" shortcut="F2" (click)="rename.emit()">Rename</button>
+      <button mDropdownItem icon="copy" shortcut="Ctrl D" (click)="duplicate.emit()">Duplicate</button>
+    </m-dropdown>
+  `,
+})
+export class RowMenu {
+  readonly rename = output<void>();
+  readonly duplicate = output<void>();
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MButton, MDropdown, MDropdownItem } from '@meghjs/meghui-vue';
+
+const emit = defineEmits<{ rename: []; duplicate: [] }>();
+</script>
+
+<template>
+  <MDropdown align="right">
+    <template #trigger="toggle">
+      <MButton icon-only icon="more" aria-label="More" v-bind="toggle" />
+    </template>
+    <MDropdownItem icon="edit" shortcut="F2" @click="emit('rename')">Rename</MDropdownItem>
+    <MDropdownItem icon="copy" shortcut="Ctrl D" @click="emit('duplicate')">Duplicate</MDropdownItem>
+  </MDropdown>
+</template>
 ```
 
 ```xml tab=wpf
@@ -127,7 +207,7 @@ import { MButton } from '@meghjs/meghui-react';
 </Button>
 ```
 
-`.is-up` opens the menu above the button, for triggers near the bottom of the screen (React `up`,
+`.is-up` opens the menu above the button, for triggers near the bottom of the screen (React and Vue `up`,
 Angular `[up]="true"`).
 
 ## Hover, no JavaScript
@@ -155,17 +235,50 @@ Angular `[up]="true"`).
 ```
 
 ```tsx tab=react
-<MDropdown hover label="Actions">
-  <MDropdownItem href="/users/42/edit" icon="edit">Edit</MDropdownItem>
-  <MDropdownItem href="/users/42/reset" icon="key">Reset password</MDropdownItem>
-</MDropdown>
+import { MDropdown, MDropdownItem } from '@meghjs/meghui-react';
+
+export function UserActions({ userId }: { userId: number }) {
+  return (
+    <MDropdown hover label="Actions">
+      <MDropdownItem href={`/users/${userId}/edit`} icon="edit">Edit</MDropdownItem>
+      <MDropdownItem href={`/users/${userId}/reset`} icon="key">Reset password</MDropdownItem>
+    </MDropdown>
+  );
+}
 ```
 
-```html tab=angular
-<m-dropdown hover label="Actions">
-  <a mDropdownItem href="/users/42/edit" icon="edit">Edit</a>
-  <a mDropdownItem href="/users/42/reset" icon="key">Reset password</a>
-</m-dropdown>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MDropdown, MDropdownItem } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-user-actions',
+  imports: [MDropdown, MDropdownItem],
+  template: `
+    <m-dropdown hover label="Actions">
+      <a mDropdownItem [href]="'/users/' + userId() + '/edit'" icon="edit">Edit</a>
+      <a mDropdownItem [href]="'/users/' + userId() + '/reset'" icon="key">Reset password</a>
+    </m-dropdown>
+  `,
+})
+export class UserActions {
+  readonly userId = input.required<number>();
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MDropdown, MDropdownItem } from '@meghjs/meghui-vue';
+
+defineProps<{ userId: number }>();
+</script>
+
+<template>
+  <MDropdown hover label="Actions">
+    <MDropdownItem :href="`/users/${userId}/edit`" icon="edit">Edit</MDropdownItem>
+    <MDropdownItem :href="`/users/${userId}/reset`" icon="key">Reset password</MDropdownItem>
+  </MDropdown>
+</template>
 ```
 
 Without `data-dropdown` the menu opens on hover or keyboard focus.
@@ -177,4 +290,5 @@ Without `data-dropdown` the menu opens on hover or keyboard focus.
 | HTML | `.m-dropdown` (+ `data-dropdown` for click), `.m-dropdown-menu` (`.is-right`, `.is-up`) of `a` / `button` items, `.is-danger`, `.m-menu-label`, `hr`, `kbd` |
 | React | `MDropdown`: `label`, `trigger`, `align`, `up`, `open`, `defaultOpen`, `onOpenChange`, `closeOnSelect`, `hover`, `menuClassName`, `menuStyle`; `MDropdownItem` (`icon`, `danger`, `shortcut`, `href`), `MDropdownLabel`, `MDropdownDivider` |
 | Angular | `<m-dropdown>`: `label`, `icon`, `ariaLabel`, `align`, `up`, `caret`, `trigger` (`default`, `icon`, `ghost`, `primary`, `light`), `[(open)]`, `hover`, `triggerClass`, `menuStyle`, `block`; `[mDropdownItem]` (`icon`, `shortcut`, `danger`), `[mDropdownLabel]`, `<m-dropdown-divider>`, `[mDropdownTrigger]`, `[mTrigger]` |
+| Vue | `MDropdown`: `label`, `align`, `up`, `v-model:open`, `close-on-select`, `hover`, `menu-class`, `menu-style`; slots `default` (the menu), `label`, `trigger` (gets the toggle props to `v-bind` on your button); `MDropdownItem` (`icon`, `danger`, `shortcut`, `href`, `type`), `MDropdownLabel`, `MDropdownDivider` |
 | WPF | `megh:Ui.DropDown="True"` on a button with a `ContextMenu`; `MenuItem` (`megh:Ui.Icon`, `InputGestureText`), `Megh.MenuItem.Danger`, `Megh.MenuLabel`, `Separator` |

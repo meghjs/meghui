@@ -1,0 +1,54 @@
+{
+  "name": "@meghjs/meghui-vue",
+  "version": "0.3.0",
+  "description": "Megh UI kit for Vue 3: typed components on the m- CSS kit",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles/megh-ui-future.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "sync": "node ../sync-frameworks.mjs vue",
+    "build": "node ../sync-frameworks.mjs vue && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node scripts/ssr-smoke.mjs && vue-tsc -p test-types/tsconfig.json",
+    "demo": "vite --config demo/vite.config.ts",
+    "demo:build": "vite build --config demo/vite.config.ts"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vite": "^8.4.2",
+    "vue": "^3.5.0",
+    "vue-tsc": "^3.4.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meghjs/meghui.git",
+    "directory": "vue"
+  },
+  "homepage": "https://github.com/meghjs/meghui/tree/main/vue#readme",
+  "bugs": {
+    "url": "https://github.com/meghjs/meghui/issues"
+  }
+}

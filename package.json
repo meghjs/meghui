@@ -6,6 +6,7 @@
     "html",
     "react",
     "angular",
+    "vue",
     "xaml"
   ],
   "scripts": {
@@ -14,7 +15,8 @@
     "typecheck": "lerna run typecheck",
     "release": "lerna publish",
     "pack:nuget": "npm run pack -w meghui-xaml",
-    "docs": "node scripts/build-docs.mjs"
+    "docs": "node scripts/build-docs.mjs",
+    "docs:check": "node scripts/check-examples.mjs"
   },
   "devDependencies": {
     "lerna": "^10.1.3",

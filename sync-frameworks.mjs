@@ -1,5 +1,5 @@
 // Copies the HTML kit into the framework packages, so they never drift from it.
-//   node sync-frameworks.mjs            (react and angular)
+//   node sync-frameworks.mjs            (react, angular and vue)
 //   node sync-frameworks.mjs react
 // Writes into <pkg>/<srcDir>:
 //   styles/megh-ui-future.css   the kit CSS (the packages export it)
@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const kit = join(here, "html");
-const targets = { react: "react/src", angular: "angular/src/lib" };
+const targets = { react: "react/src", angular: "angular/src/lib", vue: "vue/src" };
 const wanted = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(targets);
 
 const html = readFileSync(join(kit, "index.html"), "utf8");

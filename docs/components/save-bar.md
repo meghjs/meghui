@@ -44,26 +44,71 @@ or discards them. Use it on settings pages and long forms, where the submit butt
 ```
 
 ```tsx tab=react
+import { useState, type FormEvent } from 'react';
 import { MDirtyForm, MField, MInput } from '@meghjs/meghui-react';
 
-<MDirtyForm
-  className="m-card"
-  onSubmit={(e) => { e.preventDefault(); save(); }}
-  saveBarProps={{ saving }}
->
-  <MField label="Name"><MInput name="name" defaultValue="Shop Events" /></MField>
-</MDirtyForm>
+export function WorkspaceForm({ save }: { save: (data: FormData) => Promise<void> }) {
+  const [saving, setSaving] = useState(false);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSaving(true);
+    try { await save(new FormData(e.currentTarget)); } finally { setSaving(false); }
+  }
+
+  return (
+    <MDirtyForm className="m-card" onSubmit={onSubmit} saveBarProps={{ saving }}>
+      <MField label="Name"><MInput name="name" defaultValue="Shop Events" /></MField>
+    </MDirtyForm>
+  );
+}
 ```
 
-```html tab=angular
-<form class="m-card" mDirty #f="mDirty" (submit)="save(); $event.preventDefault()">
-  <m-field label="Name"><input mInput name="name" value="Shop Events" /></m-field>
+```ts tab=angular
+import { Component, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MButton, MDirty, MField, MInput, MSaveBar } from '@meghjs/meghui-angular';
 
-  <m-save-bar>
-    <button mButton variant="ghost" size="sm" type="reset">Discard</button>
-    <button mButton variant="primary" size="sm" type="submit">Save changes</button>
-  </m-save-bar>
-</form>
+@Component({
+  selector: 'app-workspace-form',
+  imports: [FormsModule, MButton, MDirty, MField, MInput, MSaveBar],
+  template: `
+    <form class="m-card" mDirty (ngSubmit)="save.emit(name())">
+      <m-field label="Name"><input mInput name="name" [(ngModel)]="name" /></m-field>
+
+      <m-save-bar>
+        <button mButton variant="ghost" size="sm" type="reset">Discard</button>
+        <button mButton variant="primary" size="sm" type="submit">Save changes</button>
+      </m-save-bar>
+    </form>
+  `,
+})
+export class WorkspaceForm {
+  readonly save = output<string>();
+  protected readonly name = signal('Shop Events');
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MDirtyForm, MField, MInput } from '@meghjs/meghui-vue';
+
+const props = defineProps<{ save: (name: string) => Promise<void> }>();
+const name = ref('Shop Events');
+const saving = ref(false);
+
+async function onSubmit() {
+  saving.value = true;
+  try { await props.save(name.value); } finally { saving.value = false; }
+}
+</script>
+
+<template>
+  <MDirtyForm class="m-card" :save-bar-props="{ saving }" @submit.prevent="onSubmit">
+    <MField label="Name"><MInput v-model="name" name="name" /></MField>
+  </MDirtyForm>
+</template>
 ```
 
 Any `input` or `change` inside the form shows the bar; a reset (Discard) or submit hides it. Typing in a
@@ -72,7 +117,7 @@ searchable select's search box, the bulk bar or the save bar itself doesn't coun
 ## Driving it yourself
 
 When the dirty state lives in your own code, render the bar on its own and set when it shows: `hidden` in
-HTML, `show` on React's `MSaveBar`, `[dirty]` on Angular's `<m-save-bar>`.
+HTML, `show` on the React and Vue `MSaveBar`, `[dirty]` on Angular's `<m-save-bar>`.
 
 :::preview
 <div class="m-save-bar" role="status">
@@ -95,14 +140,51 @@ HTML, `show` on React's `MSaveBar`, `[dirty]` on Angular's `<m-save-bar>`.
 ```tsx tab=react
 import { MSaveBar } from '@meghjs/meghui-react';
 
-<MSaveBar show={changed > 0} message={`${changed} invoices changed`} saving={saving} onDiscard={discard} />
+interface InvoiceSaveBarProps { changed: number; saving: boolean; onDiscard: () => void }
+
+export function InvoiceSaveBar({ changed, saving, onDiscard }: InvoiceSaveBarProps) {
+  return <MSaveBar show={changed > 0} message={`${changed} invoices changed`} saving={saving} onDiscard={onDiscard} />;
+}
 ```
 
-```html tab=angular
-<m-save-bar [dirty]="changed > 0" [text]="changed + ' invoices changed'">
-  <button mButton variant="ghost" size="sm" (click)="discard()">Discard</button>
-  <button mButton variant="primary" size="sm" [loading]="saving" (click)="save()">Save changes</button>
-</m-save-bar>
+```ts tab=angular
+import { Component, input, output } from '@angular/core';
+import { MButton, MSaveBar } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-invoice-save-bar',
+  imports: [MButton, MSaveBar],
+  template: `
+    <m-save-bar [dirty]="changed() > 0" [text]="changed() + ' invoices changed'">
+      <button mButton variant="ghost" size="sm" (click)="discard.emit()">Discard</button>
+      <button mButton variant="primary" size="sm" [loading]="saving()" (click)="save.emit()">Save changes</button>
+    </m-save-bar>
+  `,
+})
+export class InvoiceSaveBar {
+  readonly changed = input(0);
+  readonly saving = input(false);
+  readonly discard = output<void>();
+  readonly save = output<void>();
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MSaveBar } from '@meghjs/meghui-vue';
+
+defineProps<{ changed: number; saving: boolean }>();
+const emit = defineEmits<{ discard: [] }>();
+</script>
+
+<template>
+  <MSaveBar
+    :show="changed > 0"
+    :message="`${changed} invoices changed`"
+    :saving="saving"
+    @discard="emit('discard')"
+  />
+</template>
 ```
 
 ## API
@@ -112,3 +194,4 @@ import { MSaveBar } from '@meghjs/meghui-react';
 | HTML | `form[data-dirty="bar-id"]`; `.m-save-bar#bar-id[hidden]` with `.m-dot`, text, `.m-spacer` and buttons |
 | React | `MDirtyForm`: `saveBar`, `saveBarProps`, `onDirtyChange`, plus every `<form>` prop; `MSaveBar`: `show`, `onDiscard`, `discardLabel`, `saveLabel`, `saving`, `message`, `children` (your own buttons) |
 | Angular | `form[mDirty]` (`exportAs: 'mDirty'`): `dirty()`, `clear()`, `(dirtyChange)`; `<m-save-bar>`: `dirty`, `text`, buttons as content |
+| Vue | `MDirtyForm`: `save-bar`, `save-bar-props`, `@dirty-change` (your `@submit` / `@reset` still reach the form); `MSaveBar`: `show`, `discard-label`, `save-label`, `saving`, `message`, `@discard`; slots `default` (your own buttons), `message` |

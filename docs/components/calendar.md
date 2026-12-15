@@ -39,43 +39,58 @@ put the config as JSON inside a `data-calendar` element, or call `meghCalendar(e
 ```
 
 ```tsx tab=react
-import { MCalendar } from '@meghjs/meghui-react';
+import { MCalendar, type CalendarEvent } from '@meghjs/meghui-react';
 
-<MCalendar
-  config={{ view: 'month', date: '2026-12-01' }}
-  events={[
-    { id: 1, title: 'Payroll run', start: '2026-12-15', allDay: true, slot: 'success' },
-    { id: 2, title: 'Release 0.4', start: '2026-12-18T16:00', end: '2026-12-18T17:30', location: 'Room 2' },
-  ]}
-/>
+const events: CalendarEvent[] = [
+  { id: 1, title: 'Payroll run', start: '2026-12-15', allDay: true, slot: 'success' },
+  { id: 2, title: 'Release 0.4', start: '2026-12-18T16:00', end: '2026-12-18T17:30', location: 'Room 2' },
+  { id: 3, title: 'On-call: Mira', start: '2026-12-21', end: '2026-12-27', slot: 3 },
+];
+
+export function ReleaseCalendar() {
+  return <MCalendar config={{ view: 'month', date: '2026-12-01' }} events={events} />;
+}
 ```
 
-```html tab=angular
-<m-calendar [config]="{ view: 'month', date: '2026-12-01' }" [events]="events" />
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { MCalendar, type CalendarConfig, type CalendarEvent } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-release-calendar',
+  imports: [MCalendar],
+  template: `<m-calendar [config]="config" [events]="events()" />`,
+})
+export class ReleaseCalendar {
+  protected readonly config: CalendarConfig = { view: 'month', date: '2026-12-01' };
+  protected readonly events = signal<CalendarEvent[]>([
+    { id: 1, title: 'Payroll run', start: '2026-12-15', allDay: true, slot: 'success' },
+    { id: 2, title: 'Release 0.4', start: '2026-12-18T16:00', end: '2026-12-18T17:30', location: 'Room 2' },
+    { id: 3, title: 'On-call: Mira', start: '2026-12-21', end: '2026-12-27', slot: 3 },
+  ]);
+}
 ```
 
 ```vue tab=vue
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref } from 'vue';
+import { MCalendar, type CalendarConfig, type CalendarEvent } from '@meghjs/meghui-vue';
 
-const props = defineProps<{ events: object[] }>();
-const el = ref<HTMLElement>();
-let cal: { setEvents(e: object[]): void; destroy(): void } | undefined;
-
-onMounted(async () => {
-  await import('@meghjs/meghui/megh-ui-calendar.js');
-  cal = (window as any).meghCalendar(el.value, { view: 'month', events: props.events });
-});
-watch(() => props.events, (e) => cal?.setEvents(e), { deep: true });
-onBeforeUnmount(() => cal?.destroy());
+const config: CalendarConfig = { view: 'month', date: '2026-12-01' };
+const events = ref<CalendarEvent[]>([
+  { id: 1, title: 'Payroll run', start: '2026-12-15', allDay: true, slot: 'success' },
+  { id: 2, title: 'Release 0.4', start: '2026-12-18T16:00', end: '2026-12-18T17:30', location: 'Room 2' },
+  { id: 3, title: 'On-call: Mira', start: '2026-12-21', end: '2026-12-27', slot: 3 },
+]);
 </script>
 
 <template>
-  <div ref="el"></div>
+  <MCalendar :config="config" :events="events" />
 </template>
 ```
 
-Changing `events` only swaps the data. In Angular a new `config` object rebuilds the calendar.
+Changing `events` only swaps the data. A new `config` object rebuilds the calendar in Angular, and
+so does a changed `config` in Vue; React reads `config` once, on mount.
 
 ## Calendars, colours and views
 
@@ -98,31 +113,51 @@ with `calendar: 'id'`, or sets its own `slot` (1–8, or `success` / `warning` /
 ```
 
 ```tsx tab=react
-<MCalendar
-  config={{
-    view: 'week', views: ['week', 'day', 'agenda'], weekStart: 1, dayStart: 8, height: 600,
-    calendars: [{ id: 'team', name: 'Team', slot: 1 }, { id: 'oncall', name: 'On-call', slot: 3 }],
-  }}
-  events={events}
-/>
+import { MCalendar, type CalendarConfig, type CalendarEvent } from '@meghjs/meghui-react';
+
+const config: CalendarConfig = {
+  view: 'week', views: ['week', 'day', 'agenda'], weekStart: 1, dayStart: 8, height: 600,
+  calendars: [{ id: 'team', name: 'Team', slot: 1 }, { id: 'oncall', name: 'On-call', slot: 3 }],
+};
+
+export function TeamCalendar({ events }: { events: CalendarEvent[] }) {
+  return <MCalendar config={config} events={events} />;
+}
 ```
 
-```html tab=angular
-<m-calendar
-  [config]="{ view: 'week', views: ['week', 'day', 'agenda'], weekStart: 1, dayStart: 8, height: 600, calendars }"
-  [events]="events" />
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MCalendar, type CalendarConfig, type CalendarEvent } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-team-calendar',
+  imports: [MCalendar],
+  template: `<m-calendar [config]="config" [events]="events()" />`,
+})
+export class TeamCalendar {
+  readonly events = input.required<CalendarEvent[]>();
+  protected readonly config: CalendarConfig = {
+    view: 'week', views: ['week', 'day', 'agenda'], weekStart: 1, dayStart: 8, height: 600,
+    calendars: [{ id: 'team', name: 'Team', slot: 1 }, { id: 'oncall', name: 'On-call', slot: 3 }],
+  };
+}
 ```
 
 ```vue tab=vue
 <script setup lang="ts">
-onMounted(async () => {
-  await import('@meghjs/meghui/megh-ui-calendar.js');
-  cal = (window as any).meghCalendar(el.value, {
-    view: 'week', views: ['week', 'day', 'agenda'], weekStart: 1, dayStart: 8, calendars, events: props.events,
-  });
-});
-onBeforeUnmount(() => cal?.destroy());
+import { MCalendar, type CalendarConfig, type CalendarEvent } from '@meghjs/meghui-vue';
+
+defineProps<{ events: CalendarEvent[] }>();
+
+const config: CalendarConfig = {
+  view: 'week', views: ['week', 'day', 'agenda'], weekStart: 1, dayStart: 8, height: 600,
+  calendars: [{ id: 'team', name: 'Team', slot: 1 }, { id: 'oncall', name: 'On-call', slot: 3 }],
+};
 </script>
+
+<template>
+  <MCalendar :config="config" :events="events" />
+</template>
 ```
 
 ## Clicks, actions and navigation
@@ -130,7 +165,9 @@ onBeforeUnmount(() => cal?.destroy());
 A click on an event opens its popover; `actions` adds buttons to it. A click on empty time
 reports the slot, so you can open a "new event" form. Every render reports the view and the
 visible range, which is when to fetch events. The instance has `setView`, `goto`, `next`,
-`prev`, `today`, `setEvents`, `addEvent`, `removeEvent`, `filter` and `destroy`.
+`prev`, `today`, `setEvents`, `addEvent`, `removeEvent`, `filter` and `destroy`: the `ref` in
+React, `instance()` in Angular (from `viewChild` or a `#cal` template variable), and `instance()`
+on a template ref in Vue (or the `@ready` argument).
 
 ```html tab=html
 <script>
@@ -145,40 +182,103 @@ visible range, which is when to fetch events. The instance has `setView`, `goto`
 ```
 
 ```tsx tab=react
-import { useRef } from 'react';
-import { MCalendar, MButton, type CalendarInstance } from '@meghjs/meghui-react';
+import { useRef, useState } from 'react';
+import { MCalendar, MButton, type CalendarConfig, type CalendarEvent, type CalendarInstance } from '@meghjs/meghui-react';
 
-const cal = useRef<CalendarInstance>(null);
+const config: CalendarConfig = {
+  view: 'week',
+  actions: [{ id: 'edit', label: 'Edit', primary: true }, { id: 'delete', label: 'Delete' }],
+};
 
-<MCalendar
-  ref={cal}
-  config={{ view: 'week', actions: [{ id: 'edit', label: 'Edit', primary: true }, { id: 'delete', label: 'Delete' }] }}
-  events={events}
-  onSlotClick={(slot) => openNewEvent(slot)}
-  onAction={({ action, event }) => action === 'delete' && removeEvent(event.id)}
-  onEventClick={({ event }, e) => { e.preventDefault(); openDrawer(event); }}
-/>
-<MButton onClick={() => cal.current?.today()}>Today</MButton>
+export function ShiftCalendar({ initial, onNew, onOpen }: {
+  initial: CalendarEvent[];
+  onNew: (start: string, end: string, allDay: boolean) => void;
+  onOpen: (event: CalendarEvent) => void;
+}) {
+  // ref: the calendar instance (setView, goto, next, prev, today, addEvent, filter …)
+  const cal = useRef<CalendarInstance>(null);
+  const [events, setEvents] = useState<CalendarEvent[]>(initial);
+
+  return (
+    <>
+      <MButton onClick={() => cal.current?.today()}>Today</MButton>
+      <MCalendar
+        ref={cal}
+        config={config}
+        events={events}
+        onSlotClick={({ start, end, allDay }) => onNew(start, end, allDay)}
+        onAction={({ action, event }) => {
+          if (action === 'delete') setEvents((list) => list.filter((e) => e.id !== event.id));
+        }}
+        onEventClick={({ event }, e) => { e.preventDefault(); onOpen(event); }}
+      />
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-calendar #cal
-  [config]="{ view: 'week', actions: [{ id: 'edit', label: 'Edit', primary: true }, { id: 'delete', label: 'Delete' }] }"
-  [events]="events()"
-  (slotClick)="openNewEvent($event)"
-  (action)="onAction($event)"
-  (eventClick)="$event.preventDefault(); openDrawer($event.event)"
-  (viewChange)="load($event.from, $event.to)" />
-<button mButton (click)="cal.instance()?.today()">Today</button>
+```ts tab=angular
+import { Component, input, output, signal, viewChild } from '@angular/core';
+import { MButton, MCalendar, type CalendarConfig, type CalendarEvent } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-shift-calendar',
+  imports: [MCalendar, MButton],
+  template: `
+    <button mButton (click)="cal().instance()?.today()">Today</button>
+    <m-calendar [config]="config" [events]="events()"
+      (slotClick)="newEvent.emit($event)"
+      (action)="onAction($event.action, $event.event)"
+      (eventClick)="$event.preventDefault(); open.emit($event.event)"
+      (viewChange)="rangeChange.emit({ from: $event.from, to: $event.to })" />
+  `,
+})
+export class ShiftCalendar {
+  readonly events = input.required<CalendarEvent[]>();
+  readonly newEvent = output<{ start: string; end: string; allDay: boolean }>();
+  readonly open = output<CalendarEvent>();
+  readonly remove = output<CalendarEvent>();
+  readonly rangeChange = output<{ from: string; to: string }>();
+  // instance() is the calendar API, null until the script loads
+  protected readonly cal = viewChild.required(MCalendar);
+  protected readonly config: CalendarConfig = {
+    view: 'week',
+    actions: [{ id: 'edit', label: 'Edit', primary: true }, { id: 'delete', label: 'Delete' }],
+  };
+
+  onAction(action: string, event: CalendarEvent) {
+    if (action === 'delete') this.remove.emit(event);
+  }
+}
 ```
 
 ```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MButton, MCalendar, type CalendarConfig, type CalendarEvent, type CalendarInstance } from '@meghjs/meghui-vue';
+
+const events = defineModel<CalendarEvent[]>({ required: true });
+const emit = defineEmits<{ new: [start: string, end: string]; open: [event: CalendarEvent]; range: [from: string, to: string] }>();
+
+// template ref: instance() returns the calendar API (null until the script loads)
+const cal = ref<{ instance(): CalendarInstance | null } | null>(null);
+const config: CalendarConfig = {
+  view: 'week',
+  actions: [{ id: 'edit', label: 'Edit', primary: true }, { id: 'delete', label: 'Delete' }],
+};
+
+function onSlot(d: { start: string; end: string }) { emit('new', d.start, d.end); }
+function onAction(d: { action: string; event: CalendarEvent }) {
+  if (d.action === 'delete') events.value = events.value.filter((e) => e.id !== d.event.id);
+}
+function onEventClick(d: { event: CalendarEvent }, e: CustomEvent) { e.preventDefault(); emit('open', d.event); }
+function onChange(d: { from: string; to: string }) { emit('range', d.from, d.to); }
+</script>
+
 <template>
-  <div ref="el"
-       @megh:calendar-slot="openNewEvent($event.detail)"
-       @megh:calendar-action="onAction($event.detail)"
-       @megh:calendar-change="load($event.detail.from, $event.detail.to)"></div>
-  <button class="m-btn" @click="cal?.today()">Today</button>
+  <MButton @click="cal?.instance()?.today()">Today</MButton>
+  <MCalendar ref="cal" :config="config" :events="events"
+    @slot-click="onSlot" @action="onAction" @event-click="onEventClick" @change="onChange" />
 </template>
 ```
 
@@ -189,3 +289,4 @@ const cal = useRef<CalendarInstance>(null);
 | HTML | `[data-calendar]` with a JSON `<script>`, or `meghCalendar(el, config)`. Config: `view`, `views`, `date`, `events`, `calendars`, `weekStart`, `locale`, `hour12`, `dayStart`, `height`, `maxPerDay`, `agendaDays`, `slotMinutes`, `actions`. Event: `id`, `title`, `start`, `end`, `allDay`, `slot`, `calendar`, `location`, `people`, `notes`. Events `megh:calendar-event`, `-slot`, `-action`, `-change`. API `setView()`, `goto()`, `next()`, `prev()`, `today()`, `setEvents()`, `addEvent()`, `removeEvent()`, `filter()`, `destroy()` |
 | React | `MCalendar`: `config`, `events`, `onEventClick`, `onSlotClick`, `onAction`, `onChange`, plus every `<div>` prop; ref is the calendar instance |
 | Angular | `m-calendar`: `config`, `events`; outputs `eventClick`, `slotClick`, `action`, `viewChange`; `instance()` signal |
+| Vue | `MCalendar`: `config`, `events`; `@event-click`, `@slot-click`, `@action`, `@change` (each gets the detail, then the `CustomEvent`), `@ready` (the calendar instance); template ref `instance()` |

@@ -37,16 +37,46 @@ axes, tooltips and live data use the charts widget (`megh-ui-charts.js`).
 ```tsx tab=react
 import { MBars } from '@meghjs/meghui-react';
 
-<MBars label="Sign-ups, last 5 days" values={[30, 45, 60, 90, 100]} />
+export function SignupBars({ counts }: { counts: number[] }) {
+  const max = Math.max(...counts, 1);
+  return <MBars label={`Sign-ups, last ${counts.length} days`} values={counts.map((c) => (c / max) * 100)} />;
+}
 ```
 
-```html tab=angular
-<!-- heights are scaled to the largest value -->
-<m-bars label="Sign-ups, last 5 days" [values]="[12, 18, 24, 36, 40]" />
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MBars } from '@meghjs/meghui-angular';
+
+// Heights are scaled to the largest value.
+@Component({
+  selector: 'app-signup-bars',
+  imports: [MBars],
+  template: `<m-bars [label]="'Sign-ups, last ' + counts().length + ' days'" [values]="counts()" />`,
+})
+export class SignupBars {
+  readonly counts = input<number[]>([]);
+}
 ```
 
-Heights are percentages of the chart's 150px. React takes percentages as they are; Angular scales the values
-to the largest one.
+```vue tab=vue
+<script setup lang="ts">
+import { computed } from 'vue';
+import { MBars } from '@meghjs/meghui-vue';
+
+const props = defineProps<{ counts: number[] }>();
+const heights = computed(() => {
+  const max = Math.max(...props.counts, 1);
+  return props.counts.map((c) => (c / max) * 100);
+});
+</script>
+
+<template>
+  <MBars :label="`Sign-ups, last ${counts.length} days`" :values="heights" />
+</template>
+```
+
+Heights are percentages of the chart's 150px. React and Vue take percentages as they are; Angular scales the
+values to the largest one.
 
 ## Ranked bars
 
@@ -79,19 +109,61 @@ to the largest one.
 ```tsx tab=react
 import { MHBars } from '@meghjs/meghui-react';
 
-<MHBars items={[
-  { label: 'reserve-stock', value: 412, pct: 100 },
-  { label: 'send-receipt', value: 251, pct: 61 },
-  { label: 'Other', value: 37, pct: 9, muted: true },
-]} />
+interface JobCount { name: string; runs: number }
+
+export function TopJobs({ jobs, other }: { jobs: JobCount[]; other: number }) {
+  const max = Math.max(...jobs.map((j) => j.runs), other, 1);
+  return (
+    <MHBars items={[
+      ...jobs.map((j) => ({ label: j.name, value: j.runs, pct: (j.runs / max) * 100 })),
+      { label: 'Other', value: other, pct: (other / max) * 100, muted: true },
+    ]} />
+  );
+}
 ```
 
-```html tab=angular
-<m-hbars [items]="[
-  { label: 'reserve-stock', value: 412 },
-  { label: 'send-receipt', value: 251 },
-  { label: 'Other', value: 37, muted: true },
-]" />
+```ts tab=angular
+import { Component, computed, input } from '@angular/core';
+import { MHBars, type HBarItem } from '@meghjs/meghui-angular';
+
+interface JobCount { name: string; runs: number }
+
+// Widths are scaled to the largest value.
+@Component({
+  selector: 'app-top-jobs',
+  imports: [MHBars],
+  template: `<m-hbars [items]="items()" />`,
+})
+export class TopJobs {
+  readonly jobs = input<JobCount[]>([]);
+  readonly other = input(0);
+  protected readonly items = computed<HBarItem[]>(() => [
+    ...this.jobs().map((j) => ({ label: j.name, value: j.runs })),
+    { label: 'Other', value: this.other(), muted: true },
+  ]);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { computed } from 'vue';
+import { MHBars } from '@meghjs/meghui-vue';
+
+interface JobCount { name: string; runs: number }
+
+const props = defineProps<{ jobs: JobCount[]; other: number }>();
+const items = computed(() => {
+  const max = Math.max(...props.jobs.map((j) => j.runs), props.other, 1);
+  return [
+    ...props.jobs.map((j) => ({ label: j.name, value: j.runs, pct: (j.runs / max) * 100 })),
+    { label: 'Other', value: props.other, pct: (props.other / max) * 100, muted: true },
+  ];
+});
+</script>
+
+<template>
+  <MHBars :items="items" />
+</template>
 ```
 
 `.is-muted` greys out a catch-all row; `.m-hbars.is-glass` gives the fills a glass look (Angular `glass`).
@@ -133,35 +205,84 @@ import { MHBars } from '@meghjs/meghui-react';
 ```
 
 ```tsx tab=react
-import { MSegments, MChartLegend } from '@meghjs/meghui-react';
+import { MChartLegend, MSegments } from '@meghjs/meghui-react';
 
-<MSegments items={[
+export function TransportShare({ done, failed }: { done: number; failed: number }) {
+  const total = done + failed || 1;
+  return (
+    <>
+      <MSegments items={[
+        { label: '62%', pct: 62, title: 'Redis' },
+        { label: '28%', pct: 28, title: 'RabbitMQ' },
+        { label: '10%', pct: 10, title: 'Memory' },
+      ]} />
+      <MChartLegend items={[{ label: 'Redis' }, { label: 'RabbitMQ' }, { label: 'Memory' }]} />
+
+      <MSegments thin items={[
+        { label: '', pct: (done / total) * 100, slot: 'success' },
+        { label: '', pct: (failed / total) * 100, slot: 'danger' },
+      ]} />
+    </>
+  );
+}
+```
+
+```ts tab=angular
+import { Component, computed, input } from '@angular/core';
+import { MChartLegend, MSegments, type LegendItem, type SegmentItem } from '@meghjs/meghui-angular';
+
+// Shares are worked out from the values; a legend follows unless [legend]="false".
+@Component({
+  selector: 'app-transport-share',
+  imports: [MChartLegend, MSegments],
+  template: `
+    <m-segments [items]="transports" />
+    <m-segments thin [legend]="false" [items]="jobs()" />
+    <m-chart-legend [items]="hosts" />
+  `,
+})
+export class TransportShare {
+  readonly done = input(0);
+  readonly failed = input(0);
+  protected readonly transports: SegmentItem[] = [
+    { label: 'Redis', value: 6200 },
+    { label: 'RabbitMQ', value: 2800 },
+    { label: 'Memory', value: 1000 },
+  ];
+  protected readonly jobs = computed<SegmentItem[]>(() => [
+    { label: 'Done', value: this.done(), slot: 'success' },
+    { label: 'Failed', value: this.failed(), slot: 'danger' },
+  ]);
+  protected readonly hosts: LegendItem[] = [{ label: 'web-1', slot: 1 }, { label: 'web-2', slot: 2 }];
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { computed } from 'vue';
+import { MChartLegend, MSegments } from '@meghjs/meghui-vue';
+
+const props = defineProps<{ done: number; failed: number }>();
+const transports = [
   { label: '62%', pct: 62, title: 'Redis' },
   { label: '28%', pct: 28, title: 'RabbitMQ' },
   { label: '10%', pct: 10, title: 'Memory' },
-]} />
-<MChartLegend items={[{ label: 'Redis' }, { label: 'RabbitMQ' }, { label: 'Memory' }]} />
+];
+const jobs = computed(() => {
+  const total = props.done + props.failed || 1;
+  return [
+    { label: '', pct: (props.done / total) * 100, slot: 'success' as const },
+    { label: '', pct: (props.failed / total) * 100, slot: 'danger' as const },
+  ];
+});
+</script>
 
-<MSegments thin items={[
-  { label: '', pct: 95, slot: 'success' },
-  { label: '', pct: 5, slot: 'danger' },
-]} />
-```
+<template>
+  <MSegments :items="transports" />
+  <MChartLegend :items="[{ label: 'Redis' }, { label: 'RabbitMQ' }, { label: 'Memory' }]" />
 
-```html tab=angular
-<!-- shares are worked out from the values; a legend follows unless [legend]="false" -->
-<m-segments [items]="[
-  { label: 'Redis', value: 6200 },
-  { label: 'RabbitMQ', value: 2800 },
-  { label: 'Memory', value: 1000 },
-]" />
-
-<m-segments thin [legend]="false" [items]="[
-  { label: 'Done', value: 912, slot: 'success' },
-  { label: 'Failed', value: 7, slot: 'danger' },
-]" />
-
-<m-chart-legend [items]="[{ label: 'web-1', slot: 1 }, { label: 'web-2', slot: 2 }]" />
+  <MSegments thin :items="jobs" />
+</template>
 ```
 
 Colours come from the series slots `.m-s-1` … `.m-s-8`, `.m-s-other`, and `.m-s-success` / `-warning` /
@@ -202,25 +323,53 @@ Colours come from the series slots `.m-s-1` … `.m-s-8`, `.m-s-other`, and `.m-
 ```tsx tab=react
 import { MUptime } from '@meghjs/meghui-react';
 
-<MUptime
-  label="Workers uptime, last 4 days: 1 outage"
-  days={['ok', { state: 'down', title: '3 days ago: outage, 42 min' }, 'degraded', 'ok']}
-/>
+export function WorkerUptime() {
+  return (
+    <MUptime
+      label="Workers uptime, last 4 days: 1 outage"
+      days={['ok', { state: 'down', title: '3 days ago: outage, 42 min' }, 'degraded', 'ok']}
+    />
+  );
+}
 ```
 
-```html tab=angular
-<m-sparkline label="Events handled" [values]="[12, 18, 15, 22, 19, 28, 26, 34]" />
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MSparkline, MUptime } from '@meghjs/meghui-angular';
 
-<m-uptime
-  ariaLabel="Workers uptime, last 4 days: 1 outage"
-  [days]="['ok', 'down', 'degraded', 'ok']"
-  [titles]="['4 days ago: no incidents', '3 days ago: outage, 42 min', '2 days ago: degraded', '1 days ago: no incidents']"
-  [scale]="['4 days ago', 'today']" />
+@Component({
+  selector: 'app-worker-health',
+  imports: [MSparkline, MUptime],
+  template: `
+    <m-sparkline label="Events handled" [values]="events" />
+
+    <m-uptime
+      ariaLabel="Workers uptime, last 4 days: 1 outage"
+      [days]="['ok', 'down', 'degraded', 'ok']"
+      [titles]="['4 days ago: no incidents', '3 days ago: outage, 42 min', '2 days ago: degraded', '1 days ago: no incidents']"
+      [scale]="['4 days ago', 'today']" />
+  `,
+})
+export class WorkerHealth {
+  protected readonly events = [12, 18, 15, 22, 19, 28, 26, 34];
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MUptime, type UptimeDay } from '@meghjs/meghui-vue';
+
+const days: UptimeDay[] = ['ok', { state: 'down', title: '3 days ago: outage, 42 min' }, 'degraded', 'ok'];
+</script>
+
+<template>
+  <MUptime label="Workers uptime, last 4 days: 1 outage" :days="days" />
+</template>
 ```
 
 The uptime strip has one bar per day, oldest first: green, `.is-degraded` (amber), `.is-down` (red) or
-`.is-none` (no data). React's `MUptime` writes the `title`s and the scale for you. React has no sparkline
-component: write the SVG, or use `MChart` with a sparkline config.
+`.is-none` (no data). `MUptime` in React and Vue writes the `title`s and the scale for you. React and Vue have no
+sparkline component: write the SVG, or use `MChart` with a sparkline config.
 
 ## API
 
@@ -229,3 +378,4 @@ component: write the SVG, or use `MChart` with a sparkline config.
 | HTML | `.m-bars` > `.m-bar` (`height:%`); `.m-hbars` (`is-glass`) > `.m-hbar` (`is-muted`) > `.m-hbar-label` / `-track` > `.m-hbar-fill` (`width:%`) / `.m-hbar-value`; `.m-segments` (`m-segments-thin`) > `.m-segment.m-s-N`; `svg.m-sparkline` with `.m-chart-area` / `.m-chart-line`; `ul.m-chart-legend` > `li.m-s-N` > `.m-chart-key`; `.m-uptime` > `i` (`is-degraded`, `is-down`, `is-none`), `.m-uptime-scale` |
 | React | `MBars`: `values`, `label`; `MHBars`: `items` (`label`, `value`, `pct`, `muted`); `MSegments`: `items` (`label`, `pct`, `slot`, `title`), `thin`; `MChartLegend`: `items` (`label`, `slot`); `MUptime`: `days`, `label`, `scale` |
 | Angular | `<m-bars>`: `values`, `label`; `<m-hbars>`: `items` (`label`, `value`, `display`, `muted`), `glass`; `<m-segments>`: `items` (`label`, `value`, `slot`), `thin`, `legend`; `<m-sparkline>`: `values`, `label`; `<m-chart-legend>`: `items` (`label`, `slot`, `meta`), `label`; `<m-uptime>`: `days`, `titles`, `ariaLabel`, `scale`, `class` |
+| Vue | `MBars`: `values`, `label`; `MHBars`: `items` (`label`, `value`, `pct`, `muted`); `MSegments`: `items` (`label`, `pct`, `slot`, `title`), `thin`; `MChartLegend`: `items` (`label`, `slot`); `MUptime`: `days`, `label`, `scale` |

@@ -31,32 +31,51 @@ than its rough size. Show the current value next to the label.
 import { useState } from 'react';
 import { MField, MRange } from '@meghjs/meghui-react';
 
-const [workers, setWorkers] = useState(4);
+export function WorkerReplicas() {
+  const [workers, setWorkers] = useState<number>(4);
 
-<MField label={<>Worker replicas <span className="m-mono m-text-accent">{workers}</span></>}>
-  <MRange min={1} max={16} value={workers} onChange={(e) => setWorkers(Number(e.target.value))} />
-</MField>
+  return (
+    <MField label={<>Worker replicas <span className="m-mono m-text-accent">{workers}</span></>}>
+      <MRange min={1} max={16} value={workers} onChange={(e) => setWorkers(e.target.valueAsNumber)} />
+    </MField>
+  );
+}
 ```
 
-```html tab=angular
-<div class="m-field">
-  <label class="m-label" for="workers">Worker replicas <span class="m-mono m-text-accent">{{ workers }}</span></label>
-  <input type="range" mRange id="workers" min="1" max="16" [(ngModel)]="workers" />
-</div>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MField, MRange } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-worker-replicas',
+  imports: [FormsModule, MField, MRange],
+  template: `
+    <m-field label="Worker replicas" for="workers">
+      <span mLabelExtra class="m-mono m-text-accent">&nbsp;{{ workers() }}</span>
+      <input type="range" mRange id="workers" min="1" max="16" [(ngModel)]="workers" />
+    </m-field>
+  `,
+})
+export class WorkerReplicas {
+  protected readonly workers = signal(4);
+}
 ```
 
 ```vue tab=vue
-<template>
-  <div class="m-field">
-    <label class="m-label" for="workers">Worker replicas <span class="m-mono m-text-accent">{{ workers }}</span></label>
-    <input type="range" class="m-range" id="workers" min="1" max="16" v-model.number="workers">
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref } from 'vue';
+import { MField, MRange } from '@meghjs/meghui-vue';
+
 const workers = ref(4);
 </script>
+
+<template>
+  <MField>
+    <template #label>Worker replicas <span class="m-mono m-text-accent">{{ workers }}</span></template>
+    <MRange v-model="workers" min="1" max="16" />
+  </MField>
+</template>
 ```
 
 ```xml tab=wpf
@@ -69,7 +88,8 @@ const workers = ref(4);
         Value="{Binding WorkerReplicas}"/>
 ```
 
-In Angular the range works with `ngModel` and reactive forms like any native input.
+In Angular the range works with `ngModel` and reactive forms like any native input, and an element
+marked `mLabelExtra` inside `m-field` goes at the end of the label.
 
 ## API
 
@@ -78,4 +98,5 @@ In Angular the range works with `ngModel` and reactive forms like any native inp
 | HTML | `input[type=range].m-range` with `min`, `max`, `step`, `value` |
 | React | `MRange`: every `<input>` prop (`min`, `max`, `step`, `value`, `onChange`…); takes its `id` from `MField` |
 | Angular | `input[type=range][mRange]` |
+| Vue | `MRange`: `v-model` (a number); other attrs (`min`, `max`, `step`…) go on the `<input>`; takes its `id` from `MField` |
 | WPF | `Slider` (styled by default), `Minimum`, `Maximum`, `Value` |

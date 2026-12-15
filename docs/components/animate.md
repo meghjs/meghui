@@ -30,15 +30,43 @@ only starts hidden once the kit's script runs.
 ```tsx tab=react
 import { MAnimate } from '@meghjs/meghui-react';
 
-<MAnimate className="m-card m-card-body">Orders</MAnimate>
-<MAnimate kind="scale" delay={120} className="m-card m-card-body">Revenue</MAnimate>
-<MAnimate kind="blur" delay={240} as="section">Uptime</MAnimate>
+export function RevealCards() {
+  return (
+    <>
+      <MAnimate className="m-card m-card-body">Orders</MAnimate>
+      <MAnimate kind="scale" delay={120} className="m-card m-card-body">Revenue</MAnimate>
+      <MAnimate kind="blur" delay={240} as="section" className="m-card m-card-body">Uptime</MAnimate>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<div mAnimate class="m-card m-card-body">Orders</div>
-<div mAnimate="scale" [delay]="120" class="m-card m-card-body">Revenue</div>
-<div mAnimate="blur" [delay]="240" class="m-card m-card-body">Uptime</div>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MAnimate } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-reveal-cards',
+  imports: [MAnimate],
+  template: `
+    <div mAnimate class="m-card m-card-body">Orders</div>
+    <div mAnimate="scale" [delay]="120" class="m-card m-card-body">Revenue</div>
+    <section mAnimate="blur" [delay]="240" class="m-card m-card-body">Uptime</section>
+  `,
+})
+export class RevealCards {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MAnimate } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MAnimate class="m-card m-card-body">Orders</MAnimate>
+  <MAnimate kind="scale" :delay="120" class="m-card m-card-body">Revenue</MAnimate>
+  <MAnimate kind="blur" :delay="240" as="section" class="m-card m-card-body">Uptime</MAnimate>
+</template>
 ```
 
 Kinds: `up` (the default), `fade`, `scale`, `left` (slides in from the right), `right` (from the
@@ -65,26 +93,92 @@ left) and `blur`. The delay is in milliseconds. Each element plays once, the fir
 ```
 
 ```tsx tab=react
-import { useReplay, MAnimate } from '@meghjs/meghui-react';
+import { useState, type FormEvent } from 'react';
+import { useReplay, MAnimate, MButton, MInput } from '@meghjs/meghui-react';
 
+export function ShakeOnError({ signIn }: { signIn: (password: string) => Promise<boolean> }) {
+  const [formRef, shake] = useReplay<HTMLFormElement>('m-anim-shake');
+  const [password, setPassword] = useState('');
+  const [round, setRound] = useState(0);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!(await signIn(password))) shake();
+  }
+
+  return (
+    <>
+      <form ref={formRef} className="m-card m-card-body" onSubmit={onSubmit}>
+        <MInput type="password" aria-label="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <MButton type="submit" variant="primary">Sign in</MButton>
+      </form>
+
+      {/* a new replayKey hides the entrance and plays it again */}
+      <MAnimate kind="up" replayKey={round} className="m-card m-card-body">Welcome</MAnimate>
+      <MButton onClick={() => setRound(round + 1)}>Replay</MButton>
+    </>
+  );
+}
+```
+
+```ts tab=angular
+import { Component, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MAnimate, MButton, MInput, replay } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-shake-on-error',
+  imports: [FormsModule, MAnimate, MButton, MInput],
+  template: `
+    <form #form class="m-card m-card-body" (ngSubmit)="submit(form)">
+      <input mInput type="password" name="password" aria-label="Password" [(ngModel)]="password" />
+      <button mButton type="submit" variant="primary">Sign in</button>
+    </form>
+
+    <div mAnimate="up" #intro="mAnimate" class="m-card m-card-body">Welcome</div>
+    <button mButton (click)="intro.reveal()">Replay</button>
+  `,
+})
+export class ShakeOnError {
+  readonly signIn = input.required<(password: string) => Promise<boolean>>();
+  protected readonly password = signal('');
+
+  async submit(form: HTMLFormElement) {
+    if (!(await this.signIn()(this.password()))) replay(form, 'm-anim-shake');
+  }
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { useReplay, MAnimate, MButton, MInput } from '@meghjs/meghui-vue';
+
+const props = defineProps<{ signIn: (password: string) => Promise<boolean> }>();
 const [formRef, shake] = useReplay<HTMLFormElement>('m-anim-shake');
-<form ref={formRef} className="m-card" onSubmit={async (e) => { e.preventDefault(); if (!(await signIn())) shake(); }}>…</form>
+const password = ref('');
+const round = ref(0);
 
-// a new replayKey hides the entrance and plays it again
-<MAnimate kind="up" replayKey={round}>…</MAnimate>
+async function onSubmit() {
+  if (!(await props.signIn(password.value))) shake();
+}
+</script>
+
+<template>
+  <form ref="formRef" class="m-card m-card-body" @submit.prevent="onSubmit">
+    <MInput v-model="password" type="password" aria-label="Password" />
+    <MButton type="submit" variant="primary">Sign in</MButton>
+  </form>
+
+  <!-- a new replay-key plays the entrance again -->
+  <MAnimate :replay-key="round" kind="up" class="m-card m-card-body">Welcome</MAnimate>
+  <MButton @click="round++">Replay</MButton>
+</template>
 ```
 
-```html tab=angular
-<form #form class="m-card" (submit)="submit($event, form)">…</form>
-<!-- submit(): if the password is wrong, replay(form, 'm-anim-shake') (import { replay } from '@meghjs/meghui-angular') -->
-
-<div mAnimate="up" #intro="mAnimate">…</div>
-<button mButton (click)="intro.reveal()">Replay</button>
-```
-
-`meghAnimate(el, cls)` restarts any animation class (React `useReplay(cls)` or `replay(el, cls)`,
-Angular `replay(el, cls)`). `meghReveal(el)` plays a scroll entrance again (React `replayKey`,
-Angular `reveal()`).
+`meghAnimate(el, cls)` restarts any animation class (React and Vue `useReplay(cls)` or
+`replay(el, cls)`, Angular `replay(el, cls)`). `meghReveal(el)` plays a scroll entrance again (React
+`replayKey`, Angular `reveal()`, Vue `replay-key`).
 
 ## Animation classes
 
@@ -107,17 +201,58 @@ Angular `reveal()`).
 ```
 
 ```tsx tab=react
-<div className="m-card m-anim-up m-anim-delay-2">…</div>
-<ul className="m-list m-anim-stagger">…</ul>
-<MBadge className="m-anim-glow">Live</MBadge>
-<MIcon name="refresh" className="m-anim-spin" />
+import { MBadge, MIcon } from '@meghjs/meghui-react';
+
+export function LiveIndicators({ queues }: { queues: string[] }) {
+  return (
+    <>
+      <div className="m-card m-card-body m-anim-up m-anim-delay-2">Today</div>
+      <ul className="m-list m-anim-stagger">
+        {queues.map((q) => <li key={q}>{q}</li>)}
+      </ul>
+      <MBadge className="m-anim-glow">Live</MBadge>
+      <MIcon name="refresh" className="m-anim-spin" />
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<div class="m-card m-anim-up m-anim-delay-2">…</div>
-<ul class="m-list m-anim-stagger">…</ul>
-<m-badge class="m-anim-glow">Live</m-badge>
-<m-icon name="refresh" svgClass="m-anim-spin" />
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MBadge, MIcon } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-live-indicators',
+  imports: [MBadge, MIcon],
+  template: `
+    <div class="m-card m-card-body m-anim-up m-anim-delay-2">Today</div>
+    <ul class="m-list m-anim-stagger">
+      @for (q of queues(); track q) { <li>{{ q }}</li> }
+    </ul>
+    <m-badge class="m-anim-glow">Live</m-badge>
+    <m-icon name="refresh" svgClass="m-anim-spin" />
+  `,
+})
+export class LiveIndicators {
+  readonly queues = input<string[]>([]);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MBadge, MIcon } from '@meghjs/meghui-vue';
+
+defineProps<{ queues: string[] }>();
+</script>
+
+<template>
+  <div class="m-card m-card-body m-anim-up m-anim-delay-2">Today</div>
+  <ul class="m-list m-anim-stagger">
+    <li v-for="q in queues" :key="q">{{ q }}</li>
+  </ul>
+  <MBadge class="m-anim-glow">Live</MBadge>
+  <MIcon name="refresh" class="m-anim-spin" />
+</template>
 ```
 
 Entrances: `m-anim-fade`, `-up`, `-down`, `-left`, `-right`, `-scale`, `-pop`, `-blur`, `-reveal`,
@@ -133,3 +268,4 @@ Modifiers: `m-anim-fast`, `m-anim-slow`, `m-anim-delay-1` to `-5` (100 to 500ms)
 | HTML | `data-animate` (`up`, `fade`, `scale`, `left`, `right`, `blur`), `data-animate-delay` (ms), `meghReveal(el)`, `meghAnimate(el, cls)`; `m-anim-*` classes, `m-anim-fast` / `-slow`, `m-anim-delay-1…5`, `m-anim-infinite`, `m-anim-stagger` |
 | React | `MAnimate` (`kind`, `delay`, `as`, `replayKey`), `useReplay(cls)` → `[ref, play]`, `replay(el, cls)` |
 | Angular | `[mAnimate]` (value = kind, `delay`; `exportAs: mAnimate` with `reveal()`), `replay(el, cls)` |
+| Vue | `MAnimate` (`kind`, `delay`, `as`, `replay-key`), `useReplay(cls)` → `[ref, play]`, `replay(el, cls)` |

@@ -32,17 +32,46 @@ Under `prefers-reduced-motion` the final number shows at once.
 ```tsx tab=react
 import { MCountUp } from '@meghjs/meghui-react';
 
-<MCountUp to={1284} as="strong" />
-<MCountUp to={48.2} decimals={1} prefix="$" suffix="K" as="strong" />
-<MCountUp to={99.98} decimals={2} suffix="%" as="strong" />
-<MCountUp to={38} suffix=" ms" duration={2000} as="strong" />
+export function HeadlineFigures() {
+  return (
+    <>
+      <MCountUp to={1284} as="strong" />
+      <MCountUp to={48.2} decimals={1} prefix="$" suffix="K" as="strong" />
+      <MCountUp to={99.98} decimals={2} suffix="%" as="strong" />
+      <MCountUp to={38} suffix=" ms" duration={2000} as="strong" />
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<strong mCountUp [to]="1284"></strong>
-<strong mCountUp [to]="48.2" [decimals]="1" prefix="$" suffix="K"></strong>
-<strong mCountUp [to]="99.98" [decimals]="2" suffix="%"></strong>
-<strong mCountUp [to]="38" suffix=" ms" [duration]="2000"></strong>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MCountUp } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-headline-figures',
+  imports: [MCountUp],
+  template: `
+    <strong mCountUp [to]="1284"></strong>
+    <strong mCountUp [to]="48.2" [decimals]="1" prefix="$" suffix="K"></strong>
+    <strong mCountUp [to]="99.98" [decimals]="2" suffix="%"></strong>
+    <strong mCountUp [to]="38" suffix=" ms" [duration]="2000"></strong>
+  `,
+})
+export class HeadlineFigures {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MCountUp } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MCountUp :to="1284" as="strong" />
+  <MCountUp :to="48.2" :decimals="1" prefix="$" suffix="K" as="strong" />
+  <MCountUp :to="99.98" :decimals="2" suffix="%" as="strong" />
+  <MCountUp :to="38" suffix=" ms" :duration="2000" as="strong" />
+</template>
 ```
 
 The number is formatted for the user's locale (1,284), with `decimals` places. The duration is
@@ -68,20 +97,57 @@ in milliseconds and defaults to 1200. Pair it with [animate](animate.html) to br
 ```
 
 ```tsx tab=react
-// a new `to` or replayKey counts again
-<MCountUp to={sent} replayKey={refreshedAt} as="strong" />
+import { MCountUp } from '@meghjs/meghui-react';
 
-// start on mount instead of when it is seen
-<MCountUp to={sent} onVisible={false} />
+export function SentToday({ sent, refreshedAt }: { sent: number; refreshedAt: number }) {
+  return (
+    <>
+      {/* a new `to` or replayKey counts again */}
+      <MCountUp to={sent} replayKey={refreshedAt} as="strong" />
+
+      {/* start on mount instead of when it is seen */}
+      <MCountUp to={sent} onVisible={false} />
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<strong mCountUp [to]="sent()" #sentCount="mCountUp"></strong>
-<button mButton (click)="sentCount.replay()">Replay</button>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MCountUp, MButton } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-sent-today',
+  imports: [MCountUp, MButton],
+  template: `
+    <strong mCountUp [to]="sent()" #sentCount="mCountUp"></strong>
+    <button mButton (click)="sentCount.replay()">Replay</button>
+  `,
+})
+export class SentToday {
+  readonly sent = input(0);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MCountUp } from '@meghjs/meghui-vue';
+
+defineProps<{ sent: number; refreshedAt: number }>();
+</script>
+
+<template>
+  <!-- a new `to` counts again, and so does a new replay-key -->
+  <MCountUp :replay-key="refreshedAt" :to="sent" as="strong" />
+
+  <!-- start on mount instead of when it is seen -->
+  <MCountUp :to="sent" :on-visible="false" />
+</template>
 ```
 
 `meghReveal(el)` resets the element and counts again the next time it is visible; Angular's
-`replay()` does the same. In React, changing `to`, any formatting prop or `replayKey` restarts it.
+`replay()` does the same. In React, changing `to`, any formatting prop or `replayKey` restarts it;
+in Vue, changing `to` or a formatting prop does, and so does a new `replay-key`.
 
 ## API
 
@@ -90,3 +156,4 @@ in milliseconds and defaults to 1200. Pair it with [animate](animate.html) to br
 | HTML | `data-count-to`, `data-decimals`, `data-prefix`, `data-suffix`, `data-duration` (ms); `meghReveal(el)` |
 | React | `MCountUp` (`to`, `decimals`, `prefix`, `suffix`, `duration`, `as`, `onVisible`, `replayKey`); `countUp()`, `formatCount()` helpers |
 | Angular | `[mCountUp]` (`to`, `decimals`, `prefix`, `suffix`, `duration`; `exportAs: mCountUp` with `replay()`) |
+| Vue | `MCountUp` (`to`, `decimals`, `prefix`, `suffix`, `duration`, `as`, `on-visible`, `replay-key`) |

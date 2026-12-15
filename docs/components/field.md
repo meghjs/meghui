@@ -32,34 +32,53 @@ every form control, and group fields with rows, fieldsets and form sections.
 import { useState } from 'react';
 import { MField, MInput } from '@meghjs/meghui-react';
 
-const [email, setEmail] = useState('');
+export function WorkEmailField() {
+  const [email, setEmail] = useState<string>('');
 
-<MField label="Work email" help="We send invoices and receipts here." required>
-  <MInput type="email" placeholder="jane@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-</MField>
+  return (
+    <MField label="Work email" help="We send invoices and receipts here." required>
+      <MInput type="email" placeholder="jane@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+    </MField>
+  );
+}
 ```
 
-```html tab=angular
-<form [formGroup]="form">
-  <m-field label="Work email" for="email" help="We send invoices and receipts here." required>
-    <input mInput id="email" type="email" placeholder="jane@example.com" formControlName="email" />
-  </m-field>
-</form>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MField, MInput } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-work-email-field',
+  imports: [ReactiveFormsModule, MField, MInput],
+  template: `
+    <form [formGroup]="form">
+      <m-field label="Work email" for="email" help="We send invoices and receipts here." required>
+        <input mInput id="email" type="email" placeholder="jane@example.com" formControlName="email" />
+      </m-field>
+    </form>
+  `,
+})
+export class WorkEmailField {
+  protected readonly form = new FormGroup({
+    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+  });
+}
 ```
 
 ```vue tab=vue
-<template>
-  <div class="m-field">
-    <label class="m-label" for="email">Work email <span class="m-req">*</span></label>
-    <input class="m-input" id="email" type="email" placeholder="jane@example.com" v-model="email" required>
-    <p class="m-help">We send invoices and receipts here.</p>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref } from 'vue';
+import { MField, MInput } from '@meghjs/meghui-vue';
+
 const email = ref('');
 </script>
+
+<template>
+  <MField label="Work email" help="We send invoices and receipts here." required>
+    <MInput v-model="email" type="email" placeholder="jane@example.com" />
+  </MField>
+</template>
 ```
 
 ```xml tab=wpf
@@ -70,8 +89,8 @@ const email = ref('');
 </StackPanel>
 ```
 
-In React, `MField` gives the control its `id`, `required` and `aria-describedby`. In Angular, set the
-same `id` on the control as `for` on the field.
+In React and Vue, `MField` gives the control its `id`, `required` and `aria-describedby`. In Angular,
+set the same `id` on the control as `for` on the field.
 
 ## Error and success
 
@@ -102,30 +121,75 @@ same `id` on the control as `for` on the field.
 ```
 
 ```tsx tab=react
-<MField label="Billing email" error={emailError}>
-  <MInput value={billing} onChange={(e) => setBilling(e.target.value)} />
-</MField>
-<MField label="Workspace name" success={available ? 'Name is available' : undefined}>
-  <MInput valid={available} value={name} onChange={(e) => setName(e.target.value)} />
-</MField>
+import { useState } from 'react';
+import { MField, MInput } from '@meghjs/meghui-react';
+
+const taken: string[] = ['admin', 'shop'];
+
+export function WorkspaceFields() {
+  const [billing, setBilling] = useState<string>('jane@');
+  const [name, setName] = useState<string>('shop-events');
+  const emailError = /^\S+@\S+\.\S+$/.test(billing) ? undefined : 'Enter a valid email address';
+  const available = name.length > 2 && !taken.includes(name);
+
+  return (
+    <>
+      <MField label="Billing email" error={emailError}>
+        <MInput type="email" value={billing} onChange={(e) => setBilling(e.target.value)} />
+      </MField>
+      <MField label="Workspace name" success={available ? 'Name is available' : undefined}>
+        <MInput valid={available} value={name} onChange={(e) => setName(e.target.value)} />
+      </MField>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-field label="Billing email" for="billing" [error]="billing.invalid && billing.touched ? 'Enter a valid email address' : null">
-  <input mInput id="billing" type="email" [formControl]="billing" [invalid]="billing.invalid && billing.touched" />
-</m-field>
-<m-field label="Workspace name" for="workspace" [success]="available() ? 'Name is available' : null">
-  <input mInput id="workspace" [(ngModel)]="name" [valid]="available()" />
-</m-field>
+```ts tab=angular
+import { Component, computed, signal } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MField, MInput } from '@meghjs/meghui-angular';
+
+const taken: string[] = ['admin', 'shop'];
+
+@Component({
+  selector: 'app-workspace-fields',
+  imports: [FormsModule, ReactiveFormsModule, MField, MInput],
+  template: `
+    <m-field label="Billing email" for="billing" [error]="billing.invalid ? 'Enter a valid email address' : null">
+      <input mInput id="billing" type="email" [formControl]="billing" [invalid]="billing.invalid" />
+    </m-field>
+    <m-field label="Workspace name" for="workspace" [success]="available() ? 'Name is available' : null">
+      <input mInput id="workspace" [(ngModel)]="name" [valid]="available()" />
+    </m-field>
+  `,
+})
+export class WorkspaceFields {
+  protected readonly billing = new FormControl('jane@', { nonNullable: true, validators: [Validators.required, Validators.email] });
+  protected readonly name = signal('shop-events');
+  protected readonly available = computed(() => this.name().length > 2 && !taken.includes(this.name()));
+}
 ```
 
 ```vue tab=vue
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { MField, MInput } from '@meghjs/meghui-vue';
+
+const taken: string[] = ['admin', 'shop'];
+const billing = ref('jane@');
+const name = ref('shop-events');
+const emailError = computed(() => (/^\S+@\S+\.\S+$/.test(billing.value) ? undefined : 'Enter a valid email address'));
+const available = computed(() => name.value.length > 2 && !taken.includes(name.value));
+</script>
+
 <template>
-  <div class="m-field">
-    <label class="m-label" for="billing">Billing email</label>
-    <input class="m-input" id="billing" v-model="billing" :class="{ 'is-danger': error }" :aria-invalid="!!error">
-    <p v-if="error" class="m-help is-danger">{{ error }}</p>
-  </div>
+  <MField label="Billing email" :error="emailError">
+    <MInput v-model="billing" type="email" />
+  </MField>
+  <MField label="Workspace name" :success="available ? 'Name is available' : undefined">
+    <MInput v-model="name" :valid="available" />
+  </MField>
 </template>
 ```
 
@@ -142,8 +206,8 @@ same `id` on the control as `for` on the field.
 </StackPanel>
 ```
 
-In React, `error` also marks the control invalid. In WPF, a binding with a validation error sets
-`megh:Ui.State="Danger"` for you.
+In React and Vue, `error` also marks the control invalid; in Angular, bind `[invalid]` on the control
+as well. In WPF, a binding with a validation error sets `megh:Ui.State="Danger"` for you.
 
 ## Field rows and fieldsets
 
@@ -190,29 +254,78 @@ In React, `error` also marks the control invalid. In WPF, a binding with a valid
 ```
 
 ```tsx tab=react
+import { useState } from 'react';
 import { MCheckbox, MField, MFieldRow, MFieldset, MInput } from '@meghjs/meghui-react';
 
-<MFieldset legend="Deployment" className="m-stack">
-  <MFieldRow>
-    <MField label="Host" required><MInput value={host} onChange={(e) => setHost(e.target.value)} /></MField>
-    <MField label="Port"><MInput value={port} onChange={(e) => setPort(e.target.value)} /></MField>
-  </MFieldRow>
-  <MField label="Notify" group>
-    <MCheckbox label="Email me when a deploy fails" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
-  </MField>
-</MFieldset>
+export function DeploymentFieldset() {
+  const [host, setHost] = useState<string>('shop.example.com');
+  const [port, setPort] = useState<number>(3000);
+  const [notify, setNotify] = useState<boolean>(true);
+
+  return (
+    <MFieldset legend="Deployment" className="m-stack">
+      <MFieldRow>
+        <MField label="Host" required><MInput value={host} onChange={(e) => setHost(e.target.value)} /></MField>
+        <MField label="Port"><MInput type="number" value={port} onChange={(e) => setPort(e.target.valueAsNumber)} /></MField>
+      </MFieldRow>
+      <MField label="Notify" group>
+        <MCheckbox label="Email me when a deploy fails" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+      </MField>
+    </MFieldset>
+  );
+}
 ```
 
-```html tab=angular
-<fieldset mFieldset legend="Deployment" class="m-stack" [formGroup]="form">
-  <div mFieldRow>
-    <m-field label="Host" for="host" required><input mInput id="host" formControlName="host" /></m-field>
-    <m-field label="Port" for="port"><input mInput id="port" formControlName="port" /></m-field>
-  </div>
-  <m-field label="Notify" group>
-    <m-checkbox label="Email me when a deploy fails" formControlName="notify" />
-  </m-field>
-</fieldset>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MCheckbox, MField, MFieldRow, MFieldset, MInput } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-deployment-fieldset',
+  imports: [ReactiveFormsModule, MCheckbox, MField, MFieldRow, MFieldset, MInput],
+  template: `
+    <fieldset mFieldset legend="Deployment" class="m-stack" [formGroup]="form">
+      <div mFieldRow>
+        <m-field label="Host" for="host" required><input mInput id="host" formControlName="host" /></m-field>
+        <m-field label="Port" for="port"><input mInput id="port" type="number" formControlName="port" /></m-field>
+      </div>
+      <m-field label="Notify" group>
+        <m-checkbox label="Email me when a deploy fails" formControlName="notify" />
+      </m-field>
+    </fieldset>
+  `,
+})
+export class DeploymentFieldset {
+  protected readonly form = new FormGroup({
+    host: new FormControl('shop.example.com', { nonNullable: true, validators: Validators.required }),
+    port: new FormControl(3000, { nonNullable: true }),
+    notify: new FormControl(true, { nonNullable: true }),
+  });
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MCheckbox, MField, MFieldRow, MFieldset, MInput } from '@meghjs/meghui-vue';
+
+const host = ref('shop.example.com');
+const port = ref<number | ''>(3000);
+const notify = ref(true);
+</script>
+
+<template>
+  <MFieldset legend="Deployment" class="m-stack">
+    <MFieldRow>
+      <MField label="Host" required><MInput v-model="host" /></MField>
+      <MField label="Port"><MInput v-model="port" type="number" /></MField>
+    </MFieldRow>
+    <MField label="Notify" group>
+      <MCheckbox v-model="notify" label="Email me when a deploy fails" />
+    </MField>
+  </MFieldset>
+</template>
 ```
 
 A field row puts fields side by side and stacks them on phones. Use `group` on the field when it
@@ -253,29 +366,77 @@ holds several checkboxes, radios or switches: the label becomes a `<span>`.
 ```
 
 ```tsx tab=react
+import { useState } from 'react';
 import { MButton, MField, MFormSection, MInput, MSwitch } from '@meghjs/meghui-react';
 
-<form className="m-card">
-  <MFormSection title="Workspace" description="Shown in the header and in emails.">
-    <MField label="Name"><MInput value={name} onChange={(e) => setName(e.target.value)} /></MField>
-    <MSwitch label="Retry failed jobs 3 times" checked={retry} onChange={(e) => setRetry(e.target.checked)} />
-  </MFormSection>
-  <MFormSection title="Danger zone" description="Deleting removes every queue and job." danger bodyClassName="">
-    <MButton variant="danger-light" icon="trash">Delete workspace</MButton>
-  </MFormSection>
-</form>
+export function WorkspaceSettings({ onDelete }: { onDelete: () => void }) {
+  const [name, setName] = useState<string>('Shop Events');
+  const [retry, setRetry] = useState<boolean>(true);
+
+  return (
+    <form className="m-card">
+      <MFormSection title="Workspace" description="Shown in the header and in emails.">
+        <MField label="Name"><MInput value={name} onChange={(e) => setName(e.target.value)} /></MField>
+        <MSwitch label="Retry failed jobs 3 times" checked={retry} onChange={(e) => setRetry(e.target.checked)} />
+      </MFormSection>
+      <MFormSection title="Danger zone" description="Deleting removes every queue and job." danger bodyClassName="">
+        <MButton variant="danger-light" icon="trash" onClick={onDelete}>Delete workspace</MButton>
+      </MFormSection>
+    </form>
+  );
+}
 ```
 
-```html tab=angular
-<form class="m-card" [formGroup]="form">
-  <m-form-section title="Workspace" description="Shown in the header and in emails.">
-    <m-field label="Name" for="ws-name"><input mInput id="ws-name" formControlName="name" /></m-field>
-    <m-switch label="Retry failed jobs 3 times" formControlName="retry" />
-  </m-form-section>
-  <m-form-section title="Danger zone" description="Deleting removes every queue and job." danger [stack]="false">
-    <button mButton variant="danger-light" type="button">Delete workspace</button>
-  </m-form-section>
-</form>
+```ts tab=angular
+import { Component, output } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MButton, MField, MFormSection, MIcon, MInput, MSwitch } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-workspace-settings',
+  imports: [ReactiveFormsModule, MButton, MField, MFormSection, MIcon, MInput, MSwitch],
+  template: `
+    <form class="m-card" [formGroup]="form">
+      <m-form-section title="Workspace" description="Shown in the header and in emails.">
+        <m-field label="Name" for="ws-name"><input mInput id="ws-name" formControlName="name" /></m-field>
+        <m-switch label="Retry failed jobs 3 times" formControlName="retry" />
+      </m-form-section>
+      <m-form-section title="Danger zone" description="Deleting removes every queue and job." danger [stack]="false">
+        <button mButton variant="danger-light" type="button" (click)="remove.emit()"><m-icon name="trash" /> Delete workspace</button>
+      </m-form-section>
+    </form>
+  `,
+})
+export class WorkspaceSettings {
+  readonly remove = output<void>();
+  protected readonly form = new FormGroup({
+    name: new FormControl('Shop Events', { nonNullable: true }),
+    retry: new FormControl(true, { nonNullable: true }),
+  });
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MButton, MField, MFormSection, MInput, MSwitch } from '@meghjs/meghui-vue';
+
+const emit = defineEmits<{ delete: [] }>();
+const name = ref('Shop Events');
+const retry = ref(true);
+</script>
+
+<template>
+  <form class="m-card">
+    <MFormSection title="Workspace" description="Shown in the header and in emails.">
+      <MField label="Name"><MInput v-model="name" /></MField>
+      <MSwitch v-model="retry" label="Retry failed jobs 3 times" />
+    </MFormSection>
+    <MFormSection title="Danger zone" description="Deleting removes every queue and job." danger body-class-name="">
+      <MButton variant="danger-light" icon="trash" @click="emit('delete')">Delete workspace</MButton>
+    </MFormSection>
+  </form>
+</template>
 ```
 
 The title and description sit on the left, the fields on the right.
@@ -286,5 +447,6 @@ The title and description sit on the left, the fields on the right.
 |---|---|
 | HTML | `m-field`, `m-label`, `m-req`, `m-help` + `is-danger` / `is-success`, `m-field-row`, `m-fieldset` + `<legend>`, `m-form-section` (+ `is-danger`) |
 | React | `MField`: `label`, `help`, `error`, `success`, `required`, `htmlFor`, `group`, `helpAs`. `MFieldRow`. `MFieldset`: `legend`. `MFormSection`: `title`, `description`, `danger`, `bodyClassName` |
-| Angular | `m-field`: `label`, `for`, `help`, `error`, `success`, `required`, `group`. `[mFieldRow]`. `fieldset[mFieldset]`: `legend`. `m-form-section`: `title`, `description`, `danger`, `stack` |
+| Angular | `m-field`: `label`, `for`, `help`, `error`, `success`, `required`, `group`; extra label content with `[mLabelExtra]`. `[mFieldRow]`. `fieldset[mFieldset]`: `legend`. `m-form-section`: `title`, `description`, `danger`, `stack` |
+| Vue | `MField`: `label`, `help`, `error`, `success`, `required`, `html-for`, `group`, `help-as`; slots `label`, `help`, `error`, `success`. `MFieldRow`. `MFieldset`: `legend` (prop or slot). `MFormSection`: `title`, `description`, `danger`, `body-class-name`; slots `title`, `description` |
 | WPF | `Megh.Label`, `Megh.Help`, `Megh.Help.Danger`, `Megh.Help.Success` (TextBlock styles), `megh:Ui.State` on the control |

@@ -40,17 +40,46 @@ session, a failed payment. Use the tone that matches, and a bold title when the 
 ```tsx tab=react
 import { MAlert } from '@meghjs/meghui-react';
 
-<MAlert title="Heads up">Megh 0.8.0 is out. Run <code>megh upgrade</code> to update.</MAlert>
-<MAlert variant="success">Invoice #1042 sent to the customer.</MAlert>
-<MAlert variant="warning">Your session expires in 5 minutes.</MAlert>
-<MAlert variant="danger" title="Couldn't save">The email is already taken.</MAlert>
+export function AlertTones() {
+  return (
+    <>
+      <MAlert title="Heads up">Megh 0.8.0 is out. Run <code>megh upgrade</code> to update.</MAlert>
+      <MAlert variant="success">Invoice #1042 sent to the customer.</MAlert>
+      <MAlert variant="warning">Your session expires in 5 minutes.</MAlert>
+      <MAlert variant="danger" title="Couldn't save">The email is already taken.</MAlert>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-alert title="Heads up">Megh 0.8.0 is out. Run <code>megh upgrade</code> to update.</m-alert>
-<m-alert variant="success">Invoice #1042 sent to the customer.</m-alert>
-<m-alert variant="warning">Your session expires in 5 minutes.</m-alert>
-<m-alert variant="danger" title="Couldn't save">The email is already taken.</m-alert>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MAlert } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-alert-tones',
+  imports: [MAlert],
+  template: `
+    <m-alert title="Heads up">Megh 0.8.0 is out. Run <code>megh upgrade</code> to update.</m-alert>
+    <m-alert variant="success">Invoice #1042 sent to the customer.</m-alert>
+    <m-alert variant="warning">Your session expires in 5 minutes.</m-alert>
+    <m-alert variant="danger" title="Couldn't save">The email is already taken.</m-alert>
+  `,
+})
+export class AlertTones {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MAlert } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MAlert title="Heads up">Megh 0.8.0 is out. Run <code>megh upgrade</code> to update.</MAlert>
+  <MAlert variant="success">Invoice #1042 sent to the customer.</MAlert>
+  <MAlert variant="warning">Your session expires in 5 minutes.</MAlert>
+  <MAlert variant="danger" title="Couldn't save">The email is already taken.</MAlert>
+</template>
 ```
 
 ```xml tab=wpf
@@ -60,8 +89,9 @@ import { MAlert } from '@meghjs/meghui-react';
 <HeaderedContentControl Style="{StaticResource Megh.Alert.Danger}" Header="Couldn't save" Content="The email is already taken."/>
 ```
 
-Each tone has a default icon. Pass another with `icon` (React, Angular) or `megh:Ui.Icon` (WPF).
-To show none, use `icon={false}` in React and `[showIcon]="false"` in Angular.
+Each tone has a default icon. Pass another with `icon` (React, Angular, Vue) or `megh:Ui.Icon` (WPF).
+To show none, use `icon={false}` in React, `:icon="false"` in Vue and `[showIcon]="false"` in Angular.
+In Vue, a `#title` slot takes markup for the title.
 
 ## Dismissible
 
@@ -78,17 +108,49 @@ To show none, use `icon={false}` in React and `[showIcon]="false"` in Angular.
 ```
 
 ```tsx tab=react
-{showNotice && (
-  <MAlert icon="bell" onDismiss={() => setShowNotice(false)}>3 workers restarted after the deploy.</MAlert>
-)}
+import { useState } from 'react';
+import { MAlert } from '@meghjs/meghui-react';
+
+export function RestartNotice() {
+  const [showNotice, setShowNotice] = useState(true);
+
+  return showNotice ? (
+    <MAlert icon="bell" onDismiss={() => setShowNotice(false)}>3 workers restarted after the deploy.</MAlert>
+  ) : null;
+}
 ```
 
-```html tab=angular
-<m-alert icon="bell" dismissible (dismiss)="noticeSeen()">3 workers restarted after the deploy.</m-alert>
+```ts tab=angular
+import { Component, output } from '@angular/core';
+import { MAlert } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-restart-notice',
+  imports: [MAlert],
+  template: `
+    <m-alert icon="bell" dismissible (dismiss)="seen.emit()">3 workers restarted after the deploy.</m-alert>
+  `,
+})
+export class RestartNotice {
+  readonly seen = output<void>();
+}
 ```
 
-`data-dismiss` needs `megh-ui-future.js`. The React alert calls `onDismiss` and leaves hiding it to you;
-the Angular one hides itself and emits `dismiss`.
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MAlert } from '@meghjs/meghui-vue';
+
+const showNotice = ref(true);
+</script>
+
+<template>
+  <MAlert v-if="showNotice" icon="bell" @dismiss="showNotice = false">3 workers restarted after the deploy.</MAlert>
+</template>
+```
+
+`data-dismiss` needs `megh-ui-future.js`. The React and Vue alerts show the close button when you pass
+`onDismiss` / listen to `@dismiss`, and leave hiding it to you; the Angular one hides itself and emits `dismiss`.
 
 ## API
 
@@ -97,4 +159,5 @@ the Angular one hides itself and emits `dismiss`.
 | HTML | `m-alert` + `m-alert-info` / `-success` / `-warning` / `-danger`; `m-alert-close` with `data-dismiss` |
 | React | `variant`, `title`, `icon` (or `false`), `onDismiss`, plus every `<div>` prop |
 | Angular | `variant`, `title`, `icon`, `showIcon`, `dismissible`, `(dismiss)` |
+| Vue | `variant`, `title` (or `#title` slot), `icon` (or `false`); `@dismiss` (shows the close button) |
 | WPF | `HeaderedContentControl` + `Megh.Alert.Info` / `.Success` / `.Warning` / `.Danger`; optional `Header`, `megh:Ui.Icon` |

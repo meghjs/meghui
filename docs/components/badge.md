@@ -37,25 +37,58 @@ for live states, or use the round count badge for unread numbers.
 ```tsx tab=react
 import { MBadge } from '@meghjs/meghui-react';
 
-<MBadge>Default</MBadge>
-<MBadge variant="brand">Admin</MBadge>
-<MBadge variant="solid">v0.8.0</MBadge>
-<MBadge variant="success">Paid</MBadge>
-<MBadge variant="warning">Pending</MBadge>
-<MBadge variant="danger">Overdue</MBadge>
-<MBadge variant="accent">New</MBadge>
-<MBadge variant="danger" solid>−20%</MBadge>
+export function BadgeVariants() {
+  return (
+    <>
+      <MBadge>Default</MBadge>
+      <MBadge variant="brand">Admin</MBadge>
+      <MBadge variant="solid">v0.8.0</MBadge>
+      <MBadge variant="success">Paid</MBadge>
+      <MBadge variant="warning">Pending</MBadge>
+      <MBadge variant="danger">Overdue</MBadge>
+      <MBadge variant="accent">New</MBadge>
+      <MBadge variant="danger" solid>−20%</MBadge>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-badge>Default</m-badge>
-<m-badge variant="brand">Admin</m-badge>
-<m-badge solid>v0.8.0</m-badge>
-<m-badge variant="success">Paid</m-badge>
-<m-badge variant="warning">Pending</m-badge>
-<m-badge variant="danger">Overdue</m-badge>
-<m-badge variant="accent">New</m-badge>
-<m-badge variant="danger" solid>−20%</m-badge>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MBadge } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-badge-variants',
+  imports: [MBadge],
+  template: `
+    <m-badge>Default</m-badge>
+    <m-badge variant="brand">Admin</m-badge>
+    <m-badge solid>v0.8.0</m-badge>
+    <m-badge variant="success">Paid</m-badge>
+    <m-badge variant="warning">Pending</m-badge>
+    <m-badge variant="danger">Overdue</m-badge>
+    <m-badge variant="accent">New</m-badge>
+    <m-badge variant="danger" solid>−20%</m-badge>
+  `,
+})
+export class BadgeVariants {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MBadge } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MBadge>Default</MBadge>
+  <MBadge variant="brand">Admin</MBadge>
+  <MBadge variant="solid">v0.8.0</MBadge>
+  <MBadge variant="success">Paid</MBadge>
+  <MBadge variant="warning">Pending</MBadge>
+  <MBadge variant="danger">Overdue</MBadge>
+  <MBadge variant="accent">New</MBadge>
+  <MBadge variant="danger" solid>−20%</MBadge>
+</template>
 ```
 
 ```xml tab=wpf
@@ -85,18 +118,47 @@ WPF has no `text-transform`, so write badge text in capitals there.
 ```
 
 ```tsx tab=react
-import { MBadge, MDot } from '@meghjs/meghui-react';
+import { MBadge } from '@meghjs/meghui-react';
 
-<MBadge variant="success" dot>Running</MBadge>
-<MBadge variant="warning" dot>Queued</MBadge>
-<MBadge variant="danger" dot>Failed</MBadge>
-<MDot />
+type JobState = 'running' | 'queued' | 'failed';
+const TONE = { running: 'success', queued: 'warning', failed: 'danger' } as const;
+
+export function JobStateBadge({ state }: { state: JobState }) {
+  return <MBadge variant={TONE[state]} dot>{state}</MBadge>;
+}
 ```
 
-```html tab=angular
-<m-badge variant="success"><span mDot></span> Running</m-badge>
-<m-badge variant="warning"><span mDot></span> Queued</m-badge>
-<m-badge variant="danger"><span mDot></span> Failed</m-badge>
+```ts tab=angular
+import { Component, computed, input } from '@angular/core';
+import { MBadge, MDot } from '@meghjs/meghui-angular';
+
+type JobState = 'running' | 'queued' | 'failed';
+const TONE = { running: 'success', queued: 'warning', failed: 'danger' } as const;
+
+@Component({
+  selector: 'app-job-state-badge',
+  imports: [MBadge, MDot],
+  template: `<m-badge [variant]="tone()"><span mDot></span> {{ state() }}</m-badge>`,
+})
+export class JobStateBadge {
+  readonly state = input.required<JobState>();
+  protected readonly tone = computed(() => TONE[this.state()]);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MBadge } from '@meghjs/meghui-vue';
+
+type JobState = 'running' | 'queued' | 'failed';
+const TONE = { running: 'success', queued: 'warning', failed: 'danger' } as const;
+
+defineProps<{ state: JobState }>();
+</script>
+
+<template>
+  <MBadge :variant="TONE[state]" dot>{{ state }}</MBadge>
+</template>
 ```
 
 ```xml tab=wpf
@@ -125,15 +187,42 @@ The dot takes the colour of the text around it, so it also works on its own next
 ```
 
 ```tsx tab=react
-<MBadge count variant="accent">9</MBadge>
-<MBadge count variant="solid">24</MBadge>
-<MBadge count>3</MBadge>
+import { MBadge } from '@meghjs/meghui-react';
+
+export function InboxCount({ unread }: { unread: number }) {
+  if (unread === 0) return null;
+  return <MBadge count variant="accent" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</MBadge>;
+}
 ```
 
-```html tab=angular
-<m-badge count variant="accent">9</m-badge>
-<m-badge count solid>24</m-badge>
-<m-badge count>3</m-badge>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MBadge } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-inbox-count',
+  imports: [MBadge],
+  template: `
+    @if (unread() > 0) {
+      <m-badge count variant="accent" [attr.aria-label]="unread() + ' unread'">{{ unread() > 99 ? '99+' : unread() }}</m-badge>
+    }
+  `,
+})
+export class InboxCount {
+  readonly unread = input.required<number>();
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MBadge } from '@meghjs/meghui-vue';
+
+defineProps<{ unread: number }>();
+</script>
+
+<template>
+  <MBadge v-if="unread > 0" count variant="accent" :aria-label="`${unread} unread`">{{ unread > 99 ? '99+' : unread }}</MBadge>
+</template>
 ```
 
 ```xml tab=wpf
@@ -147,4 +236,5 @@ The dot takes the colour of the text around it, so it also works on its own next
 | HTML | `m-badge` + `m-badge-brand` / `-success` / `-warning` / `-danger` / `-accent` / `-solid`, `m-badge-count`; `m-dot` |
 | React | `MBadge`: `variant` (`brand`, `success`, `warning`, `danger`, `accent`, `solid`), `solid`, `count`, `dot`, plus every `<span>` prop; `MDot` |
 | Angular | `m-badge` / `[mBadge]`: `variant` (`brand`, `success`, `warning`, `danger`, `accent`), `solid`, `count`; `[mDot]` |
+| Vue | `MBadge`: `variant` (`brand`, `success`, `warning`, `danger`, `accent`, `solid`), `solid`, `count`, `dot`; `MDot` |
 | WPF | `ContentControl` + `Megh.Badge` / `.Brand` / `.Accent` / `.Success` / `.Warning` / `.Danger` / `.Solid` / `.Count`, `megh:Ui.Icon`; `Ellipse Style="{StaticResource Megh.Dot}"` |

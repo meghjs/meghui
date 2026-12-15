@@ -46,33 +46,124 @@ details, when the user should keep the page in view. It is a native `<dialog>`, 
 ```
 
 ```tsx tab=react
-import { MDrawer, MButton } from '@meghjs/meghui-react';
+import { useState } from 'react';
+import { MButton, MCheckbox, MDrawer, MField, MSelect } from '@meghjs/meghui-react';
 
-<MButton icon="filter" onClick={() => setOpen(true)}>Filters</MButton>
-<MDrawer
-  open={open}
-  onOpenChange={setOpen}
-  title="Filters"
-  bodyClassName="m-stack"
-  footer={<>
-    <MButton variant="ghost" onClick={reset}>Reset</MButton>
-    <MButton variant="primary" onClick={apply}>Apply filters</MButton>
-  </>}
->
-  …
-</MDrawer>
+interface JobFilters { failedOnly: boolean; queue: string }
+const NO_FILTERS: JobFilters = { failedOnly: false, queue: '' };
+
+export function FiltersDrawer({ onApply }: { onApply: (filters: JobFilters) => void }) {
+  const [open, setOpen] = useState(false);
+  const [filters, setFilters] = useState<JobFilters>(NO_FILTERS);
+
+  function apply() {
+    onApply(filters);
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <MButton icon="filter" onClick={() => setOpen(true)}>Filters</MButton>
+      <MDrawer
+        open={open}
+        onOpenChange={setOpen}
+        title="Filters"
+        bodyClassName="m-stack"
+        footer={<>
+          <MButton variant="ghost" onClick={() => setFilters(NO_FILTERS)}>Reset</MButton>
+          <MButton variant="primary" onClick={apply}>Apply filters</MButton>
+        </>}
+      >
+        <MCheckbox label="Failed jobs only" checked={filters.failedOnly} onChange={(e) => setFilters({ ...filters, failedOnly: e.target.checked })} />
+        <MField label="Queue">
+          <MSelect options={['email', 'reports']} placeholder="Any" value={filters.queue} onChange={(e) => setFilters({ ...filters, queue: e.target.value })} />
+        </MField>
+      </MDrawer>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<button mButton (click)="filters = true"><m-icon name="filter" /> Filters</button>
+```ts tab=angular
+import { Component, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MButton, MCheckbox, MDrawer, MField, MIcon, MModalFooter, MSelect } from '@meghjs/meghui-angular';
 
-<m-drawer [(open)]="filters" title="Filters" bodyClass="m-stack">
-  …
-  <div mModalFooter>
-    <button mButton variant="ghost" (click)="reset()">Reset</button>
-    <button mButton variant="primary" (click)="apply()">Apply filters</button>
-  </div>
-</m-drawer>
+interface JobFilters { failedOnly: boolean; queue: string }
+
+@Component({
+  selector: 'app-filters-drawer',
+  imports: [FormsModule, MButton, MCheckbox, MDrawer, MField, MIcon, MModalFooter, MSelect],
+  template: `
+    <button mButton (click)="open.set(true)"><m-icon name="filter" /> Filters</button>
+    <m-drawer [(open)]="open" title="Filters" bodyClass="m-stack">
+      <m-checkbox label="Failed jobs only" [(ngModel)]="failedOnly" />
+      <m-field label="Queue" for="filter-queue">
+        <select mSelect id="filter-queue" [(ngModel)]="queue">
+          <option value="">Any</option>
+          <option value="email">email</option>
+          <option value="reports">reports</option>
+        </select>
+      </m-field>
+      <div mModalFooter>
+        <button mButton variant="ghost" (click)="reset()">Reset</button>
+        <button mButton variant="primary" (click)="apply()">Apply filters</button>
+      </div>
+    </m-drawer>
+  `,
+})
+export class FiltersDrawer {
+  readonly applied = output<JobFilters>();
+  protected readonly open = signal(false);
+  protected failedOnly = false;
+  protected queue = '';
+
+  reset() {
+    this.failedOnly = false;
+    this.queue = '';
+  }
+
+  apply() {
+    this.applied.emit({ failedOnly: this.failedOnly, queue: this.queue });
+    this.open.set(false);
+  }
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { reactive, ref } from 'vue';
+import { MButton, MCheckbox, MDrawer, MField, MSelect } from '@meghjs/meghui-vue';
+
+interface JobFilters { failedOnly: boolean; queue: string }
+
+const emit = defineEmits<{ apply: [filters: JobFilters] }>();
+const open = ref(false);
+const filters = reactive<JobFilters>({ failedOnly: false, queue: '' });
+
+function reset() {
+  Object.assign(filters, { failedOnly: false, queue: '' });
+}
+
+function apply() {
+  emit('apply', { ...filters });
+  open.value = false;
+}
+</script>
+
+<template>
+  <MButton icon="filter" @click="open = true">Filters</MButton>
+  <MDrawer v-model:open="open" title="Filters" body-class="m-stack">
+    <MCheckbox v-model="filters.failedOnly" label="Failed jobs only" />
+    <MField label="Queue">
+      <MSelect v-model="filters.queue" :options="['email', 'reports']" placeholder="Any" />
+    </MField>
+    <template #footer>
+      <MButton variant="ghost" @click="reset">Reset</MButton>
+      <MButton variant="primary" @click="apply">Apply filters</MButton>
+    </template>
+  </MDrawer>
+</template>
 ```
 
 ```csharp tab=wpf
@@ -110,15 +201,92 @@ await new MeghDrawer { Header = "Filters", Content = panel, Footer = buttons }.S
 ```
 
 ```tsx tab=react
-<MDrawer open={menu} onOpenChange={setMenu} side="left" title="Menu">…</MDrawer>
-<MDrawer open={share} onOpenChange={setShare} side="bottom" title="Share report">…</MDrawer>
-<MDrawer open={detail} onOpenChange={setDetail} size="lg" title="SendReceipt#8812">…</MDrawer>
+import { useState } from 'react';
+import { MButton, MDrawer, MInput } from '@meghjs/meghui-react';
+
+export function ReportDrawers({ shareUrl, lastError }: { shareUrl: string; lastError: string }) {
+  const [menu, setMenu] = useState(false);
+  const [share, setShare] = useState(false);
+  const [detail, setDetail] = useState(false);
+
+  return (
+    <>
+      <MButton icon="panel-left" onClick={() => setMenu(true)}>Menu</MButton>
+      <MButton icon="share" onClick={() => setShare(true)}>Share</MButton>
+      <MButton onClick={() => setDetail(true)}>Job details</MButton>
+      <MDrawer open={menu} onOpenChange={setMenu} side="left" title="Menu">
+        <a href="/" className="m-sidebar-link">Dashboard</a>
+        <a href="/jobs" className="m-sidebar-link">Jobs</a>
+      </MDrawer>
+      <MDrawer open={share} onOpenChange={setShare} side="bottom" title="Share report">
+        <MInput value={shareUrl} readOnly aria-label="Link" />
+      </MDrawer>
+      <MDrawer open={detail} onOpenChange={setDetail} size="lg" title="SendReceipt#8812">
+        <pre className="m-mono">{lastError}</pre>
+      </MDrawer>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-drawer [(open)]="menu" side="left" title="Menu">…</m-drawer>
-<m-drawer [(open)]="share" side="bottom" title="Share report">…</m-drawer>
-<m-drawer [(open)]="detail" size="lg" title="SendReceipt#8812">…</m-drawer>
+```ts tab=angular
+import { Component, input, signal } from '@angular/core';
+import { MButton, MDrawer, MIcon, MInput } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-report-drawers',
+  imports: [MButton, MDrawer, MIcon, MInput],
+  template: `
+    <button mButton (click)="menu.set(true)"><m-icon name="panel-left" /> Menu</button>
+    <button mButton (click)="share.set(true)"><m-icon name="share" /> Share</button>
+    <button mButton (click)="detail.set(true)">Job details</button>
+    <m-drawer [(open)]="menu" side="left" title="Menu">
+      <a href="/" class="m-sidebar-link">Dashboard</a>
+      <a href="/jobs" class="m-sidebar-link">Jobs</a>
+    </m-drawer>
+    <m-drawer [(open)]="share" side="bottom" title="Share report">
+      <input mInput [value]="shareUrl()" readonly aria-label="Link" />
+    </m-drawer>
+    <m-drawer [(open)]="detail" size="lg" title="SendReceipt#8812">
+      <pre class="m-mono">{{ lastError() }}</pre>
+    </m-drawer>
+  `,
+})
+export class ReportDrawers {
+  readonly shareUrl = input.required<string>();
+  readonly lastError = input.required<string>();
+  protected readonly menu = signal(false);
+  protected readonly share = signal(false);
+  protected readonly detail = signal(false);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MButton, MDrawer, MInput } from '@meghjs/meghui-vue';
+
+defineProps<{ shareUrl: string; lastError: string }>();
+const menu = ref(false);
+const share = ref(false);
+const detail = ref(false);
+</script>
+
+<template>
+  <MButton icon="panel-left" @click="menu = true">Menu</MButton>
+  <MButton icon="share" @click="share = true">Share</MButton>
+  <MButton @click="detail = true">Job details</MButton>
+  <MDrawer v-model:open="menu" side="left" title="Menu">
+    <a href="/" class="m-sidebar-link">Dashboard</a>
+    <a href="/jobs" class="m-sidebar-link">Jobs</a>
+  </MDrawer>
+  <MDrawer v-model:open="share" side="bottom" title="Share report">
+    <MInput :model-value="shareUrl" readonly aria-label="Link" />
+  </MDrawer>
+  <MDrawer v-model:open="detail" size="lg" title="SendReceipt#8812">
+    <pre class="m-mono">{{ lastError }}</pre>
+  </MDrawer>
+</template>
 ```
 
 ```csharp tab=wpf
@@ -135,4 +303,5 @@ await new MeghDrawer { Header = "SendReceipt#8812", Content = detail, Width = 64
 | HTML | `dialog.m-drawer` + `m-drawer-left` / `-top` / `-bottom`, `m-drawer-lg`; `m-modal-head`, `m-modal-body`, `m-modal-foot`; `data-open="id"`, `data-close` |
 | React | `MDrawer`: `open`, `onOpenChange`, `title`, `footer`, `side`, `size`, `closeOnBackdrop`, `closeButton`, `bodyClassName` |
 | Angular | `<m-drawer>`: `[(open)]`, `title`, `side`, `size`, `closeOnBackdrop`, `showClose`, `bodyClass`; footer in `[mModalFooter]` |
+| Vue | `MDrawer`: `v-model:open`, `title` (or `#title` slot), `side`, `size`, `closeOnBackdrop`, `closeButton`, `bodyClass`; footer in the `#footer` slot |
 | WPF | `MeghDrawer` (same as `MeghDialog`): `Header`, `Content`, `Footer`, `CloseOnBackdrop`, `CloseOnEscape`, `ShowCloseButton`, `ShowAsync()`, `Close(result)` |

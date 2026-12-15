@@ -39,21 +39,61 @@ sit in a narrow mono column on the left, values on the right.
 ```tsx tab=react
 import { MKv } from '@meghjs/meghui-react';
 
-<MKv items={[
-  ['Customer', 'Humasha Iqra'],
-  ['Total', <span className="m-mono">RM 249.00</span>],
-  ['Items', <>3 · <a href="/orders/1042/items">view</a></>],
-  ['Placed', '8 Dec 2026, 12:04'],
-]} />
+interface Order { id: number; customer: string; total: string; items: number; placed: string }
+
+export function OrderDetails({ order }: { order: Order }) {
+  return (
+    <MKv items={[
+      ['Customer', order.customer],
+      ['Total', <span className="m-mono">{order.total}</span>],
+      ['Items', <>{order.items} · <a href={`/orders/${order.id}/items`}>view</a></>],
+      ['Placed', order.placed],
+    ]} />
+  );
+}
 ```
 
-```html tab=angular
-<m-kv [items]="[
-  ['Customer', 'Humasha Iqra'],
-  ['Total', 'RM 249.00'],
-  ['Items', 3],
-  ['Placed', '8 Dec 2026, 12:04'],
-]" />
+```ts tab=angular
+import { Component, computed, input } from '@angular/core';
+import { MKv } from '@meghjs/meghui-angular';
+
+interface Order { id: number; customer: string; total: string; items: number; placed: string }
+
+@Component({
+  selector: 'app-order-details',
+  imports: [MKv],
+  template: `<m-kv [items]="rows()" />`,
+})
+export class OrderDetails {
+  readonly order = input.required<Order>();
+  protected readonly rows = computed<Array<[string, string | number]>>(() => [
+    ['Customer', this.order().customer],
+    ['Total', this.order().total],
+    ['Items', this.order().items],
+    ['Placed', this.order().placed],
+  ]);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { computed, h, type VNodeChild } from 'vue';
+import { MKv } from '@meghjs/meghui-vue';
+
+interface Order { id: number; customer: string; total: string; items: number; placed: string }
+
+const props = defineProps<{ order: Order }>();
+const rows = computed<Array<[VNodeChild, VNodeChild]>>(() => [
+  ['Customer', props.order.customer],
+  ['Total', h('span', { class: 'm-mono' }, props.order.total)],
+  ['Items', [`${props.order.items} · `, h('a', { href: `/orders/${props.order.id}/items` }, 'view')]],
+  ['Placed', props.order.placed],
+]);
+</script>
+
+<template>
+  <MKv :items="rows" />
+</template>
 ```
 
 Values wrap anywhere, so long ids and URLs don't push the card wider. In Angular `m-kv` takes plain text
@@ -66,3 +106,4 @@ and numbers; for links or badges in a value, write the `dl.m-kv` markup yourself
 | HTML | `dl.m-kv` with `dt` / `dd` pairs |
 | React | `MKv`: `items` (`[label, value]` pairs of any node), plus every `<dl>` prop |
 | Angular | `<m-kv>`: `items` (`[string, string \| number]` pairs) |
+| Vue | `MKv`: `items` (`[label, value]` pairs: strings or VNodes made with `h`) |

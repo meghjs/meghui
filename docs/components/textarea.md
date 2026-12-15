@@ -31,32 +31,53 @@ A multi-line text box for notes, descriptions and messages. Set `rows` for its s
 import { useState } from 'react';
 import { MField, MTextarea } from '@meghjs/meghui-react';
 
-const [notes, setNotes] = useState('');
+export function InvoiceNotes() {
+  const [notes, setNotes] = useState<string>('');
 
-<MField label="Notes for the customer" help="Printed at the bottom of the invoice.">
-  <MTextarea rows={3} placeholder="Optional" value={notes} onChange={(e) => setNotes(e.target.value)} />
-</MField>
+  return (
+    <MField label="Notes for the customer" help="Printed at the bottom of the invoice.">
+      <MTextarea rows={3} placeholder="Optional" value={notes} onChange={(e) => setNotes(e.target.value)} />
+    </MField>
+  );
+}
 ```
 
-```html tab=angular
-<m-field label="Notes for the customer" for="notes" help="Printed at the bottom of the invoice.">
-  <textarea mTextarea id="notes" rows="3" placeholder="Optional" formControlName="notes"></textarea>
-</m-field>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MField, MTextarea } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-invoice-notes',
+  imports: [ReactiveFormsModule, MField, MTextarea],
+  template: `
+    <form [formGroup]="form">
+      <m-field label="Notes for the customer" for="notes" help="Printed at the bottom of the invoice.">
+        <textarea mTextarea id="notes" rows="3" placeholder="Optional" formControlName="notes"></textarea>
+      </m-field>
+    </form>
+  `,
+})
+export class InvoiceNotes {
+  protected readonly form = new FormGroup({
+    notes: new FormControl('', { nonNullable: true }),
+  });
+}
 ```
 
 ```vue tab=vue
-<template>
-  <div class="m-field">
-    <label class="m-label" for="notes">Notes for the customer</label>
-    <textarea class="m-textarea" id="notes" rows="3" placeholder="Optional" v-model="notes"></textarea>
-    <p class="m-help">Printed at the bottom of the invoice.</p>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref } from 'vue';
+import { MField, MTextarea } from '@meghjs/meghui-vue';
+
 const notes = ref('');
 </script>
+
+<template>
+  <MField label="Notes for the customer" help="Printed at the bottom of the invoice.">
+    <MTextarea v-model="notes" rows="3" placeholder="Optional" />
+  </MField>
+</template>
 ```
 
 ```xml tab=wpf
@@ -85,15 +106,54 @@ const notes = ref('');
 ```
 
 ```tsx tab=react
-<MField label="Reason for the refund" required error={reason ? undefined : 'Tell the customer why you are refunding'}>
-  <MTextarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
-</MField>
+import { useState } from 'react';
+import { MField, MTextarea } from '@meghjs/meghui-react';
+
+export function RefundReason() {
+  const [reason, setReason] = useState<string>('');
+  const error = reason.trim() ? undefined : 'Tell the customer why you are refunding';
+
+  return (
+    <MField label="Reason for the refund" required error={error}>
+      <MTextarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+    </MField>
+  );
+}
 ```
 
-```html tab=angular
-<m-field label="Reason for the refund" for="reason" required [error]="reason.invalid ? 'Tell the customer why you are refunding' : null">
-  <textarea mTextarea id="reason" rows="3" [formControl]="reason" [invalid]="reason.invalid"></textarea>
-</m-field>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MField, MTextarea } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-refund-reason',
+  imports: [ReactiveFormsModule, MField, MTextarea],
+  template: `
+    <m-field label="Reason for the refund" for="reason" required [error]="reason.invalid ? 'Tell the customer why you are refunding' : null">
+      <textarea mTextarea id="reason" rows="3" [formControl]="reason" [invalid]="reason.invalid"></textarea>
+    </m-field>
+  `,
+})
+export class RefundReason {
+  protected readonly reason = new FormControl('', { nonNullable: true, validators: Validators.required });
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { MField, MTextarea } from '@meghjs/meghui-vue';
+
+const reason = ref('');
+const error = computed(() => (reason.value.trim() ? undefined : 'Tell the customer why you are refunding'));
+</script>
+
+<template>
+  <MField label="Reason for the refund" required :error="error">
+    <MTextarea v-model="reason" rows="3" />
+  </MField>
+</template>
 ```
 
 ```xml tab=wpf
@@ -111,4 +171,5 @@ const notes = ref('');
 | HTML | `m-textarea`, `is-danger`, `is-success` |
 | React | `MTextarea`: `invalid`, plus every `<textarea>` prop |
 | Angular | `textarea[mTextarea]`: `invalid`; works with `ngModel` and reactive forms |
+| Vue | `MTextarea`: `v-model`, `invalid`; other attrs (`rows`, `placeholder`…) and listeners go on the `<textarea>` |
 | WPF | `TextBox` with `AcceptsReturn="True"` and `TextWrapping="Wrap"`, `megh:Ui.Placeholder`, `megh:Ui.State` |

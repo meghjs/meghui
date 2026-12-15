@@ -41,25 +41,64 @@ Layout helpers for the inside of a page: a centered container, a grid with fixed
 ```
 
 ```tsx tab=react
-import { MGrid, MCard } from '@meghjs/meghui-react';
+import { MGrid, MCard, MChip } from '@meghjs/meghui-react';
 
-<MGrid cols={3}>
-  <MCard body>Users</MCard>
-  <MCard body>Invoices</MCard>
-  <MCard body>Failed jobs</MCard>
-</MGrid>
-
-<MGrid cols="auto" min="160px" gap={2}>…</MGrid>
+export function QueueOverview({ queues }: { queues: string[] }) {
+  return (
+    <>
+      <MGrid cols={3}>
+        <MCard body>Users</MCard>
+        <MCard body>Invoices</MCard>
+        <MCard body>Failed jobs</MCard>
+      </MGrid>
+      <MGrid cols="auto" min="160px" gap={2}>
+        {queues.map((q) => <MChip key={q}>{q}</MChip>)}
+      </MGrid>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-grid [cols]="3">
-  <m-card body>Users</m-card>
-  <m-card body>Invoices</m-card>
-  <m-card body>Failed jobs</m-card>
-</m-grid>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MGrid, MCard, MChip } from '@meghjs/meghui-angular';
 
-<m-grid cols="auto" min="160px" [gap]="2">…</m-grid>
+@Component({
+  selector: 'app-queue-overview',
+  imports: [MGrid, MCard, MChip],
+  template: `
+    <m-grid [cols]="3">
+      <m-card body>Users</m-card>
+      <m-card body>Invoices</m-card>
+      <m-card body>Failed jobs</m-card>
+    </m-grid>
+    <m-grid cols="auto" min="160px" [gap]="2">
+      @for (q of queues(); track q) { <m-chip>{{ q }}</m-chip> }
+    </m-grid>
+  `,
+})
+export class QueueOverview {
+  readonly queues = input<string[]>([]);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MGrid, MCard, MChip } from '@meghjs/meghui-vue';
+
+defineProps<{ queues: string[] }>();
+</script>
+
+<template>
+  <MGrid :cols="3">
+    <MCard body>Users</MCard>
+    <MCard body>Invoices</MCard>
+    <MCard body>Failed jobs</MCard>
+  </MGrid>
+  <MGrid cols="auto" min="160px" :gap="2">
+    <MChip v-for="q in queues" :key="q">{{ q }}</MChip>
+  </MGrid>
+</template>
 ```
 
 `m-grid-1` to `-6` and `-12` set the columns; `m-grid-auto` fills columns of at least `--grid-min`
@@ -90,21 +129,49 @@ columns drop to two under 960px.
 ```
 
 ```tsx tab=react
-import { MGrid, MCol } from '@meghjs/meghui-react';
+import { MGrid, MCol, MCard } from '@meghjs/meghui-react';
 
-<MGrid cols={12}>
-  <MCol span={12} md={8}>Invoice lines</MCol>
-  <MCol span={12} md={4}>Totals</MCol>
-  <MCol span="full">Notes</MCol>
-</MGrid>
+export function InvoiceLayout() {
+  return (
+    <MGrid cols={12}>
+      <MCol span={12} md={8}><MCard body>Invoice lines</MCard></MCol>
+      <MCol span={12} md={4}><MCard body>Totals</MCard></MCol>
+      <MCol span="full"><MCard body>Notes</MCard></MCol>
+    </MGrid>
+  );
+}
 ```
 
-```html tab=angular
-<m-grid [cols]="12">
-  <m-col [span]="12" [md]="8">Invoice lines</m-col>
-  <m-col [span]="12" [md]="4">Totals</m-col>
-  <m-col span="full">Notes</m-col>
-</m-grid>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MGrid, MCol, MCard } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-invoice-layout',
+  imports: [MGrid, MCol, MCard],
+  template: `
+    <m-grid [cols]="12">
+      <m-col [span]="12" [md]="8"><m-card body>Invoice lines</m-card></m-col>
+      <m-col [span]="12" [md]="4"><m-card body>Totals</m-card></m-col>
+      <m-col span="full"><m-card body>Notes</m-card></m-col>
+    </m-grid>
+  `,
+})
+export class InvoiceLayout {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MGrid, MCol, MCard } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MGrid :cols="12">
+    <MCol :span="12" :md="8"><MCard body>Invoice lines</MCard></MCol>
+    <MCol :span="12" :md="4"><MCard body>Totals</MCard></MCol>
+    <MCol span="full"><MCard body>Notes</MCard></MCol>
+  </MGrid>
+</template>
 ```
 
 ## Stack, row and spacer
@@ -133,31 +200,71 @@ import { MGrid, MCol } from '@meghjs/meghui-react';
 ```tsx tab=react
 import { MStack, MRow, MButton, MBadge } from '@meghjs/meghui-react';
 
-<MStack>
-  <MRow>
-    <MBadge variant="success">Paid</MBadge>
-    <span className="m-spacer" />
-    <strong>$1,280.00</strong>
-  </MRow>
-  <MRow justify="end">
-    <MButton>Cancel</MButton>
-    <MButton variant="primary">Send invoice</MButton>
-  </MRow>
-</MStack>
+export function InvoiceFooter({ total, onSend }: { total: string; onSend: () => void }) {
+  return (
+    <MStack>
+      <MRow>
+        <MBadge variant="success">Paid</MBadge>
+        <span className="m-spacer" />
+        <strong>{total}</strong>
+      </MRow>
+      <MRow justify="end">
+        <MButton>Cancel</MButton>
+        <MButton variant="primary" onClick={onSend}>Send invoice</MButton>
+      </MRow>
+    </MStack>
+  );
+}
 ```
 
-```html tab=angular
-<m-stack>
-  <m-row>
-    <m-badge variant="success">Paid</m-badge>
-    <span mSpacer></span>
-    <strong>$1,280.00</strong>
-  </m-row>
-  <m-row justify="end">
-    <button mButton>Cancel</button>
-    <button mButton variant="primary">Send invoice</button>
-  </m-row>
-</m-stack>
+```ts tab=angular
+import { Component, input, output } from '@angular/core';
+import { MStack, MRow, MSpacer, MButton, MBadge } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-invoice-footer',
+  imports: [MStack, MRow, MSpacer, MButton, MBadge],
+  template: `
+    <m-stack>
+      <m-row>
+        <m-badge variant="success">Paid</m-badge>
+        <span mSpacer></span>
+        <strong>{{ total() }}</strong>
+      </m-row>
+      <m-row justify="end">
+        <button mButton>Cancel</button>
+        <button mButton variant="primary" (click)="send.emit()">Send invoice</button>
+      </m-row>
+    </m-stack>
+  `,
+})
+export class InvoiceFooter {
+  readonly total = input.required<string>();
+  readonly send = output<void>();
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MStack, MRow, MButton, MBadge } from '@meghjs/meghui-vue';
+
+defineProps<{ total: string }>();
+const emit = defineEmits<{ send: [] }>();
+</script>
+
+<template>
+  <MStack>
+    <MRow>
+      <MBadge variant="success">Paid</MBadge>
+      <span class="m-spacer" />
+      <strong>{{ total }}</strong>
+    </MRow>
+    <MRow justify="end">
+      <MButton>Cancel</MButton>
+      <MButton variant="primary" @click="emit('send')">Send invoice</MButton>
+    </MRow>
+  </MStack>
+</template>
 ```
 
 `m-stack` is a column with gaps (`m-stack-sm`, `-lg`). `m-row` wraps and centers its items;
@@ -176,11 +283,43 @@ import { MStack, MRow, MButton, MBadge } from '@meghjs/meghui-react';
 ```
 
 ```tsx tab=react
-<MContainer size="sm">…</MContainer>
+import { MContainer, MCard } from '@meghjs/meghui-react';
+
+export function NarrowSection() {
+  return (
+    <MContainer size="sm">
+      <MCard body>Centered, at most 640px wide</MCard>
+    </MContainer>
+  );
+}
 ```
 
-```html tab=angular
-<m-container size="sm">…</m-container>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MContainer, MCard } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-narrow-section',
+  imports: [MContainer, MCard],
+  template: `
+    <m-container size="sm">
+      <m-card body>Centered, at most 640px wide</m-card>
+    </m-container>
+  `,
+})
+export class NarrowSection {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MContainer, MCard } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MContainer size="sm">
+    <MCard body>Centered, at most 640px wide</MCard>
+  </MContainer>
+</template>
 ```
 
 `m-container` is 1200px; `-sm` 640, `-md` 960, `-lg` 1200, `-xl` 1440 and `-fluid` has no cap. Or set
@@ -193,3 +332,4 @@ import { MStack, MRow, MButton, MBadge } from '@meghjs/meghui-react';
 | HTML | `m-container` + `-sm` / `-md` / `-lg` / `-xl` / `-fluid`, `--container`; `m-grid` + `m-grid-1…6` / `-12` / `-auto` (`-auto-sm`, `-auto-lg`, `--grid-min`), `m-grid-{bp}-1…6` / `-12`; `m-span-1…12`, `m-span-full`, `m-span-{bp}-1…12`; `m-gap-0…6`; `m-stack` + `-sm` / `-lg`; `m-row` + `-between` / `-end` / `-nowrap`; `m-spacer` |
 | React | `MContainer` (`size`), `MGrid` (`cols`, `min`, `gap`), `MCol` (`span`, `sm`, `md`, `lg`, `xl`), `MStack` (`gap`), `MRow` (`justify`, `nowrap`) |
 | Angular | `m-container` (`size`), `m-grid` (`cols`, `min`, `gap`), `m-col` (`span`, `sm`, `md`, `lg`, `xl`), `m-stack` (`gap`), `m-row` (`justify`, `nowrap`), `[mSpacer]`; each also as an attribute (`[mGrid]`, `[mCol]`, …) |
+| Vue | `MContainer` (`size`), `MGrid` (`cols`, `min`, `gap`), `MCol` (`span`, `sm`, `md`, `lg`, `xl`), `MStack` (`gap`), `MRow` (`justify`, `nowrap`); use `class="m-spacer"` for the spacer |

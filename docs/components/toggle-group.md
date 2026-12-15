@@ -35,21 +35,63 @@ them keeps exactly one pressed.
 ```
 
 ```tsx tab=react
+import { useState } from 'react';
 import { MButtonGroup, MButton } from '@meghjs/meghui-react';
 
-<MButtonGroup aria-label="Range">
-  {['day', 'week', 'month'].map((r) => (
-    <MButton key={r} active={range === r} onClick={() => setRange(r)}>{r}</MButton>
-  ))}
-</MButtonGroup>
+type Range = 'day' | 'week' | 'month';
+const ranges: Range[] = ['day', 'week', 'month'];
+
+export function RangeSwitch() {
+  const [range, setRange] = useState<Range>('week');
+
+  return (
+    <MButtonGroup aria-label="Range">
+      {ranges.map((r) => (
+        <MButton key={r} active={range === r} onClick={() => setRange(r)}>{r}</MButton>
+      ))}
+    </MButtonGroup>
+  );
+}
 ```
 
-```html tab=angular
-<div mButtonGroup aria-label="Range">
-  @for (r of ranges; track r) {
-    <button mButton [class.is-active]="range() === r" (click)="range.set(r)">{{ r }}</button>
-  }
-</div>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { MButtonGroup, MButton } from '@meghjs/meghui-angular';
+
+type Range = 'day' | 'week' | 'month';
+
+@Component({
+  selector: 'app-range-switch',
+  imports: [MButtonGroup, MButton],
+  template: `
+    <div mButtonGroup aria-label="Range">
+      @for (r of ranges; track r) {
+        <button mButton [class.is-active]="range() === r" (click)="range.set(r)">{{ r }}</button>
+      }
+    </div>
+  `,
+})
+export class RangeSwitch {
+  protected readonly ranges: Range[] = ['day', 'week', 'month'];
+  protected readonly range = signal<Range>('week');
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MButtonGroup, MButton } from '@meghjs/meghui-vue';
+
+type Range = 'day' | 'week' | 'month';
+const ranges: Range[] = ['day', 'week', 'month'];
+const range = ref<Range>('week');
+</script>
+
+<template>
+  <MButtonGroup aria-label="Range">
+    <MButton v-for="r in ranges" :key="r" :active="range === r" @click="range = r">{{ r }}</MButton>
+  </MButtonGroup>
+</template>
 ```
 
 ```xml tab=wpf
@@ -83,18 +125,55 @@ import { MButtonGroup, MButton } from '@meghjs/meghui-react';
 ```
 
 ```tsx tab=react
-import { MMediaAction, MToggleButton } from '@meghjs/meghui-react';
+import { useState } from 'react';
+import { MMediaAction, MToggleButton, MIcon } from '@meghjs/meghui-react';
 
-<MMediaAction label="Save Pulse headphones" pressed={saved} onPressedChange={setSaved} />
+export function SaveToggles() {
+  const [saved, setSaved] = useState(false);
 
-// any button that keeps a state
-<MToggleButton unstyled className="m-media-action" defaultPressed aria-label="Save">…</MToggleButton>
+  return (
+    <>
+      <MMediaAction label="Save Pulse headphones" pressed={saved} onPressedChange={setSaved} />
+
+      {/* any button that keeps a state */}
+      <MToggleButton unstyled className="m-media-action" defaultPressed aria-label="Save"><MIcon name="heart" /></MToggleButton>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<button mToggle mMediaAction [(pressed)]="saved" aria-label="Save Pulse headphones">
-  <m-icon name="heart" />
-</button>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { MToggle, MMediaAction, MIcon } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-save-toggle',
+  imports: [MToggle, MMediaAction, MIcon],
+  template: `
+    <button mToggle mMediaAction [(pressed)]="saved" aria-label="Save Pulse headphones">
+      <m-icon name="heart" />
+    </button>
+  `,
+})
+export class SaveToggle {
+  protected readonly saved = signal(false);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MMediaAction, MToggleButton, MIcon } from '@meghjs/meghui-vue';
+
+const saved = ref(false);
+</script>
+
+<template>
+  <MMediaAction v-model:pressed="saved" label="Save Pulse headphones" />
+
+  <!-- any button that keeps a state -->
+  <MToggleButton unstyled class="m-media-action" default-pressed aria-label="Save"><MIcon name="heart" /></MToggleButton>
+</template>
 ```
 
 ```xml tab=wpf
@@ -103,7 +182,7 @@ import { MMediaAction, MToggleButton } from '@meghjs/meghui-react';
 
 `data-press` flips `aria-pressed` on each click and fires a bubbling `megh:press` event with
 `detail.pressed`. The state is the attribute: parts such as `m-media-action`, `m-swatch-dot` and
-`m-input-action-btn` style `[aria-pressed=true]`. React's `MToggleButton` renders an `m-btn` unless
+`m-input-action-btn` style `[aria-pressed=true]`. React's and Vue's `MToggleButton` renders an `m-btn` unless
 it is `unstyled`, and takes `variant`, `size`, `iconOnly`, `icon` and the swapping `iconOn` /
 `iconOff`.
 
@@ -126,23 +205,58 @@ it is `unstyled`, and takes `variant`, `size`, `iconOnly`, `icon` and the swappi
 ```
 
 ```tsx tab=react
+import { useState, type CSSProperties } from 'react';
 import { MToggleGroup, MToggleButton } from '@meghjs/meghui-react';
 
-<MToggleGroup className="m-swatches" value={color} onChange={setColor} aria-label="Colour">
-  <MToggleButton unstyled value="blue" className="m-swatch-dot" style={{ '--c': '#1a8cff' } as CSSProperties} aria-label="Blue" />
-  <MToggleButton unstyled value="black" className="m-swatch-dot" style={{ '--c': '#111827' } as CSSProperties} aria-label="Black" />
-</MToggleGroup>
+export function ColourPicker() {
+  const [color, setColor] = useState<string | null>('blue');
+
+  return (
+    <MToggleGroup className="m-swatches" value={color} onChange={setColor} aria-label="Colour">
+      <MToggleButton unstyled value="blue" className="m-swatch-dot" style={{ '--c': '#1a8cff' } as CSSProperties} aria-label="Blue" />
+      <MToggleButton unstyled value="black" className="m-swatch-dot" style={{ '--c': '#111827' } as CSSProperties} aria-label="Black" />
+    </MToggleGroup>
+  );
+}
 ```
 
-```html tab=angular
-<div mSwatches mToggleGroup [(value)]="color" aria-label="Colour">
-  <button mToggle mSwatch color="#1a8cff" value="blue" aria-label="Blue"></button>
-  <button mToggle mSwatch color="#111827" value="black" aria-label="Black"></button>
-</div>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { MToggleGroup, MToggle, MSwatches, MSwatch } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-colour-picker',
+  imports: [MToggleGroup, MToggle, MSwatches, MSwatch],
+  template: `
+    <div mSwatches mToggleGroup [(value)]="color" aria-label="Colour">
+      <button mToggle mSwatch color="#1a8cff" value="blue" aria-label="Blue"></button>
+      <button mToggle mSwatch color="#111827" value="black" aria-label="Black"></button>
+    </div>
+  `,
+})
+export class ColourPicker {
+  protected readonly color = signal<string | null>('blue');
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MToggleGroup, MToggleButton } from '@meghjs/meghui-vue';
+
+const color = ref<string | null>('blue');
+</script>
+
+<template>
+  <MToggleGroup v-model="color" class="m-swatches" aria-label="Colour">
+    <MToggleButton unstyled value="blue" class="m-swatch-dot" :style="{ '--c': '#1a8cff' }" aria-label="Blue" />
+    <MToggleButton unstyled value="black" class="m-swatch-dot" :style="{ '--c': '#111827' }" aria-label="Black" />
+  </MToggleGroup>
+</template>
 ```
 
 Inside `data-press-group` a click presses that button and releases the others. React also has
-`MSwatches` (`options`, `value`, `onChange`) for exactly this; Angular's `mToggleGroup` works with
+`MSwatches` (`options`, `value`, `onChange`) for exactly this, and Vue has `MSwatches` (`options`, `v-model`); Angular's `mToggleGroup` works with
 `ngModel` and reactive forms.
 
 ## API
@@ -152,4 +266,5 @@ Inside `data-press-group` a click presses that button and releases the others. R
 | HTML | `m-btn-group` (`is-active` on a button), `data-press` + `aria-pressed`, `data-press-group`, `megh:press` event (`detail.pressed`) |
 | React | `MButtonGroup`; `MButton` `active`; `MToggleButton` (`pressed`, `defaultPressed`, `onPressedChange`, `value`, `variant`, `size`, `iconOnly`, `icon`, `iconOn`, `iconOff`, `unstyled`); `MToggleGroup` (`value`, `defaultValue`, `onChange`); `MMediaAction`, `MSwatches` |
 | Angular | `[mButtonGroup]`; `button[mToggle]` (`[(pressed)]`, `value`, `iconOn`, `iconOff`); `[mToggleGroup]` (`[(value)]`, forms); `[mMediaAction]`, `[mSwatches]`, `[mSwatch]` (`color`) |
+| Vue | `MButtonGroup`; `MButton` `active`; `MToggleButton` (`v-model:pressed`, `default-pressed`, `value`, `variant`, `size`, `icon-only`, `icon`, `icon-on`, `icon-off`, `unstyled`, `type`); `MToggleGroup` (`v-model`, `default-value`; `@change`); `MMediaAction` (`label`, `icon`, `v-model:pressed`), `MSwatches` (`options`, `v-model`, `default-value`; `@change`) |
 | WPF | `ToggleButton` (checked = active), `Megh.SegmentedGroup` |

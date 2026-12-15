@@ -28,15 +28,45 @@ scroll area gives a long list a fixed height and Megh scrollbars, with fading ed
 ```
 
 ```tsx tab=react
-import { MDivider } from '@meghjs/meghui-react';
+import { MDivider, MButton } from '@meghjs/meghui-react';
 
-<MDivider>or with email</MDivider>
-<MDivider />
+export function SignInOptions() {
+  return (
+    <>
+      <MButton block icon="git-branch">Continue with GitHub</MButton>
+      <MDivider>or with email</MDivider>
+      <MDivider />
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-divider>or with email</m-divider>
-<m-divider />
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MDivider, MButton, MIcon } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-sign-in-options',
+  imports: [MDivider, MButton, MIcon],
+  template: `
+    <button mButton block><m-icon name="git-branch" /> Continue with GitHub</button>
+    <m-divider>or with email</m-divider>
+    <m-divider />
+  `,
+})
+export class SignInOptions {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MDivider, MButton } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MButton block icon="git-branch">Continue with GitHub</MButton>
+  <MDivider>or with email</MDivider>
+  <MDivider />
+</template>
 ```
 
 ```xml tab=wpf
@@ -72,15 +102,57 @@ import { MDivider } from '@meghjs/meghui-react';
 ```tsx tab=react
 import { MScrollArea } from '@meghjs/meghui-react';
 
-<MScrollArea fade style={{ maxHeight: 260 }} tabIndex={0} aria-label="Event log">
-  <ul className="m-list">…</ul>
-</MScrollArea>
+interface LogEvent { id: number; text: string }
+
+export function EventLog({ events }: { events: LogEvent[] }) {
+  return (
+    <MScrollArea fade style={{ maxHeight: 260 }} tabIndex={0} aria-label="Event log">
+      <ul className="m-list">
+        {events.map((e) => <li key={e.id}>{e.text}</li>)}
+      </ul>
+    </MScrollArea>
+  );
+}
 ```
 
-```html tab=angular
-<div mScrollArea fade label="Event log" style="max-height:260px">
-  <ul class="m-list">…</ul>
-</div>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MScrollArea } from '@meghjs/meghui-angular';
+
+interface LogEvent { id: number; text: string }
+
+@Component({
+  selector: 'app-event-log',
+  imports: [MScrollArea],
+  template: `
+    <div mScrollArea fade label="Event log" style="max-height:260px">
+      <ul class="m-list">
+        @for (e of events(); track e.id) { <li>{{ e.text }}</li> }
+      </ul>
+    </div>
+  `,
+})
+export class EventLog {
+  readonly events = input<LogEvent[]>([]);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MScrollArea } from '@meghjs/meghui-vue';
+
+interface LogEvent { id: number; text: string }
+
+defineProps<{ events: LogEvent[] }>();
+</script>
+
+<template>
+  <MScrollArea fade style="max-height: 260px" tabindex="0" aria-label="Event log">
+    <ul class="m-list">
+      <li v-for="e in events" :key="e.id">{{ e.text }}</li>
+    </ul>
+  </MScrollArea>
+</template>
 ```
 
 ```xml tab=wpf
@@ -113,17 +185,49 @@ already gets the Megh thumb.
 ```
 
 ```tsx tab=react
-<MScrollArea x snap fade tabIndex={0} aria-label="Guides">
-  <MCard href="/guides/queues" body>…</MCard>
-  <MCard href="/guides/broadcast" body>…</MCard>
-</MScrollArea>
+import { MScrollArea, MCard } from '@meghjs/meghui-react';
+
+export function GuideStrip() {
+  return (
+    <MScrollArea x snap fade tabIndex={0} aria-label="Guides">
+      <MCard href="/guides/queues" body>Queues</MCard>
+      <MCard href="/guides/broadcast" body>Broadcast listeners</MCard>
+      <MCard href="/guides/workers" body>Workers</MCard>
+    </MScrollArea>
+  );
+}
 ```
 
-```html tab=angular
-<div mScrollArea x snap fade label="Guides">
-  <a mCard body href="/guides/queues">…</a>
-  <a mCard body href="/guides/broadcast">…</a>
-</div>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MScrollArea, MCard } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-guide-strip',
+  imports: [MScrollArea, MCard],
+  template: `
+    <div mScrollArea x snap fade label="Guides">
+      <a mCard body href="/guides/queues">Queues</a>
+      <a mCard body href="/guides/broadcast">Broadcast listeners</a>
+      <a mCard body href="/guides/workers">Workers</a>
+    </div>
+  `,
+})
+export class GuideStrip {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MScrollArea, MCard } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MScrollArea x snap fade tabindex="0" aria-label="Guides">
+    <MCard href="/guides/queues" body>Queues</MCard>
+    <MCard href="/guides/broadcast" body>Broadcast listeners</MCard>
+    <MCard href="/guides/workers" body>Workers</MCard>
+  </MScrollArea>
+</template>
 ```
 
 ## API
@@ -133,4 +237,5 @@ already gets the Megh thumb.
 | HTML | `m-divider` (text inside is optional); `m-scroll-area` or `m-scroll-x`, plus `m-scroll-fade`, `m-scroll-snap`, `m-scroll-thin`, `m-scroll-auto`, `m-scroll-none`; `--fade-size` |
 | React | `MDivider` (every `<div>` prop); `MScrollArea`: `thin`, `fade`, `x`, `snap`, plus every `<div>` prop |
 | Angular | `m-divider`; `[mScrollArea]`: `x`, `snap`, `fade`, `thin`, `auto`, `none`, `label` (it is focusable on its own) |
+| Vue | `MDivider` (default slot for the text); `MScrollArea`: `thin`, `fade`, `x`, `snap`; `tabindex`, `aria-label`, `style` fall through to the `<div>` |
 | WPF | `Separator` and `ScrollViewer` get the Megh look with no extra markup |

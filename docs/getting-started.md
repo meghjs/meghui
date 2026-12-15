@@ -15,7 +15,8 @@ the same concerns in XAML; see [WPF / XAML](xaml.html).
 | Server-rendered pages, a static site, Laravel/Blade, Django, Rails, any template engine | `@meghjs/meghui` (CSS + optional JS) |
 | A React app | `@meghjs/meghui-react` |
 | An Angular app | `@meghjs/meghui-angular` |
-| A Vue or Svelte app, today | `@meghjs/meghui` with your own components (a Vue package is coming) |
+| A Vue or Nuxt app | `@meghjs/meghui-vue` |
+| A Svelte, Solid or other app | `@meghjs/meghui` with your own components |
 | A Windows desktop app | `MeghJs.MeghUI` on NuGet |
 
 The framework packages include the stylesheet, so you never install `@meghjs/meghui` next to

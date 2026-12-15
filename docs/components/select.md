@@ -38,52 +38,73 @@ search, groups or several values, add `data-select` to make it the [searchable s
 
 ```tsx tab=react
 import { useState } from 'react';
-import { MField, MSelect } from '@meghjs/meghui-react';
+import { MField, MSelect, type SelectOption } from '@meghjs/meghui-react';
 
-const [role, setRole] = useState('editor');
+type Role = '' | 'member' | 'editor' | 'admin';
 
-<MField label="Role">
-  <MSelect
-    placeholder="Pick a role"
-    options={[
-      { value: 'member', label: 'Member' },
-      { value: 'editor', label: 'Editor' },
-      { value: 'admin', label: 'Admin' },
-    ]}
-    value={role}
-    onChange={(e) => setRole(e.target.value)}
-  />
-</MField>
+const roles: SelectOption[] = [
+  { value: 'member', label: 'Member' },
+  { value: 'editor', label: 'Editor' },
+  { value: 'admin', label: 'Admin' },
+];
+
+export function RoleSelect() {
+  const [role, setRole] = useState<Role>('editor');
+
+  return (
+    <MField label="Role">
+      <MSelect placeholder="Pick a role" options={roles} value={role} onChange={(e) => setRole(e.target.value as Role)} />
+    </MField>
+  );
+}
 ```
 
-```html tab=angular
-<m-field label="Role" for="role">
-  <select mSelect id="role" [(ngModel)]="role">
-    <option value="">Pick a role</option>
-    <option value="member">Member</option>
-    <option value="editor">Editor</option>
-    <option value="admin">Admin</option>
-  </select>
-</m-field>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MField, MSelect } from '@meghjs/meghui-angular';
+
+type Role = '' | 'member' | 'editor' | 'admin';
+
+@Component({
+  selector: 'app-role-select',
+  imports: [FormsModule, MField, MSelect],
+  template: `
+    <m-field label="Role" for="role">
+      <select mSelect id="role" [(ngModel)]="role">
+        <option value="">Pick a role</option>
+        <option value="member">Member</option>
+        <option value="editor">Editor</option>
+        <option value="admin">Admin</option>
+      </select>
+    </m-field>
+  `,
+})
+export class RoleSelect {
+  protected readonly role = signal<Role>('editor');
+}
 ```
 
 ```vue tab=vue
-<template>
-  <div class="m-field">
-    <label class="m-label" for="role">Role</label>
-    <select class="m-select" id="role" v-model="role">
-      <option value="">Pick a role</option>
-      <option value="member">Member</option>
-      <option value="editor">Editor</option>
-      <option value="admin">Admin</option>
-    </select>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref } from 'vue';
-const role = ref('editor');
+import { MField, MSelect, type SelectOption } from '@meghjs/meghui-vue';
+
+type Role = '' | 'member' | 'editor' | 'admin';
+
+const roles: SelectOption[] = [
+  { value: 'member', label: 'Member' },
+  { value: 'editor', label: 'Editor' },
+  { value: 'admin', label: 'Admin' },
+];
+const role = ref<Role>('editor');
 </script>
+
+<template>
+  <MField label="Role">
+    <MSelect v-model="role" placeholder="Pick a role" :options="roles" />
+  </MField>
+</template>
 ```
 
 ```xml tab=wpf
@@ -95,7 +116,8 @@ const role = ref('editor');
 </ComboBox>
 ```
 
-In React, `options` takes strings or `{ value, label, disabled }`; you can also pass `<option>` children.
+In React and Vue, `options` takes strings or `{ value, label, disabled }`; you can also pass `<option>`
+children. In Angular, write the `<option>` elements yourself.
 
 ## Small, error and disabled
 
@@ -112,17 +134,67 @@ In React, `options` takes strings or `{ value, label, disabled }`; you can also 
 ```
 
 ```tsx tab=react
-<MSelect size="sm" options={['All processes', 'Web only']} />
-<MSelect invalid placeholder="Pick a region" options={regions} />
-<MSelect disabled options={['us-east-1']} />
+import { useState } from 'react';
+import { MSelect } from '@meghjs/meghui-react';
+
+const regions: string[] = ['us-east-1', 'eu-west-1', 'ap-south-1'];
+
+export function RegionFilters() {
+  const [processes, setProcesses] = useState<string>('All processes');
+  const [region, setRegion] = useState<string>('');
+
+  return (
+    <>
+      <MSelect size="sm" aria-label="Processes" options={['All processes', 'Web only']} value={processes} onChange={(e) => setProcesses(e.target.value)} />
+      <MSelect invalid={!region} aria-label="Region" placeholder="Pick a region" options={regions} value={region} onChange={(e) => setRegion(e.target.value)} />
+      <MSelect disabled aria-label="Locked" options={['us-east-1']} />
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<select mSelect [invalid]="region.invalid" [formControl]="region">
-  <option value="">Pick a region</option>
-  @for (r of regions; track r) { <option [value]="r">{{ r }}</option> }
-</select>
-<select mSelect disabled><option>us-east-1</option></select>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MSelect } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-region-filters',
+  imports: [ReactiveFormsModule, MSelect],
+  template: `
+    <select mSelect class="m-input-sm" aria-label="Processes" [formControl]="processes">
+      <option>All processes</option>
+      <option>Web only</option>
+    </select>
+    <select mSelect aria-label="Region" [formControl]="region" [invalid]="region.invalid">
+      <option value="">Pick a region</option>
+      @for (r of regions; track r) { <option [value]="r">{{ r }}</option> }
+    </select>
+    <select mSelect aria-label="Locked" disabled><option>us-east-1</option></select>
+  `,
+})
+export class RegionFilters {
+  protected readonly regions: string[] = ['us-east-1', 'eu-west-1', 'ap-south-1'];
+  protected readonly processes = new FormControl('All processes', { nonNullable: true });
+  protected readonly region = new FormControl('', { nonNullable: true, validators: Validators.required });
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MSelect } from '@meghjs/meghui-vue';
+
+const regions: string[] = ['us-east-1', 'eu-west-1', 'ap-south-1'];
+const processes = ref('All processes');
+const region = ref('');
+</script>
+
+<template>
+  <MSelect v-model="processes" size="sm" aria-label="Processes" :options="['All processes', 'Web only']" />
+  <MSelect v-model="region" :invalid="!region" aria-label="Region" placeholder="Pick a region" :options="regions" />
+  <MSelect disabled aria-label="Locked" :options="['us-east-1']" />
+</template>
 ```
 
 ```xml tab=wpf
@@ -134,6 +206,8 @@ In React, `options` takes strings or `{ value, label, disabled }`; you can also 
 <ComboBox IsEnabled="False" SelectedIndex="0"><ComboBoxItem Content="us-east-1"/></ComboBox>
 ```
 
+Angular's `select[mSelect]` has no `size` input: add the `m-input-sm` class for the small one.
+
 ## API
 
 | Platform | Props / attributes |
@@ -141,4 +215,5 @@ In React, `options` takes strings or `{ value, label, disabled }`; you can also 
 | HTML | `m-select`, `m-input-sm`, `is-danger`, `is-success` |
 | React | `MSelect`: `options`, `placeholder`, `size` (`sm`), `invalid`, plus every `<select>` prop |
 | Angular | `select[mSelect]`: `invalid`; works with `ngModel` and reactive forms |
+| Vue | `MSelect`: `v-model` (a `string[]` with `multiple`), `options`, `placeholder`, `size` (`sm`), `invalid`; `<option>` children in the default slot; other attrs go on the `<select>` |
 | WPF | `ComboBox` (styled by default), `megh:Ui.Placeholder`, `megh:Ui.Icon`, `megh:Ui.Size`, `megh:Ui.State` |

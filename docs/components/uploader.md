@@ -58,46 +58,71 @@ the wrong files with a message, and a `[data-uploader-hint]` span spells the lim
 ```tsx tab=react
 import { MUploader } from '@meghjs/meghui-react';
 
-<MUploader
-  url="/api/invoices/upload"
-  accept="image/*,.pdf"
-  maxSize="5MB"
-  maxFiles={5}
-  multiple
-  title="Drop invoices here, paste, or browse"
-  onUploaded={({ file, result }) => console.log(file, result)}
-  onError={({ file, error }) => console.warn(file, error)}
-/>
+export function InvoiceUploader({ onUploaded }: { onUploaded: (file: File, result: unknown) => void }) {
+  return (
+    <MUploader
+      url="/api/invoices/upload"
+      accept="image/*,.pdf"
+      maxSize="5MB"
+      maxFiles={5}
+      multiple
+      headers={{ 'X-Requested-With': 'fetch' }}
+      title="Drop invoices here, paste, or browse"
+      onUploaded={({ file, result }) => onUploaded(file as File, result)}
+      onError={({ file, error }) => console.warn((file as File).name, error)}
+    />
+  );
+}
 ```
 
-```html tab=angular
-<m-uploader
-  [options]="{ url: '/api/invoices/upload', accept: 'image/*,.pdf', maxSize: '5MB', maxFiles: 5, multiple: true }"
-  title="Drop invoices here, paste, or browse"
-  (uploaded)="onUploaded($event)"
-  (uploadError)="onError($event)" />
+```ts tab=angular
+import { Component, output } from '@angular/core';
+import { MUploader, type UploaderOptions } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-invoice-uploader',
+  imports: [MUploader],
+  template: `
+    <m-uploader [options]="options" title="Drop invoices here, paste, or browse"
+      (uploaded)="uploaded.emit({ file: $any($event.file), result: $event.result })"
+      (uploadError)="onError($event.error)" />
+  `,
+})
+export class InvoiceUploader {
+  readonly uploaded = output<{ file: File; result: unknown }>();
+  protected readonly options: UploaderOptions = {
+    url: '/api/invoices/upload', accept: 'image/*,.pdf', maxSize: '5MB', maxFiles: 5, multiple: true,
+    headers: { 'X-Requested-With': 'fetch' },
+  };
+
+  onError(error: string) {
+    console.warn(error);
+  }
+}
 ```
 
 ```vue tab=vue
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { MUploader } from '@meghjs/meghui-vue';
 
-const el = ref<HTMLElement>();
-onMounted(async () => {
-  await import('@meghjs/meghui/megh-ui-files.js');
-  (window as any).meghUploader(el.value, { url: '/api/invoices/upload', accept: 'image/*,.pdf', maxSize: '5MB', maxFiles: 5, multiple: true });
-});
+const emit = defineEmits<{ uploaded: [file: File, result: unknown] }>();
+
+function onUploaded(d: { file: File; result: unknown }) { emit('uploaded', d.file, d.result); }
+function onError(d: { file: File; error: string }) { console.warn(d.file.name, d.error); }
 </script>
 
 <template>
-  <div ref="el" class="m-uploader" @megh:file-uploaded="onUploaded($event.detail)">
-    <label class="m-dropzone">
-      <svg class="m-icon"><use href="#i-upload" /></svg>
-      <strong>Drop invoices here, paste, or browse</strong>
-      <span class="m-text-sm" data-uploader-hint></span>
-      <input type="file" name="files">
-    </label>
-  </div>
+  <MUploader
+    url="/api/invoices/upload"
+    accept="image/*,.pdf"
+    max-size="5MB"
+    :max-files="5"
+    multiple
+    :headers="{ 'X-Requested-With': 'fetch' }"
+    title="Drop invoices here, paste, or browse"
+    @uploaded="onUploaded"
+    @error="onError"
+  />
 </template>
 ```
 
@@ -109,7 +134,9 @@ call `start()` yourself.
 
 Pass `upload(file, { onProgress, signal })` instead of a URL to send files your way (a signed
 URL, an SDK). Call `onProgress` with 0–1, resolve with the result, and stop when `signal`
-aborts (the user removed the file).
+aborts (the user removed the file). Below, `auto: false` holds the files until the instance's
+`start()` runs; the instance is the `ref` in React, `instance()` in Angular and the `@ready`
+argument in Vue.
 
 ```html tab=html
 <div class="m-uploader" id="avatars">
@@ -130,35 +157,85 @@ aborts (the user removed the file).
 ```
 
 ```tsx tab=react
-<MUploader
-  accept="image/*"
-  maxSize="2MB"
-  maxFiles={1}
-  icon="image"
-  title="Drop a photo"
-  upload={async (file, { onProgress, signal }) => {
-    const { url } = await fetch('/api/avatars/sign', { method: 'POST', signal }).then((r) => r.json());
-    await fetch(url, { method: 'PUT', body: file, signal });
-    onProgress(1);
-    return { url };
-  }}
-  onDone={({ files }) => saveProfile(files)}
-/>
+import { useRef } from 'react';
+import { MUploader, MButton, type UploaderInstance, type UploaderOptions } from '@meghjs/meghui-react';
+
+const uploadAvatar: UploaderOptions['upload'] = async (file, { onProgress, signal }) => {
+  const { url } = (await fetch('/api/avatars/sign', { method: 'POST', signal }).then((r) => r.json())) as { url: string };
+  await fetch(url, { method: 'PUT', body: file, signal });
+  onProgress(1);
+  return { url };
+};
+
+export function AvatarUploader({ onSaved }: { onSaved: (files: unknown[]) => void }) {
+  // ref: the uploader instance (files, add, start, clear)
+  const uploader = useRef<UploaderInstance>(null);
+
+  return (
+    <>
+      <MUploader ref={uploader} accept="image/*" maxSize="2MB" maxFiles={1} auto={false}
+        icon="image" title="Drop a photo" upload={uploadAvatar} onDone={({ files }) => onSaved(files)} />
+      <MButton variant="primary" onClick={() => uploader.current?.start()}>Save photo</MButton>
+      <MButton variant="ghost" onClick={() => uploader.current?.clear()}>Clear</MButton>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-uploader icon="image" title="Drop a photo"
-  [options]="{ accept: 'image/*', maxSize: '2MB', maxFiles: 1, upload: uploadAvatar }"
-  (done)="saveProfile($event.files)" />
+```ts tab=angular
+import { Component, output, viewChild } from '@angular/core';
+import { MButton, MUploader, type UploaderOptions } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-avatar-uploader',
+  imports: [MUploader, MButton],
+  template: `
+    <m-uploader icon="image" title="Drop a photo" [options]="options" (done)="saved.emit($event.files)" />
+    <button mButton variant="primary" (click)="uploader().instance()?.start()">Save photo</button>
+    <button mButton variant="ghost" (click)="uploader().instance()?.clear()">Clear</button>
+  `,
+})
+export class AvatarUploader {
+  readonly saved = output<unknown[]>();
+  // instance() is the uploader API, null until the script loads
+  protected readonly uploader = viewChild.required(MUploader);
+  protected readonly options: UploaderOptions = {
+    accept: 'image/*', maxSize: '2MB', maxFiles: 1, auto: false,
+    upload: async (file, { onProgress, signal }) => {
+      const { url } = (await fetch('/api/avatars/sign', { method: 'POST', signal }).then((r) => r.json())) as { url: string };
+      await fetch(url, { method: 'PUT', body: file, signal });
+      onProgress(1);
+      return { url };
+    },
+  };
+}
 ```
 
 ```vue tab=vue
 <script setup lang="ts">
-onMounted(async () => {
-  await import('@meghjs/meghui/megh-ui-files.js');
-  (window as any).meghUploader(el.value, { accept: 'image/*', maxSize: '2MB', maxFiles: 1, upload: uploadAvatar });
-});
+import { shallowRef } from 'vue';
+import { MButton, MUploader, type UploaderInstance, type UploaderOptions } from '@meghjs/meghui-vue';
+
+const emit = defineEmits<{ saved: [files: unknown[]] }>();
+const uploader = shallowRef<UploaderInstance | null>(null);
+
+const uploadAvatar: UploaderOptions['upload'] = async (file, { onProgress, signal }) => {
+  const { url } = (await fetch('/api/avatars/sign', { method: 'POST', signal }).then((r) => r.json())) as { url: string };
+  await fetch(url, { method: 'PUT', body: file, signal });
+  onProgress(1);
+  return { url };
+};
+
+function onReady(instance: UploaderInstance) { uploader.value = instance; }
+function onDone(d: { files: unknown[] }) { emit('saved', d.files); }
 </script>
+
+<template>
+  <MUploader accept="image/*" max-size="2MB" :max-files="1" :auto="false" icon="image" title="Drop a photo"
+    :upload="uploadAvatar" @ready="onReady" @done="onDone" />
+  <MButton variant="primary" @click="uploader?.start()">Save photo</MButton>
+  <MButton variant="ghost" @click="uploader?.clear()">Clear</MButton>
+</template>
 ```
 
 ## Attachments in a form
@@ -185,16 +262,48 @@ the input a `name`. `is-compact` makes a one-line drop zone.
 ```
 
 ```tsx tab=react
-<form method="post" action="/tickets" encType="multipart/form-data">
-  <MUploader name="attachments" compact icon="paperclip" title="Attach files" maxFiles={3} maxSize="2MB" multiple />
-</form>
+import { MUploader, MButton } from '@meghjs/meghui-react';
+
+export function TicketForm() {
+  return (
+    <form method="post" action="/tickets" encType="multipart/form-data">
+      <MUploader name="attachments" compact icon="paperclip" title="Attach files" maxFiles={3} maxSize="2MB" multiple />
+      <MButton variant="primary" type="submit">Send</MButton>
+    </form>
+  );
+}
 ```
 
-```html tab=angular
-<form method="post" action="/tickets" enctype="multipart/form-data">
-  <m-uploader name="attachments" compact icon="paperclip" title="Attach files"
-    [options]="{ maxFiles: 3, maxSize: '2MB', multiple: true }" />
-</form>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MButton, MUploader, type UploaderOptions } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-ticket-form',
+  imports: [MUploader, MButton],
+  template: `
+    <form method="post" action="/tickets" enctype="multipart/form-data">
+      <m-uploader name="attachments" compact icon="paperclip" title="Attach files" [options]="options" />
+      <button mButton variant="primary" type="submit">Send</button>
+    </form>
+  `,
+})
+export class TicketForm {
+  protected readonly options: UploaderOptions = { maxFiles: 3, maxSize: '2MB', multiple: true };
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MButton, MUploader } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <form method="post" action="/tickets" enctype="multipart/form-data">
+    <MUploader name="attachments" compact icon="paperclip" title="Attach files" :max-files="3" max-size="2MB" multiple />
+    <MButton variant="primary" type="submit">Send</MButton>
+  </form>
+</template>
 ```
 
 ## API
@@ -204,3 +313,4 @@ the input a `name`. `is-compact` makes a one-line drop zone.
 | HTML | `.m-uploader[data-uploader]` with `data-url`, `data-accept`, `data-max-size`, `data-max-files`, `data-multiple`, `data-auto`, `data-field`, `data-paste`; `.m-dropzone` (+ `is-compact`), `[data-uploader-hint]`. `meghUploader(el, options)`: `url` or `upload`, `accept`, `maxSize`, `maxFiles`, `multiple`, `auto`, `field`, `headers`, `paste`. Events `megh:file-added`, `-uploaded`, `-error`, `-removed`, `megh:upload-done`. API `files`, `add()`, `start()`, `clear()` |
 | React | `MUploader`: the options above as props, plus `title`, `hint`, `name`, `compact`, `icon`, `className`, `onFileAdded`, `onUploaded`, `onError`, `onRemoved`, `onDone`; ref is the uploader instance |
 | Angular | `m-uploader`: `options`, `title`, `hint`, `name`, `compact`, `icon`; outputs `fileAdded`, `uploaded`, `uploadError`, `removed`, `done`; `instance()` signal |
+| Vue | `MUploader`: the options above as props (`url`, `upload`, `accept`, `max-size`, `max-files`, `multiple`, `auto`, `field`, `headers`, `paste`), plus `title`, `hint`, `name`, `compact`, `icon`; `@file-added`, `@uploaded`, `@error`, `@removed`, `@done`, `@ready` (the uploader instance); template ref `instance()` |

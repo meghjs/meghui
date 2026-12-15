@@ -32,23 +32,58 @@ email addresses to invite. For a fixed list of choices, use a [search select](se
 ```
 
 ```tsx tab=react
+import { useState } from 'react';
 import { MChipInput, MField } from '@meghjs/meghui-react';
 
-<MField label="Tags">
-  <MChipInput value={tags} onChange={setTags} placeholder="Add a tag" />
-</MField>
+export function JobTags() {
+  const [tags, setTags] = useState<string[]>(['billing', 'queue']);
+
+  return (
+    <MField label="Tags" help={`${tags.length} tags`}>
+      <MChipInput value={tags} onChange={setTags} placeholder="Add a tag" />
+    </MField>
+  );
+}
 ```
 
-```html tab=angular
-<m-field label="Tags" for="tags">
-  <m-chip-input id="tags" name="tags" placeholder="Add a tag" [(ngModel)]="tags" />
-</m-field>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MChipInput, MField } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-job-tags',
+  imports: [FormsModule, MChipInput, MField],
+  template: `
+    <m-field label="Tags" for="tags" [help]="tags().length + ' tags'">
+      <m-chip-input id="tags" name="tags" placeholder="Add a tag" [(ngModel)]="tags" />
+    </m-field>
+  `,
+})
+export class JobTags {
+  protected readonly tags = signal<string[]>(['billing', 'queue']);
+}
 ```
 
-In React and Angular, Enter or a comma adds a tag, Backspace in the empty box removes the last one, and
-× removes one. Duplicates are refused unless you allow them (React `duplicates`, Angular
-`[unique]="false"`). In plain HTML the markup is the look only: `data-dismiss` on × removes a chip,
-and your code adds new ones.
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MChipInput, MField } from '@meghjs/meghui-vue';
+
+const tags = ref<string[]>(['billing', 'queue']);
+</script>
+
+<template>
+  <MField label="Tags" :help="`${tags.length} tags`">
+    <MChipInput v-model="tags" placeholder="Add a tag" />
+  </MField>
+</template>
+```
+
+In React, Angular and Vue, Enter or a comma adds a tag, Backspace in the empty box removes the last
+one, and × removes one. Duplicates are refused unless you allow them (React and Vue `duplicates`,
+Angular `[unique]="false"`). In plain HTML the markup is the look only: `data-dismiss` on × removes a
+chip, and your code adds new ones.
 
 ## API
 
@@ -57,3 +92,4 @@ and your code adds new ones.
 | HTML | `.m-chip-input` with `.m-chip` children (`.m-chip-remove[data-dismiss]`) and a bare `input` |
 | React | `MChipInput`: `value`, `defaultValue`, `onChange`, `placeholder`, `id`, `duplicates` |
 | Angular | `<m-chip-input>`: `[(value)]` or `ngModel`, `placeholder`, `id`, `name` (posts the tags comma-separated), `ariaLabel`, `unique`, `disabled` |
+| Vue | `MChipInput`: `v-model` (`string[]`), `placeholder`, `id`, `duplicates`; `@change` |

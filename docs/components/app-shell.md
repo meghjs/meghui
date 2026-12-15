@@ -65,43 +65,89 @@ import {
   MPage, MPageHeader, MAppFooter, MIcon,
 } from '@meghjs/meghui-react';
 
-<MShell>
-  <MAppHeader>
-    <MHeaderBrand logo="/logo.svg" name="Admin" />
-    <MHeaderSpacer />
-    <MHeaderBox aria-label="Notifications"><MIcon name="bell" /></MHeaderBox>
-  </MAppHeader>
-  <MApp>
-    <MSidebar>
-      <MSidebarLink href="/jobs" icon="layers" active>Jobs</MSidebarLink>
-      <MSidebarLink href="/workers" icon="cpu">Workers</MSidebarLink>
-    </MSidebar>
-    <MPage>
-      <MPageHeader title="Jobs" subtitle="Queued, running and failed" />
-    </MPage>
-  </MApp>
-  <MAppFooter><span>© Megh</span><span className="m-spacer" /><a href="/status">Status</a></MAppFooter>
-</MShell>
+export function AdminShell() {
+  return (
+    <MShell>
+      <MAppHeader>
+        <MHeaderBrand logo="/logo.svg" name="Admin" />
+        <MHeaderSpacer />
+        <MHeaderBox aria-label="Notifications"><MIcon name="bell" /></MHeaderBox>
+      </MAppHeader>
+      <MApp>
+        <MSidebar>
+          <MSidebarLink href="/jobs" icon="layers" active>Jobs</MSidebarLink>
+          <MSidebarLink href="/workers" icon="cpu">Workers</MSidebarLink>
+        </MSidebar>
+        <MPage>
+          <MPageHeader title="Jobs" subtitle="Queued, running and failed" />
+        </MPage>
+      </MApp>
+      <MAppFooter><span>© Megh</span><span className="m-spacer" /><a href="/status">Status</a></MAppFooter>
+    </MShell>
+  );
+}
 ```
 
-```html tab=angular
-<m-shell>
-  <header mAppHeader>
-    <m-header-brand logo="/logo.svg" name="Admin" />
-    <m-header-spacer />
-    <button mHeaderBox type="button" aria-label="Notifications"><m-icon name="bell" /></button>
-  </header>
-  <m-app>
-    <aside mSidebar>
-      <a mSidebarLink href="/jobs" icon="layers" active>Jobs</a>
-      <a mSidebarLink href="/workers" icon="cpu">Workers</a>
-    </aside>
-    <main mPage>
-      <m-page-header title="Jobs" subtitle="Queued, running and failed" />
-    </main>
-  </m-app>
-  <footer mAppFooter><span>© Megh</span><span mSpacer></span><a href="/status">Status</a></footer>
-</m-shell>
+```ts tab=angular
+import { Component } from '@angular/core';
+import {
+  MShell, MAppHeader, MHeaderBrand, MHeaderSpacer, MHeaderBox, MApp, MSidebar, MSidebarLink,
+  MPage, MPageHeader, MAppFooter, MSpacer, MIcon,
+} from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-admin-shell',
+  imports: [MShell, MAppHeader, MHeaderBrand, MHeaderSpacer, MHeaderBox, MApp, MSidebar, MSidebarLink, MPage, MPageHeader, MAppFooter, MSpacer, MIcon],
+  template: `
+    <m-shell>
+      <header mAppHeader>
+        <m-header-brand logo="/logo.svg" name="Admin" />
+        <m-header-spacer />
+        <button mHeaderBox type="button" aria-label="Notifications"><m-icon name="bell" /></button>
+      </header>
+      <m-app>
+        <aside mSidebar>
+          <a mSidebarLink href="/jobs" icon="layers" active>Jobs</a>
+          <a mSidebarLink href="/workers" icon="cpu">Workers</a>
+        </aside>
+        <main mPage>
+          <m-page-header title="Jobs" subtitle="Queued, running and failed" />
+        </main>
+      </m-app>
+      <footer mAppFooter><span>© Megh</span><span mSpacer></span><a href="/status">Status</a></footer>
+    </m-shell>
+  `,
+})
+export class AdminShell {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import {
+  MShell, MAppHeader, MHeaderBrand, MHeaderSpacer, MHeaderBox, MApp, MSidebar, MSidebarLink,
+  MPage, MPageHeader, MAppFooter, MIcon,
+} from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MShell>
+    <MAppHeader>
+      <MHeaderBrand logo="/logo.svg" name="Admin" />
+      <MHeaderSpacer />
+      <MHeaderBox aria-label="Notifications"><MIcon name="bell" /></MHeaderBox>
+    </MAppHeader>
+    <MApp>
+      <MSidebar>
+        <MSidebarLink href="/jobs" icon="layers" active>Jobs</MSidebarLink>
+        <MSidebarLink href="/workers" icon="cpu">Workers</MSidebarLink>
+      </MSidebar>
+      <MPage>
+        <MPageHeader title="Jobs" subtitle="Queued, running and failed" />
+      </MPage>
+    </MApp>
+    <MAppFooter><span>© Megh</span><span class="m-spacer" /><a href="/status">Status</a></MAppFooter>
+  </MShell>
+</template>
 ```
 
 ```xml tab=wpf
@@ -130,7 +176,7 @@ import {
 </Window>
 ```
 
-Add `m-shell-fixed` (React `fixed`, Angular `[fixed]`) for a full-height app where the header and
+Add `m-shell-fixed` (React and Vue `fixed`, Angular `fixed`) for a full-height app where the header and
 footer stay put and the sidebar, page and panel each scroll on their own, as in the preview.
 
 ## Header
@@ -171,36 +217,77 @@ footer stay put and the sidebar, page and panel each scroll on their own, as in 
 ```tsx tab=react
 import { MAppHeader, MHeaderBrand, MHeaderNav, MHeaderSpacer, MHeaderSearch, MHeaderBox, MBadge, MIcon } from '@meghjs/meghui-react';
 
-<MAppHeader tone="dark">
-  <MHeaderBrand logo="/logo.svg" name="Shop" />
-  <MHeaderNav>
-    <a href="/" className="is-active">Dashboard</a>
-    <a href="/orders">Orders</a>
-  </MHeaderNav>
-  <MHeaderSpacer />
-  <MHeaderSearch placeholder="Search orders" onSearch={(q) => navigate(`/search?q=${q}`)} />
-  <MHeaderBox aria-label="Notifications">
-    <MIcon name="bell" /><MBadge count variant="accent">3</MBadge>
-  </MHeaderBox>
-</MAppHeader>
+export function ShopHeader({ unread, onSearch }: { unread: number; onSearch: (query: string) => void }) {
+  return (
+    <MAppHeader tone="dark">
+      <MHeaderBrand logo="/logo.svg" name="Shop" />
+      <MHeaderNav>
+        <a href="/" className="is-active">Dashboard</a>
+        <a href="/orders">Orders</a>
+      </MHeaderNav>
+      <MHeaderSpacer />
+      <MHeaderSearch placeholder="Search orders" onSearch={onSearch} />
+      <MHeaderBox aria-label="Notifications">
+        <MIcon name="bell" /><MBadge count variant="accent">{unread}</MBadge>
+      </MHeaderBox>
+    </MAppHeader>
+  );
+}
 ```
 
-```html tab=angular
-<header mAppHeader tone="dark">
-  <m-header-brand logo="/logo.svg" name="Shop" />
-  <nav mHeaderNav aria-label="Main">
-    <a href="/" class="is-active">Dashboard</a>
-    <a href="/orders">Orders</a>
-  </nav>
-  <m-header-spacer />
-  <form mHeaderSearch (submit)="$event.preventDefault(); search(q.value)">
-    <input #q type="search" placeholder="Search orders" aria-label="Search orders" />
-    <button type="submit" aria-label="Search"><m-icon name="search" /></button>
-  </form>
-  <button mHeaderBox type="button" aria-label="Notifications">
-    <m-icon name="bell" /><m-badge count variant="accent">3</m-badge>
-  </button>
-</header>
+```ts tab=angular
+import { Component, input, output } from '@angular/core';
+import { MAppHeader, MHeaderBrand, MHeaderNav, MHeaderSpacer, MHeaderSearch, MHeaderBox, MBadge, MIcon } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-shop-header',
+  imports: [MAppHeader, MHeaderBrand, MHeaderNav, MHeaderSpacer, MHeaderSearch, MHeaderBox, MBadge, MIcon],
+  template: `
+    <header mAppHeader tone="dark">
+      <m-header-brand logo="/logo.svg" name="Shop" />
+      <nav mHeaderNav aria-label="Main">
+        <a href="/" class="is-active">Dashboard</a>
+        <a href="/orders">Orders</a>
+      </nav>
+      <m-header-spacer />
+      <form mHeaderSearch (submit)="$event.preventDefault(); search.emit(q.value)">
+        <input #q type="search" placeholder="Search orders" aria-label="Search orders" />
+        <button type="submit" aria-label="Search"><m-icon name="search" /></button>
+      </form>
+      <button mHeaderBox type="button" aria-label="Notifications">
+        <m-icon name="bell" /><m-badge count variant="accent">{{ unread() }}</m-badge>
+      </button>
+    </header>
+  `,
+})
+export class ShopHeader {
+  readonly unread = input(0);
+  readonly search = output<string>();
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MAppHeader, MHeaderBrand, MHeaderNav, MHeaderSpacer, MHeaderSearch, MHeaderBox, MBadge, MIcon } from '@meghjs/meghui-vue';
+
+defineProps<{ unread: number }>();
+const emit = defineEmits<{ search: [query: string] }>();
+</script>
+
+<template>
+  <MAppHeader tone="dark">
+    <MHeaderBrand logo="/logo.svg" name="Shop" />
+    <MHeaderNav>
+      <a href="/" class="is-active">Dashboard</a>
+      <a href="/orders">Orders</a>
+    </MHeaderNav>
+    <MHeaderSpacer />
+    <MHeaderSearch placeholder="Search orders" @search="emit('search', $event)" />
+    <MHeaderBox aria-label="Notifications">
+      <MIcon name="bell" /><MBadge count variant="accent">{{ unread }}</MBadge>
+    </MHeaderBox>
+  </MAppHeader>
+</template>
 ```
 
 ```xml tab=wpf
@@ -245,26 +332,63 @@ lines in a header box use `m-line-1` and `m-line-2`.
 ```
 
 ```tsx tab=react
-<MPage contained>
-  <MPageHeader
-    title="Invoices"
-    subtitle="312 this year, 4 overdue"
-    actions={<MButton variant="primary" icon="plus">New invoice</MButton>}
-  />
-</MPage>
+import { MPage, MPageHeader, MButton } from '@meghjs/meghui-react';
+
+export function InvoicesPage({ onCreate }: { onCreate: () => void }) {
+  return (
+    <MPage contained>
+      <MPageHeader
+        title="Invoices"
+        subtitle="312 this year, 4 overdue"
+        actions={<MButton variant="primary" icon="plus" onClick={onCreate}>New invoice</MButton>}
+      />
+    </MPage>
+  );
+}
 ```
 
-```html tab=angular
-<main mPage contained>
-  <m-page-header title="Invoices" subtitle="312 this year, 4 overdue">
-    <button mButton variant="primary"><m-icon name="plus" /> New invoice</button>
-  </m-page-header>
-</main>
+```ts tab=angular
+import { Component, output } from '@angular/core';
+import { MPage, MPageHeader, MButton, MIcon } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-invoices-page',
+  imports: [MPage, MPageHeader, MButton, MIcon],
+  template: `
+    <main mPage contained>
+      <m-page-header title="Invoices" subtitle="312 this year, 4 overdue">
+        <button mButton variant="primary" (click)="create.emit()"><m-icon name="plus" /> New invoice</button>
+      </m-page-header>
+    </main>
+  `,
+})
+export class InvoicesPage {
+  readonly create = output<void>();
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MPage, MPageHeader, MButton } from '@meghjs/meghui-vue';
+
+const emit = defineEmits<{ create: [] }>();
+</script>
+
+<template>
+  <MPage contained>
+    <MPageHeader title="Invoices" subtitle="312 this year, 4 overdue">
+      <template #actions>
+        <MButton variant="primary" icon="plus" @click="emit('create')">New invoice</MButton>
+      </template>
+    </MPageHeader>
+  </MPage>
+</template>
 ```
 
 `m-page-contained` centers the page at 1200px (or `--container`), for top-nav apps. `m-page-narrow`
 is 760px for forms and settings, `m-page-wide` is 1440px. In React, `MPageHeader`'s `before` goes
-above the title (a breadcrumb); in Angular, give that element `mPageCrumb`.
+above the title (a breadcrumb); in Vue use the `#before` slot (and `#actions` for the buttons); in
+Angular, give that element `mPageCrumb`.
 
 ## Side panel
 
@@ -308,23 +432,74 @@ above the title (a breadcrumb); in Angular, give that element `mPageCrumb`.
 ```
 
 ```tsx tab=react
-const [details, setDetails] = useState(false);
+import { useState } from 'react';
+import { MApp, MPage, MAppAside, MKv } from '@meghjs/meghui-react';
 
-<MApp>
-  <MPage>…</MPage>
-  <MAppAside title="Details" open={details} onOpenChange={setDetails}>…</MAppAside>
-</MApp>
+export function JobsWithDetails() {
+  const [details, setDetails] = useState(false);
+
+  return (
+    <MApp>
+      <MPage>
+        <h1 className="m-page-title">Live jobs</h1>
+        <button className="m-btn m-hide-desktop" type="button" onClick={() => setDetails(true)}>Details</button>
+      </MPage>
+      <MAppAside title="Details" open={details} onOpenChange={setDetails}>
+        <MKv items={[['Queue', 'email'], ['Workers', '4'], ['Failed', '0']]} />
+      </MAppAside>
+    </MApp>
+  );
+}
 ```
 
-```html tab=angular
-<m-app>
-  <main mPage>…</main>
-  <aside mAppAside title="Details" [(open)]="details">…</aside>
-</m-app>
+```ts tab=angular
+import { Component, signal } from '@angular/core';
+import { MApp, MPage, MAppAside, MKv } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-jobs-with-details',
+  imports: [MApp, MPage, MAppAside, MKv],
+  template: `
+    <m-app>
+      <main mPage>
+        <h1 class="m-page-title">Live jobs</h1>
+        <button class="m-btn m-hide-desktop" type="button" (click)="details.set(true)">Details</button>
+      </main>
+      <aside mAppAside title="Details" [(open)]="details">
+        <m-kv [items]="info" />
+      </aside>
+    </m-app>
+  `,
+})
+export class JobsWithDetails {
+  protected readonly details = signal(false);
+  protected readonly info: [string, string][] = [['Queue', 'email'], ['Workers', '4'], ['Failed', '0']];
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MApp, MPage, MAppAside, MKv } from '@meghjs/meghui-vue';
+
+const details = ref(false);
+</script>
+
+<template>
+  <MApp>
+    <MPage>
+      <h1 class="m-page-title">Live jobs</h1>
+      <button class="m-btn m-hide-desktop" type="button" @click="details = true">Details</button>
+    </MPage>
+    <MAppAside v-model:open="details" title="Details">
+      <MKv :items="[['Queue', 'email'], ['Workers', '4'], ['Failed', '0']]" />
+    </MAppAside>
+  </MApp>
+</template>
 ```
 
 The panel is hidden under 1024px until it gets `is-open` (`data-toggle="id"`, React `open`,
-Angular `[(open)]`); Esc closes it in React and Angular.
+Angular `[(open)]`, Vue `v-model:open`); Esc closes it in React, Angular and Vue.
 
 ## API
 
@@ -333,4 +508,5 @@ Angular `[(open)]`); Esc closes it in React and Angular.
 | HTML | `m-shell`, `m-shell-fixed`, `m-app-header` + `m-app-header-dark` / `-light`, `m-header-box`, `m-brand`, `m-brand-name`, `m-brand-divider`, `m-header-nav`, `m-header-search`, `m-header-spacer`, `m-app`, `m-page` + `m-page-contained` / `-narrow` / `-wide`, `m-page-header`, `m-page-title`, `m-page-subtitle`, `m-app-aside`, `m-app-aside-title`, `m-app-footer`, `data-toggle="id"` |
 | React | `MShell` (`fixed`), `MAppHeader` (`tone`), `MHeaderBrand` (`logo`, `logoAlt`, `name`, `href`), `MHeaderNav`, `MHeaderSearch` (`placeholder`, `onSearch`, `inputProps`), `MHeaderSpacer`, `MHeaderBox` (a button, or a link with `href`), `MApp`, `MPage` (`contained`, `narrow`, `wide`), `MPageHeader` (`title`, `subtitle`, `before`, `actions`), `MAppAside` (`title`, `open`, `onOpenChange`), `MAppFooter` |
 | Angular | `m-shell` (`fixed`), `header[mAppHeader]` (`tone`), `m-header-brand` (`href`, `logo`, `alt`, `name`), `nav[mHeaderNav]`, `form[mHeaderSearch]`, `m-header-spacer`, `[mHeaderBox]`, `m-app`, `main[mPage]` (`contained`, `narrow`, `wide`), `m-page-header` (`title`, `subtitle`, `[mPageCrumb]` slot), `aside[mAppAside]` (`title`, `[(open)]`), `footer[mAppFooter]` |
+| Vue | `MShell` (`fixed`), `MAppHeader` (`tone`), `MHeaderBrand` (`logo`, `logo-alt`, `name`, `href`; `#name` slot), `MHeaderNav`, `MHeaderSearch` (`placeholder`, `input-props`; `@search`), `MHeaderSpacer`, `MHeaderBox` (a button, or a link with `href`), `MApp`, `MPage` (`contained`, `narrow`, `wide`), `MPageHeader` (`title`, `subtitle`; `#before`, `#title`, `#subtitle`, `#actions` slots), `MAppAside` (`title`, `v-model:open`), `MAppFooter` |
 | WPF | `Megh.Window`, `Megh.HeaderBar`, `Megh.HeaderBox`, `Megh.BrandName`, `Megh.BrandDivider`, `Megh.Logo`, `Megh.Sidebar` |

@@ -52,41 +52,91 @@ its own scroll and the detail pane fills the rest. On phones it shows one pane a
 ```
 
 ```tsx tab=react
+import { useState } from 'react';
 import { MSplit, MSplitList, MSplitItem, MSplitDetail, MSplitBack } from '@meghjs/meghui-react';
 
-const [open, setOpen] = useState<Job | null>(null);
+interface Job { id: number; name: string; error: string }
 
-<MSplit detail={open != null}>
-  <MSplitList header={<strong>Failed jobs</strong>} aria-label="Failed jobs">
-    {jobs.map((j) => (
-      <MSplitItem key={j.id} active={open?.id === j.id} onClick={() => setOpen(j)}>{j.name}</MSplitItem>
-    ))}
-  </MSplitList>
-  <MSplitDetail>
-    <MSplitBack onClick={() => setOpen(null)} />
-    …
-  </MSplitDetail>
-</MSplit>
+export function FailedJobs({ jobs }: { jobs: Job[] }) {
+  const [open, setOpen] = useState<Job | null>(null);
+
+  return (
+    <MSplit detail={open != null}>
+      <MSplitList header={<strong>Failed jobs</strong>} aria-label="Failed jobs">
+        {jobs.map((j) => (
+          <MSplitItem key={j.id} active={open?.id === j.id} onClick={() => setOpen(j)}>{j.name}</MSplitItem>
+        ))}
+      </MSplitList>
+      <MSplitDetail>
+        <MSplitBack onClick={() => setOpen(null)} />
+        {open ? <><h3>{open.name}</h3><p>{open.error}</p></> : <p>Pick a job.</p>}
+      </MSplitDetail>
+    </MSplit>
+  );
+}
 ```
 
-```html tab=angular
-<m-split [(detail)]="showDetail">
-  <nav mSplitList aria-label="Failed jobs">
-    <div mSplitHead><strong>Failed jobs</strong></div>
-    @for (j of jobs(); track j.id) {
-      <button mSplitItem [active]="open()?.id === j.id" (click)="open.set(j)">{{ j.name }}</button>
-    }
-  </nav>
-  <article mSplitDetail>
-    <button mSplitBack>Back</button>
-    …
-  </article>
-</m-split>
+```ts tab=angular
+import { Component, input, signal } from '@angular/core';
+import { MSplit, MSplitList, MSplitHead, MSplitItem, MSplitDetail, MSplitBack } from '@meghjs/meghui-angular';
+
+interface Job { id: number; name: string; error: string }
+
+@Component({
+  selector: 'app-failed-jobs',
+  imports: [MSplit, MSplitList, MSplitHead, MSplitItem, MSplitDetail, MSplitBack],
+  template: `
+    <m-split [(detail)]="showDetail">
+      <nav mSplitList aria-label="Failed jobs">
+        <div mSplitHead><strong>Failed jobs</strong></div>
+        @for (j of jobs(); track j.id) {
+          <button mSplitItem [active]="open()?.id === j.id" (click)="open.set(j)">{{ j.name }}</button>
+        }
+      </nav>
+      <article mSplitDetail>
+        <button mSplitBack>Back</button>
+        @if (open(); as job) { <h3>{{ job.name }}</h3><p>{{ job.error }}</p> } @else { <p>Pick a job.</p> }
+      </article>
+    </m-split>
+  `,
+})
+export class FailedJobs {
+  readonly jobs = input<Job[]>([]);
+  protected readonly open = signal<Job | null>(null);
+  protected readonly showDetail = signal(false);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MSplit, MSplitList, MSplitItem, MSplitDetail, MSplitBack } from '@meghjs/meghui-vue';
+
+interface Job { id: number; name: string; error: string }
+
+defineProps<{ jobs: Job[] }>();
+const open = ref<Job | null>(null);
+</script>
+
+<template>
+  <MSplit :detail="open != null">
+    <MSplitList aria-label="Failed jobs">
+      <template #header><strong>Failed jobs</strong></template>
+      <MSplitItem v-for="j in jobs" :key="j.id" :active="open?.id === j.id" @click="open = j">{{ j.name }}</MSplitItem>
+    </MSplitList>
+    <MSplitDetail>
+      <MSplitBack @click="open = null" />
+      <template v-if="open"><h3>{{ open.name }}</h3><p>{{ open.error }}</p></template>
+      <p v-else>Pick a job.</p>
+    </MSplitDetail>
+  </MSplit>
+</template>
 ```
 
 On phones `is-detail` on `m-split` swaps the list for the detail pane. In HTML, `data-split-open`
 on an item sets it (and moves `is-active`) and `data-split-back` clears it; in Angular `mSplitItem`
-and `mSplitBack` do the same through `[(detail)]`. The back button shows on phones only.
+and `mSplitBack` do the same through `[(detail)]`. In React and Vue, `detail` is a prop you set from your
+own selection. The back button shows on phones only.
 
 ## List width
 
@@ -108,11 +158,55 @@ and `mSplitBack` do the same through `[(detail)]`. The back button shows on phon
 ```
 
 ```tsx tab=react
-<MSplit listWidth="180px">…</MSplit>
+import { MSplit, MSplitList, MSplitItem, MSplitDetail } from '@meghjs/meghui-react';
+
+export function SettingsSplit() {
+  return (
+    <MSplit listWidth="180px">
+      <MSplitList aria-label="Settings">
+        <MSplitItem active>Profile</MSplitItem>
+        <MSplitItem>Billing</MSplitItem>
+      </MSplitList>
+      <MSplitDetail><h3>Profile</h3></MSplitDetail>
+    </MSplit>
+  );
+}
 ```
 
-```html tab=angular
-<m-split listWidth="180px">…</m-split>
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MSplit, MSplitList, MSplitItem, MSplitDetail } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-settings-split',
+  imports: [MSplit, MSplitList, MSplitItem, MSplitDetail],
+  template: `
+    <m-split listWidth="180px">
+      <nav mSplitList aria-label="Settings">
+        <button mSplitItem active>Profile</button>
+        <button mSplitItem>Billing</button>
+      </nav>
+      <article mSplitDetail><h3>Profile</h3></article>
+    </m-split>
+  `,
+})
+export class SettingsSplit {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MSplit, MSplitList, MSplitItem, MSplitDetail } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MSplit list-width="180px">
+    <MSplitList aria-label="Settings">
+      <MSplitItem active>Profile</MSplitItem>
+      <MSplitItem>Billing</MSplitItem>
+    </MSplitList>
+    <MSplitDetail><h3>Profile</h3></MSplitDetail>
+  </MSplit>
+</template>
 ```
 
 The list is 340px wide by default.
@@ -124,3 +218,4 @@ The list is 340px wide by default.
 | HTML | `m-split` + `is-detail`, `--split-w`; `m-split-list`, `m-split-head`, `m-split-item` + `is-active`, `m-split-detail`, `m-split-back`; `data-split-open`, `data-split-back` |
 | React | `MSplit` (`detail`, `listWidth`), `MSplitList` (`header`), `MSplitItem` (`active`, plus every `<button>` prop), `MSplitDetail`, `MSplitBack` (children default "Back") |
 | Angular | `m-split` (`[(detail)]`, `listWidth`), `[mSplitList]`, `[mSplitHead]`, `button[mSplitItem]` / `a[mSplitItem]` (`active`), `[mSplitDetail]`, `button[mSplitBack]` |
+| Vue | `MSplit` (`detail`, `list-width`), `MSplitList` (`header`; `#header` slot), `MSplitItem` (`active`, `type`; `@click`), `MSplitDetail`, `MSplitBack` (default slot "Back"; `@click`) |

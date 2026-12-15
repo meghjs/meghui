@@ -34,17 +34,53 @@ small space.
 ```tsx tab=react
 import { MProgress } from '@meghjs/meghui-react';
 
-<MProgress value={64} label="Upload" />
-<MProgress value={92} tone="green" label="Healthy checks" />
-<MProgress value={88} tone="red" label="Disk" />
-<MProgress indeterminate label="Migrating" />
+export function UploadProgress({ uploaded, migrating }: { uploaded: number; migrating: boolean }) {
+  return (
+    <>
+      <MProgress value={uploaded} label="Upload" />
+      <MProgress value={92} tone="green" label="Healthy checks" />
+      <MProgress value={88} tone="red" label="Disk" />
+      {migrating && <MProgress indeterminate label="Migrating" />}
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-progress [value]="64" label="Upload" />
-<m-progress [value]="92" tone="green" label="Healthy checks" />
-<m-progress [value]="88" tone="red" label="Disk" />
-<m-progress indeterminate label="Migrating" />
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MProgress } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-upload-progress',
+  imports: [MProgress],
+  template: `
+    <m-progress [value]="uploaded()" label="Upload" />
+    <m-progress [value]="92" tone="green" label="Healthy checks" />
+    <m-progress [value]="88" tone="red" label="Disk" />
+    @if (migrating()) {
+      <m-progress indeterminate label="Migrating" />
+    }
+  `,
+})
+export class UploadProgress {
+  readonly uploaded = input.required<number>();
+  readonly migrating = input(false);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MProgress } from '@meghjs/meghui-vue';
+
+defineProps<{ uploaded: number; migrating: boolean }>();
+</script>
+
+<template>
+  <MProgress :value="uploaded" label="Upload" />
+  <MProgress :value="92" tone="green" label="Healthy checks" />
+  <MProgress :value="88" tone="red" label="Disk" />
+  <MProgress v-if="migrating" indeterminate label="Migrating" />
+</template>
 ```
 
 ```xml tab=wpf
@@ -75,17 +111,51 @@ import { MProgress } from '@meghjs/meghui-react';
 ```tsx tab=react
 import { MRing } from '@meghjs/meghui-react';
 
-<MRing value={72} />
-<MRing value={99} tone="green" />
-<MRing value={18} tone="red" />
-<MRing value={40} small>40</MRing>
+export function HealthRings({ uptime, errors }: { uptime: number; errors: number }) {
+  return (
+    <>
+      <MRing value={72} />
+      <MRing value={uptime} tone="green" />
+      <MRing value={errors} tone="red" />
+      <MRing value={40} small>40</MRing>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-ring [value]="72" />
-<m-ring [value]="99" tone="green" />
-<m-ring [value]="18" tone="red" />
-<m-ring [value]="40" small>40</m-ring>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MRing } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-health-rings',
+  imports: [MRing],
+  template: `
+    <m-ring [value]="72" />
+    <m-ring [value]="uptime()" tone="green" />
+    <m-ring [value]="errors()" tone="red" />
+    <m-ring [value]="40" small>40</m-ring>
+  `,
+})
+export class HealthRings {
+  readonly uptime = input.required<number>();
+  readonly errors = input.required<number>();
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MRing } from '@meghjs/meghui-vue';
+
+defineProps<{ uptime: number; errors: number }>();
+</script>
+
+<template>
+  <MRing :value="72" />
+  <MRing :value="uptime" tone="green" />
+  <MRing :value="errors" tone="red" />
+  <MRing :value="40" small>40</MRing>
+</template>
 ```
 
 The ring shows `value%` unless you give it content of its own. WPF has the bar only.
@@ -97,4 +167,5 @@ The ring shows `value%` unless you give it content of its own. WPF has the bar o
 | HTML | `m-progress` with a `<span style="width:…">`, `is-green` / `is-red`, `is-indeterminate`; `m-ring` with `style="--value:…"`, `m-ring-sm`, `is-green` / `is-red` |
 | React | `MProgress`: `value` (0–100), `indeterminate`, `tone` (`green` / `red`), `label`; `MRing`: `value`, `small`, `tone`, children replace the label |
 | Angular | `m-progress`: `value`, `indeterminate`, `tone`, `label`; `m-ring`: `value`, `small`, `tone` |
+| Vue | `MProgress`: `value` (0–100), `indeterminate`, `tone` (`green` / `red`), `label`; `MRing`: `value`, `small`, `tone`, default slot replaces the label |
 | WPF | `ProgressBar` (styled by default), `Megh.Progress.Green` / `.Red`, `IsIndeterminate` |

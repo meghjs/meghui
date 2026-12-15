@@ -45,33 +45,93 @@ apps, or the split layout to put a brand panel next to the form.
 ```
 
 ```tsx tab=react
+import { useState, type FormEvent } from 'react';
 import { MAuthLayout, MCard, MField, MInput, MButton } from '@meghjs/meghui-react';
 
-<MAuthLayout>
-  <MCard>
-    <form className="m-card-body m-stack" onSubmit={signIn}>
-      <img src="/logo.svg" alt="Megh" className="m-auth-logo" />
-      <h2 className="m-text-center">Welcome back</h2>
-      <MField label="Email"><MInput type="email" name="email" /></MField>
-      <MField label="Password"><MInput type="password" name="password" /></MField>
-      <MButton type="submit" variant="primary" block>Sign in</MButton>
-    </form>
-  </MCard>
-</MAuthLayout>
+export function SignInPage({ signIn }: { signIn: (email: string, password: string) => Promise<void> }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    void signIn(email, password);
+  }
+
+  return (
+    <MAuthLayout>
+      <MCard>
+        <form className="m-card-body m-stack" onSubmit={onSubmit}>
+          <img src="/logo.svg" alt="Megh" className="m-auth-logo" />
+          <h2 className="m-text-center">Welcome back</h2>
+          <MField label="Email"><MInput type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></MField>
+          <MField label="Password"><MInput type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></MField>
+          <MButton type="submit" variant="primary" block>Sign in</MButton>
+          <p className="m-auth-foot">No account? <a href="/register">Create one</a></p>
+        </form>
+      </MCard>
+    </MAuthLayout>
+  );
+}
 ```
 
-```html tab=angular
-<main mAuth>
-  <m-card>
-    <form class="m-card-body m-stack" (submit)="signIn($event)">
-      <img src="/logo.svg" alt="Megh" class="m-auth-logo" />
-      <h2 class="m-text-center">Welcome back</h2>
-      <m-field label="Email" for="email"><input mInput id="email" type="email" /></m-field>
-      <m-field label="Password" for="password"><input mInput id="password" type="password" /></m-field>
-      <button mButton variant="primary" type="submit" block>Sign in</button>
-    </form>
-  </m-card>
-</main>
+```ts tab=angular
+import { Component, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MAuthLayout, MCard, MField, MInput, MButton } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-sign-in-page',
+  imports: [FormsModule, MAuthLayout, MCard, MField, MInput, MButton],
+  template: `
+    <main mAuth>
+      <m-card>
+        <form class="m-card-body m-stack" (ngSubmit)="onSubmit()">
+          <img src="/logo.svg" alt="Megh" class="m-auth-logo" />
+          <h2 class="m-text-center">Welcome back</h2>
+          <m-field label="Email" for="email"><input mInput id="email" name="email" type="email" [(ngModel)]="email" /></m-field>
+          <m-field label="Password" for="password"><input mInput id="password" name="password" type="password" [(ngModel)]="password" /></m-field>
+          <button mButton variant="primary" type="submit" block>Sign in</button>
+          <p class="m-auth-foot">No account? <a href="/register">Create one</a></p>
+        </form>
+      </m-card>
+    </main>
+  `,
+})
+export class SignInPage {
+  readonly signIn = input.required<(email: string, password: string) => Promise<void>>();
+  protected readonly email = signal('');
+  protected readonly password = signal('');
+
+  onSubmit() {
+    void this.signIn()(this.email(), this.password());
+  }
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { MAuthLayout, MCard, MField, MInput, MButton } from '@meghjs/meghui-vue';
+
+const props = defineProps<{ signIn: (email: string, password: string) => Promise<void> }>();
+const email = ref('');
+const password = ref('');
+</script>
+
+<template>
+  <MAuthLayout>
+    <MCard>
+      <form class="m-card-body m-stack" @submit.prevent="props.signIn(email, password)">
+        <img src="/logo.svg" alt="Megh" class="m-auth-logo" />
+        <h2 class="m-text-center">Welcome back</h2>
+        <MField label="Email"><MInput v-model="email" type="email" /></MField>
+        <MField label="Password"><MInput v-model="password" type="password" /></MField>
+        <MButton type="submit" variant="primary" block>Sign in</MButton>
+        <p class="m-auth-foot">No account? <a href="/register">Create one</a></p>
+      </form>
+    </MCard>
+  </MAuthLayout>
+</template>
 ```
 
 The card inside `m-auth` is at most 400px wide. `m-auth-logo` is the glowing logo above the form,
@@ -115,26 +175,75 @@ GitHub) side by side.
 ```
 
 ```tsx tab=react
-<MAuthLayout
-  panel={<>
-    <img src="/logo.svg" alt="" className="m-auth-logo" />
-    <h2>Ship faster with Megh</h2>
-    <p>One framework for the API, the views and the workers.</p>
-  </>}
->
-  <MCard>…form…</MCard>
-</MAuthLayout>
+import { MAuthLayout, MCard, MField, MInput, MButton } from '@meghjs/meghui-react';
+
+export function SplitSignIn({ onContinue }: { onContinue: () => void }) {
+  return (
+    <MAuthLayout
+      panel={<>
+        <img src="/logo.svg" alt="" className="m-auth-logo" />
+        <h2>Ship faster with Megh</h2>
+        <p>One framework for the API, the views and the workers.</p>
+      </>}
+    >
+      <MCard body>
+        <h2>Sign in</h2>
+        <MField label="Email"><MInput type="email" name="email" /></MField>
+        <MButton variant="primary" block onClick={onContinue}>Continue</MButton>
+      </MCard>
+    </MAuthLayout>
+  );
+}
 ```
 
-```html tab=angular
-<main mAuth split>
-  <div mAuthPanel>
-    <img src="/logo.svg" alt="" class="m-auth-logo" />
-    <h2>Ship faster with Megh</h2>
-    <p>One framework for the API, the views and the workers.</p>
-  </div>
-  <m-card>…form…</m-card>
-</main>
+```ts tab=angular
+import { Component, output } from '@angular/core';
+import { MAuthLayout, MCard, MField, MInput, MButton } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-split-sign-in',
+  imports: [MAuthLayout, MCard, MField, MInput, MButton],
+  template: `
+    <main mAuth split>
+      <div mAuthPanel>
+        <img src="/logo.svg" alt="" class="m-auth-logo" />
+        <h2>Ship faster with Megh</h2>
+        <p>One framework for the API, the views and the workers.</p>
+      </div>
+      <m-card body>
+        <h2>Sign in</h2>
+        <m-field label="Email" for="email"><input mInput id="email" type="email" /></m-field>
+        <button mButton variant="primary" block (click)="continued.emit()">Continue</button>
+      </m-card>
+    </main>
+  `,
+})
+export class SplitSignIn {
+  readonly continued = output<void>();
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MAuthLayout, MCard, MField, MInput, MButton } from '@meghjs/meghui-vue';
+
+const emit = defineEmits<{ continue: [] }>();
+</script>
+
+<template>
+  <MAuthLayout>
+    <template #panel>
+      <img src="/logo.svg" alt="" class="m-auth-logo" />
+      <h2>Ship faster with Megh</h2>
+      <p>One framework for the API, the views and the workers.</p>
+    </template>
+    <MCard body>
+      <h2>Sign in</h2>
+      <MField label="Email"><MInput type="email" name="email" /></MField>
+      <MButton variant="primary" block @click="emit('continue')">Continue</MButton>
+    </MCard>
+  </MAuthLayout>
+</template>
 ```
 
 The panel uses the Megh gradient with a faint grid; its logo turns white and sits at the top.
@@ -146,3 +255,4 @@ The panel uses the Megh gradient with a faint grid; its logo turns white and sit
 | HTML | `m-auth`, `m-auth-split` + `m-auth-panel` / `m-auth-main`, `m-auth-logo`, `m-auth-foot`, `m-auth-alt` |
 | React | `MAuthLayout` (`panel`: a brand panel; without it a centered card) |
 | Angular | `main[mAuth]` / `m-auth-layout` (`split`), `[mAuthPanel]` slot |
+| Vue | `MAuthLayout` (`panel` string or `#panel` slot: a brand panel; without it a centered card) |

@@ -38,19 +38,49 @@ Use a progress bar instead when you know how far along the work is.
 ```tsx tab=react
 import { MSpinner } from '@meghjs/meghui-react';
 
-<MSpinner />
-<MSpinner variant="comet" />
-<MSpinner variant="arc" />
-<MSpinner variant="dots" />
-<MSpinner variant="bars" label="Loading invoices" />
+export function SpinnerVariants() {
+  return (
+    <>
+      <MSpinner />
+      <MSpinner variant="comet" />
+      <MSpinner variant="arc" />
+      <MSpinner variant="dots" />
+      <MSpinner variant="bars" label="Loading invoices" />
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-spinner />
-<m-spinner variant="comet" />
-<m-spinner variant="arc" />
-<m-spinner variant="dots" />
-<m-spinner variant="bars" label="Loading invoices" />
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MSpinner } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-spinner-variants',
+  imports: [MSpinner],
+  template: `
+    <m-spinner />
+    <m-spinner variant="comet" />
+    <m-spinner variant="arc" />
+    <m-spinner variant="dots" />
+    <m-spinner variant="bars" label="Loading invoices" />
+  `,
+})
+export class SpinnerVariants {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MSpinner } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MSpinner />
+  <MSpinner variant="comet" />
+  <MSpinner variant="arc" />
+  <MSpinner variant="dots" />
+  <MSpinner variant="bars" label="Loading invoices" />
+</template>
 ```
 
 ```xml tab=wpf
@@ -58,7 +88,7 @@ import { MSpinner } from '@meghjs/meghui-react';
 ```
 
 Also `dual`, `pulse`, `orbit`, `radar`, `flip`, `hud`, `wave`, `spokes` and `grid`. In HTML,
-`dots` takes 3 `<i>`, `bars` and `wave` 5, `spokes` 8 and `grid` 9; React and Angular add them for you.
+`dots` takes 3 `<i>`, `bars` and `wave` 5, `spokes` 8 and `grid` 9; React, Angular and Vue add them for you.
 WPF has the ring only.
 
 ## Sizes and colours
@@ -83,17 +113,48 @@ WPF has the ring only.
 ```
 
 ```tsx tab=react
-<MSpinner variant="comet" size="sm" />
-<MSpinner variant="comet" size="xl" />
-<MSpinner variant="dual" size="lg" color="green" />
-<MSpinner variant="bars" size="lg" color="amber" />
+import { MSpinner } from '@meghjs/meghui-react';
+
+export function SpinnerSizes() {
+  return (
+    <>
+      <MSpinner variant="comet" size="sm" />
+      <MSpinner variant="comet" size="xl" />
+      <MSpinner variant="dual" size="lg" color="green" />
+      <MSpinner variant="bars" size="lg" color="amber" />
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<m-spinner variant="comet" size="sm" />
-<m-spinner variant="comet" size="xl" />
-<m-spinner variant="dual" size="lg" tone="green" />
-<m-spinner variant="bars" size="lg" tone="amber" />
+```ts tab=angular
+import { Component } from '@angular/core';
+import { MSpinner } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-spinner-sizes',
+  imports: [MSpinner],
+  template: `
+    <m-spinner variant="comet" size="sm" />
+    <m-spinner variant="comet" size="xl" />
+    <m-spinner variant="dual" size="lg" tone="green" />
+    <m-spinner variant="bars" size="lg" tone="amber" />
+  `,
+})
+export class SpinnerSizes {}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MSpinner } from '@meghjs/meghui-vue';
+</script>
+
+<template>
+  <MSpinner variant="comet" size="sm" />
+  <MSpinner variant="comet" size="xl" />
+  <MSpinner variant="dual" size="lg" color="green" />
+  <MSpinner variant="bars" size="lg" color="amber" />
+</template>
 ```
 
 ```xml tab=wpf
@@ -120,21 +181,67 @@ Sizes are `m-spinner-sm`, default, `-lg` and `-xl`, or any `--size`. Colours are
 ```
 
 ```tsx tab=react
-<MButton variant="primary" aria-busy="true"><MSpinner variant="arc" color="current" bare /> Saving</MButton>
-<span className="m-row m-text-sm m-muted"><MSpinner variant="bars" size="sm" color="green" bare /> 4 workers live</span>
+import { MButton, MSpinner } from '@meghjs/meghui-react';
+
+export function WorkerStatus({ saving, workers }: { saving: boolean; workers: number }) {
+  return (
+    <>
+      <MButton variant="primary" aria-busy={saving}>
+        {saving && <MSpinner variant="arc" color="current" bare />} Save
+      </MButton>
+      <span className="m-row m-text-sm m-muted">
+        <MSpinner variant="bars" size="sm" color="green" bare /> {workers} workers live
+      </span>
+    </>
+  );
+}
 ```
 
-```html tab=angular
-<button mButton variant="primary" aria-busy="true"><m-spinner variant="arc" tone="current" /> Saving</button>
-<span class="m-row m-text-sm m-muted"><m-spinner variant="bars" size="sm" tone="green" /> 4 workers live</span>
+```ts tab=angular
+import { Component, input } from '@angular/core';
+import { MButton, MSpinner } from '@meghjs/meghui-angular';
+
+@Component({
+  selector: 'app-worker-status',
+  imports: [MButton, MSpinner],
+  template: `
+    <button mButton variant="primary" [attr.aria-busy]="saving()">
+      @if (saving()) { <m-spinner variant="arc" tone="current" /> } Save
+    </button>
+    <span class="m-row m-text-sm m-muted">
+      <m-spinner variant="bars" size="sm" tone="green" /> {{ workers() }} workers live
+    </span>
+  `,
+})
+export class WorkerStatus {
+  readonly saving = input(false);
+  readonly workers = input(0);
+}
+```
+
+```vue tab=vue
+<script setup lang="ts">
+import { MButton, MSpinner } from '@meghjs/meghui-vue';
+
+defineProps<{ saving: boolean; workers: number }>();
+</script>
+
+<template>
+  <MButton variant="primary" :aria-busy="saving">
+    <MSpinner v-if="saving" variant="arc" color="current" bare /> Save
+  </MButton>
+  <span class="m-row m-text-sm m-muted">
+    <MSpinner variant="bars" size="sm" color="green" bare /> {{ workers }} workers live
+  </span>
+</template>
 ```
 
 ```xml tab=wpf
 <Button Style="{StaticResource Megh.Button.Primary}" megh:Ui.IsLoading="{Binding IsSaving}" Content="Saving"/>
 ```
 
-For a plain loading button, the [button](button.html)'s own `is-loading` (React and Angular
-`loading`) is simpler. React's `bare` drops the `role="status"` wrapper where the text around the
+For a plain loading button, the [button](button.html)'s own `is-loading` (React, Angular and Vue
+`loading`) is simpler. React's and Vue's `bare` drops the `role="status"` wrapper where the text around the
 spinner already says what is happening.
 
 ## API
@@ -144,4 +251,5 @@ spinner already says what is happening.
 | HTML | `m-spinner` or `m-spinner-{dual, comet, arc, dots, wave, bars, grid, spokes, pulse, orbit, radar, flip, hud}`, `m-spinner-sm` / `-lg` / `-xl`, `is-green` / `is-amber` / `is-red` / `is-white` / `is-current`, `--size`, `--spin-color`; wrap in `role="status"` with an `m-sr-only` label |
 | React | `MSpinner` (`variant`, `size`, `color`, `label`, `bare`) |
 | Angular | `m-spinner` (`variant`, `size`, `tone`, `label`) |
+| Vue | `MSpinner` (`variant`, `size`, `color`, `label`, `bare`) |
 | WPF | `Control` + `Megh.Spinner` (`Width` / `Height`, `Foreground`, `Background` for the track); `megh:Ui.IsLoading` on buttons |

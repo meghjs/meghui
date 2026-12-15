@@ -39,7 +39,7 @@ const NAV = [
 const outName = (file) => file.split("/").pop();
 
 // Platform tabs. A run of code fences with tab=… becomes one tabbed block; the chosen platform is shared by
-// every block on the site (docs.js). Vue is generated from the HTML tab until @meghjs/meghui-vue ships.
+// every block on the site (docs.js). React, Angular and Vue tabs are complete files (scripts/check-examples.mjs).
 const PLATFORMS = [["html", "HTML"], ["react", "React"], ["angular", "Angular"], ["vue", "Vue"], ["wpf", "WPF"]];
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -64,7 +64,6 @@ function parse(file) {
 
 function tabGroup(blocks) {
   const by = Object.fromEntries(blocks.map((b) => [b.tab, b]));
-  if (by.html && !by.vue) by.vue = { tab: "vue", lang: "vue", code: `<!-- Until @meghjs/meghui-vue ships, use the kit's classes in your template. -->\n<template>\n${by.html.code.replace(/^/gm, "  ")}\n</template>` };
   const tabs = PLATFORMS.map(([key, label]) => ({ key, label, b: by[key] }));
   const head = `<div class="m-code-head"><nav class="m-code-tabs" role="tablist" aria-label="Platform">`
     + tabs.map((t, i) => `<button type="button" role="tab" data-code-file="${t.key}" aria-selected="${i === 0}">${t.label}</button>`).join("")

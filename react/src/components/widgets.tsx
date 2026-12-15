@@ -65,14 +65,17 @@ export const MChart = forwardRef<ChartInstance | null, MChartProps>(function MCh
   const inst = useRef<ChartInstance | null>(null);
   const cfg = useRef(config);
   cfg.current = config;
-  useImperativeHandle(ref, () => inst.current!, []);
+  // The widget loads asynchronously: keep it in state so the ref updates once it exists.
+  const [ready, setReady] = useState<ChartInstance | null>(null);
+  useImperativeHandle(ref, () => ready!, [ready]);
   useEffect(() => {
     let dead = false;
     loadWidget.chart().then((meghChart) => {
       if (dead || !host.current) return;
       inst.current = meghChart(host.current, cfg.current);
+      setReady(inst.current);
     });
-    return () => { dead = true; inst.current?.destroy(); inst.current = null; if (host.current) host.current.textContent = ''; };
+    return () => { dead = true; inst.current?.destroy(); inst.current = null; setReady(null); if (host.current) host.current.textContent = ''; };
   }, []);
   useEffect(() => { inst.current?.update(config); }, [config]);
   return (
@@ -112,7 +115,9 @@ export const MDataTable = forwardRef<DataTableInstance | null, MDataTableProps>(
   const inst = useRef<DataTableInstance | null>(null);
   const opts = useRef(options);
   opts.current = options;
-  useImperativeHandle(ref, () => inst.current!, []);
+  // The widget loads asynchronously: keep it in state so the ref updates once it exists.
+  const [ready, setReady] = useState<DataTableInstance | null>(null);
+  useImperativeHandle(ref, () => ready!, [ready]);
   useWidgetEvents(host, {
     'megh:datatable-change': onChange,
     'megh:datatable-bulk': onBulk,
@@ -124,8 +129,9 @@ export const MDataTable = forwardRef<DataTableInstance | null, MDataTableProps>(
     loadWidget.dataTable().then((meghDataTable) => {
       if (dead || !host.current) return;
       inst.current = meghDataTable(host.current, opts.current);
+      setReady(inst.current);
     });
-    return () => { dead = true; inst.current?.destroy(); inst.current = null; if (host.current) host.current.textContent = ''; };
+    return () => { dead = true; inst.current?.destroy(); inst.current = null; setReady(null); if (host.current) host.current.textContent = ''; };
   }, []);
   // new rows: keep paging/search; other option changes rebuild the table
   const first = useRef(true);
@@ -195,7 +201,7 @@ export interface MCalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   onEventClick?: (detail: { event: CalendarEvent }, e: CustomEvent) => void;
   onSlotClick?: (detail: { start: string; end: string; allDay: boolean; date: string }) => void;
   onAction?: (detail: { action: string; event: CalendarEvent }) => void;
-  onChange?: (detail: { view: string; date: string; start: string; end: string }) => void;
+  onChange?: (detail: { view: string; date: string; from: string; to: string }) => void;
 }
 export const MCalendar = forwardRef<CalendarInstance | null, MCalendarProps>(function MCalendar({ config, events, onEventClick, onSlotClick, onAction, onChange, className, ...rest }, ref) {
   const host = useRef<HTMLDivElement>(null);
