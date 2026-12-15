@@ -1,0 +1,69 @@
+<UserControl x:Class="MeghUI.Gallery.Pages.DataTablePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:MeghUI.Gallery.Pages"
+             xmlns:megh="clr-namespace:MeghUI;assembly=MeghUI">
+  <UserControl.Resources>
+    <DataTemplate x:Key="StateCell">
+      <ContentControl Content="{Binding State}" Style="{Binding BadgeStyle, Converter={x:Static local:StyleKey.Converter}}"/>
+    </DataTemplate>
+  </UserControl.Resources>
+  <StackPanel>
+    <TextBlock Style="{StaticResource Megh.H1}" Text="Data table"/>
+    <TextBlock Style="{StaticResource Megh.MutedText}" Margin="0,4,0,24"
+               Text="A DataGrid with search, filters, sort, pages, a bulk bar, column chooser, density and CSV. In memory or from a server."/>
+
+    <TextBlock Style="{StaticResource Megh.Label}" Text="IN MEMORY · 248 ROWS · SELECTABLE" Margin="0,0,0,8"/>
+    <megh:MeghDataTable x:Name="Jobs" IsSelectable="True" ExportFileName="jobs" SearchPlaceholder="Search jobs, queues, ids…"
+                        ActionInvoked="OnAction" BulkAction="OnBulk" RowClicked="OnRow">
+      <megh:MeghDataTable.Filters>
+        <megh:TableFilter Key="State" Label="All states" Values="QUEUED,RUNNING,DONE,FAILED,RETRYING"/>
+        <megh:TableFilter Key="Queue" Label="All queues" Values="default,mail,media,billing,reports,search,notifications"/>
+      </megh:MeghDataTable.Filters>
+      <megh:MeghDataTable.Actions>
+        <megh:TableAction Id="new" Label="New job" Icon="plus" IsPrimary="True"/>
+      </megh:MeghDataTable.Actions>
+      <megh:MeghDataTable.BulkActions>
+        <megh:TableAction Id="retry" Label="Retry" Icon="refresh"/>
+        <megh:TableAction Id="delete" Label="Delete" Icon="trash" IsDanger="True"/>
+      </megh:MeghDataTable.BulkActions>
+      <DataGridTextColumn Header="ID" Binding="{Binding Id}" FontFamily="{DynamicResource Megh.Mono}" FontSize="12.5"/>
+      <DataGridTextColumn Header="JOB" Binding="{Binding Name}" ElementStyle="{StaticResource Megh.Cell.Strong}" Width="*"/>
+      <DataGridTextColumn Header="QUEUE" Binding="{Binding Queue}"/>
+      <DataGridTemplateColumn Header="STATE" SortMemberPath="State" CellTemplate="{StaticResource StateCell}"/>
+      <DataGridTextColumn Header="ATTEMPTS" Binding="{Binding Attempts}" ElementStyle="{StaticResource Megh.Cell.Num}"/>
+      <DataGridTextColumn Header="TOOK" Binding="{Binding Took}" SortMemberPath="TookMs" ElementStyle="{StaticResource Megh.Cell.Num}" MinWidth="100"/>
+      <DataGridTextColumn Header="FINISHED" Binding="{Binding At, StringFormat=HH:mm:ss}" SortMemberPath="At" ElementStyle="{StaticResource Megh.Cell.Num}"/>
+    </megh:MeghDataTable>
+    <TextBlock x:Name="Said" Style="{StaticResource Megh.Help}" Margin="0,8,0,0" Text="Click a row, pick some, try the bulk bar."/>
+
+    <DockPanel Margin="0,28,0,8">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <CheckBox x:Name="Fail" Content="Fail the next fetch" VerticalAlignment="Center" Margin="0,0,14,0"/>
+        <CheckBox x:Name="Slow" Content="Slow network (1.5 s)" VerticalAlignment="Center" IsChecked="True"/>
+      </StackPanel>
+      <TextBlock Style="{StaticResource Megh.Label}" Text="FROM A SERVER · FetchAsync" VerticalAlignment="Center"/>
+    </DockPanel>
+    <megh:MeghDataTable x:Name="Remote" PageSize="10" IsSelectable="True" BulkAction="OnBulk">
+      <megh:MeghDataTable.Filters>
+        <megh:TableFilter Key="State" Label="All states" Values="QUEUED,RUNNING,DONE,FAILED,RETRYING"/>
+      </megh:MeghDataTable.Filters>
+      <megh:MeghDataTable.BulkActions>
+        <megh:TableAction Id="retry" Label="Retry" Icon="refresh"/>
+      </megh:MeghDataTable.BulkActions>
+      <DataGridTextColumn Header="ID" Binding="{Binding Id}" FontFamily="{DynamicResource Megh.Mono}" FontSize="12.5"/>
+      <DataGridTextColumn Header="JOB" Binding="{Binding Name}" ElementStyle="{StaticResource Megh.Cell.Strong}" Width="*"/>
+      <DataGridTemplateColumn Header="STATE" SortMemberPath="State" CellTemplate="{StaticResource StateCell}"/>
+      <DataGridTextColumn Header="TOOK" Binding="{Binding Took}" SortMemberPath="TookMs" ElementStyle="{StaticResource Megh.Cell.Num}" MinWidth="100"/>
+    </megh:MeghDataTable>
+
+    <TextBlock Style="{StaticResource Megh.Label}" Text="EMPTY" Margin="0,28,0,8"/>
+    <megh:MeghDataTable x:Name="Nothing" EmptyTitle="No webhooks yet" EmptyText="Add one and its deliveries show up here.">
+      <megh:MeghDataTable.Actions>
+        <megh:TableAction Id="add" Label="Add webhook" Icon="plus" IsPrimary="True"/>
+      </megh:MeghDataTable.Actions>
+      <DataGridTextColumn Header="URL" Binding="{Binding Url}" Width="*"/>
+      <DataGridTextColumn Header="EVENTS" Binding="{Binding Events}"/>
+    </megh:MeghDataTable>
+  </StackPanel>
+</UserControl>

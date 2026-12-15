@@ -1,0 +1,111 @@
+/* ---------- overlays ---------- */
+.m-dropdown { position: relative; display: inline-block; }
+.m-dropdown-menu { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; min-width: 210px; padding: .35rem; background: var(--overlay); border: 1px solid var(--overlay-border); border-radius: var(--radius-card); box-shadow: var(--shadow-lg); backdrop-filter: var(--blur); }
+.m-dropdown-menu.is-right { left: auto; right: 0; }
+.m-dropdown-menu.is-up { top: auto; bottom: calc(100% + 6px); }
+.m-dropdown:hover .m-dropdown-menu, .m-dropdown:focus-within .m-dropdown-menu, .m-dropdown.is-open .m-dropdown-menu { display: block; animation: megh-pop .15s ease-out; }
+.m-dropdown[data-dropdown]:not(.is-open) .m-dropdown-menu { display: none; } /* click-only when megh-ui-future.js manages it */
+/* An open menu escapes its card and sits above the next one (cards are stacking contexts: backdrop-filter). */
+:is(.m-card, .m-kit-frame, .m-modal-body):has(.m-dropdown.is-open, .m-dropdown:not([data-dropdown]):hover, .m-dropdown:not([data-dropdown]):focus-within) { overflow: visible; z-index: 30; position: relative; }
+@keyframes megh-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.m-dropdown-menu a, .m-dropdown-menu button { display: flex; width: 100%; align-items: center; gap: .55rem; padding: .45rem .65rem; border-radius: var(--radius-btn); color: var(--text); background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.m-dropdown-menu a:hover, .m-dropdown-menu button:hover { background: var(--tint-strong); color: var(--text-strong); text-decoration: none; text-shadow: none; }
+.m-dropdown-menu .is-danger { color: var(--danger); }
+.m-dropdown-menu .is-danger:hover { color: var(--danger); background: var(--danger-tint); }
+.m-dropdown-menu hr { margin: .3rem 0; }
+.m-dropdown-menu .m-menu-label { padding: .4rem .65rem .2rem; font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.m-dropdown-menu kbd { margin-left: auto; font-size: 10px; }
+
+/* Tooltip: always dark, in both themes. data-tip="..."; .m-tooltip-bottom flips it. */
+.m-tooltip { position: relative; }
+.m-tooltip::before { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px); background: #050b14; color: #5fd4ff; border: 1px solid rgba(95, 212, 255, .45); font-family: var(--mono); font-size: 11px; font-weight: 400; padding: .3rem .55rem; border-radius: var(--radius-sm); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .5); z-index: 50; text-transform: none; letter-spacing: 0; }
+.m-tooltip:hover::before, .m-tooltip:focus-visible::before { opacity: 1; transform: translateX(-50%); }
+.m-tooltip-bottom::before { bottom: auto; top: calc(100% + 8px); transform: translateX(-50%) translateY(-4px); }
+.m-btn.m-tooltip { overflow: visible; }
+.m-btn.m-tooltip::after { display: none; } /* sweep would spill outside; tooltip needs overflow visible */
+
+/* Popover: a small card anchored under its trigger (static markup; place it yourself). */
+.m-popover { position: absolute; z-index: 30; min-width: 240px; max-width: 320px; padding: .9rem 1rem; background: var(--overlay); border: 1px solid var(--overlay-border); border-radius: var(--radius-card); box-shadow: var(--shadow-lg); backdrop-filter: var(--blur); }
+.m-popover.is-static { position: relative; }
+.m-popover::before { content: ""; position: absolute; top: -6px; left: 1.25rem; width: 10px; height: 10px; background: inherit; border-left: 1px solid var(--overlay-border); border-top: 1px solid var(--overlay-border); transform: rotate(45deg); }
+
+/* Modal. Use a native <dialog class="m-modal"> and open it with showModal()
+   (or data-open="id" with megh-ui-future.js). .m-modal-preview shows one inline. */
+.m-modal-preview { position: relative; border-radius: var(--radius-card); padding: 2rem 1rem; display: flex; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, var(--tint-strong), transparent 60%), var(--backdrop); }
+.m-modal { position: relative; width: calc(100% - 2rem); max-width: 440px; padding: 0; margin: auto; background: var(--overlay); border-radius: var(--radius-card); border: 1px solid var(--overlay-border); box-shadow: var(--shadow-lg); backdrop-filter: var(--blur); color: var(--text); }
+.m-modal-sm { max-width: 380px; }
+.m-modal-lg { max-width: 720px; }
+.m-modal-xl { max-width: 960px; }
+dialog.m-modal.m-modal-full { width: calc(100vw - 2rem); max-width: none; height: calc(100dvh - 2rem); }
+dialog.m-modal { position: fixed; inset: 0; } /* .m-modal is relative for inline previews; a real dialog stays on screen */
+dialog.m-modal[open] { animation: megh-pop .18s ease-out; }
+/* the page is locked while open (megh-ui-future.js); long content scrolls inside the body, head and foot stay */
+dialog.m-modal[open] { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); overflow: hidden; }
+dialog.m-modal > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin: 0; }
+dialog.m-modal .m-modal-head, dialog.m-modal .m-modal-foot { flex: none; }
+dialog.m-modal .m-modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+html.is-scroll-locked { overflow: hidden; padding-right: var(--scroll-lock-gap, 0px); }
+dialog.m-modal::backdrop, dialog.m-drawer::backdrop { background: var(--backdrop); backdrop-filter: blur(3px); }
+.m-modal h3 { color: var(--text-strong); }
+.m-modal-head { display: flex; align-items: center; gap: .5rem; padding: 1rem 1.3rem .25rem; }
+.m-modal-head h3 { margin: 0; flex: 1; }
+.m-modal-body { padding: .5rem 1.3rem 1rem; color: var(--muted); }
+.m-modal-foot { display: flex; justify-content: flex-end; gap: .5rem; padding: .8rem 1.3rem; border-top: 1px solid var(--border); }
+
+/* Drawer: <dialog class="m-drawer"> slides in from the right; .m-drawer-left,
+   .m-drawer-top or .m-drawer-bottom for the other edges, .m-drawer-lg for 640px. */
+.m-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(420px, 100vw); max-width: 100vw; height: 100vh; max-height: 100vh; padding: 0; display: none; flex-direction: column;
+  background: var(--overlay); color: var(--text); border: 0; border-left: 1px solid var(--overlay-border); box-shadow: var(--shadow-lg); backdrop-filter: var(--blur); }
+.m-drawer[open] { display: flex; animation: megh-slide-in .22s ease-out; }
+@keyframes megh-slide-in { from { transform: translateX(40px); opacity: 0; } }
+.m-drawer-lg { width: min(640px, 100vw); }
+.m-drawer.m-drawer-left { inset: 0 auto 0 0; border-left: 0; border-right: 1px solid var(--overlay-border); }
+.m-drawer.m-drawer-left[open] { animation-name: megh-slide-in-left; }
+.m-drawer.m-drawer-bottom, .m-drawer.m-drawer-top { width: 100vw; height: auto; max-height: min(80vh, 640px); border-left: 0; }
+.m-drawer.m-drawer-bottom { inset: auto 0 0 0; border-top: 1px solid var(--overlay-border); border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.m-drawer.m-drawer-top { inset: 0 0 auto 0; border-bottom: 1px solid var(--overlay-border); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.m-drawer.m-drawer-bottom[open] { animation-name: megh-slide-in-up; }
+.m-drawer.m-drawer-top[open] { animation-name: megh-slide-in-down; }
+@keyframes megh-slide-in-left { from { transform: translateX(-40px); opacity: 0; } }
+@keyframes megh-slide-in-up { from { transform: translateY(40px); opacity: 0; } }
+@keyframes megh-slide-in-down { from { transform: translateY(-40px); opacity: 0; } }
+.m-drawer .m-modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; color: var(--text); }
+
+/* Toasts. .m-toast-stack pins them bottom-right; meghToast() fills it.
+   Positions: .m-toast-top-left | -top-center | -top-right | -bottom-left |
+   -bottom-center | -bottom-right (meghToast(msg, { position: 'top-center' })). */
+/* The stack spans the screen between 1rem gutters (left and right both set, so
+   no 100vw that counts the scrollbar and no translateX); align-items picks the side. */
+.m-toast-stack {
+  position: fixed; z-index: 60; left: max(1rem, env(safe-area-inset-left)); right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); top: auto;
+  display: flex; flex-direction: column; gap: .5rem; align-items: flex-end; pointer-events: none;
+}
+.m-toast-stack.m-toast-top-left, .m-toast-stack.m-toast-top-center, .m-toast-stack.m-toast-top-right { top: max(1rem, env(safe-area-inset-top)); bottom: auto; }
+.m-toast-stack.m-toast-top-left, .m-toast-stack.m-toast-bottom-left { align-items: flex-start; }
+.m-toast-stack.m-toast-top-center, .m-toast-stack.m-toast-bottom-center { align-items: center; }
+.m-toast-stack:is(.m-toast-top-left, .m-toast-top-center, .m-toast-top-right) > * { animation-name: megh-toast-down; }
+@keyframes megh-toast-down { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+.m-toast-stack .m-toast { min-width: min(280px, 100%); max-width: min(360px, 100%); }
+.m-toast > span { min-width: 0; overflow-wrap: anywhere; }
+/* Phones: compact toasts; bottom stacks clear the browser's bottom toolbar. */
+@media (max-width: 640px) {
+  .m-toast-stack { left: .75rem; right: .75rem; gap: .4rem; }
+  .m-toast-stack:not(.m-toast-top-left, .m-toast-top-center, .m-toast-top-right) { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+  .m-toast-stack .m-toast { min-width: 0; max-width: min(300px, 100%); gap: .5rem; padding: .5rem .7rem; font-size: 13px; line-height: 1.35; border-radius: 10px; }
+  .m-toast-stack .m-toast .m-icon { font-size: 1rem; }
+  .m-toast-stack .m-toast .m-toast-close { font-size: .9rem; }
+}
+/* A toast that renders in place (server flash) instead of the corner stack: .m-toast.is-static */
+.m-toast.is-static { width: fit-content; }
+.m-toast-stack > * { pointer-events: auto; animation: megh-pop .2s ease-out; }
+.m-toast { display: flex; align-items: center; gap: .65rem; padding: .7rem 1rem; border-radius: var(--radius-card); background: var(--overlay); color: var(--text-strong); border: 1px solid var(--overlay-border); box-shadow: var(--shadow-lg); max-width: 360px; backdrop-filter: var(--blur); }
+.m-toast .m-icon { color: var(--accent); font-size: 1.1rem; }
+.m-toast.is-success { border-color: var(--success-border); }
+.m-toast.is-success .m-icon { color: var(--success); }
+.m-toast.is-danger { border-color: var(--danger-border); }
+.m-toast.is-danger .m-icon { color: var(--danger); }
+.m-toast.is-warning { border-color: var(--warning-border); }
+.m-toast.is-warning .m-icon { color: var(--warning); }
+.m-toast .m-toast-close { margin-left: auto; color: var(--muted); cursor: pointer; background: none; border: 0; font-size: 1rem; display: flex; }
+.m-toast .m-toast-close:hover { color: var(--text-strong); }

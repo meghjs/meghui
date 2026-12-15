@@ -1,0 +1,8 @@
+/* ---------- motion preference ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html, .m-scroll-area, .m-scroll-x { scroll-behavior: auto; }
+  @supports (animation-timeline: scroll()) {
+    .m-scroll-progress { animation: megh-progress linear both !important; animation-timeline: scroll(root block); } /* tied to scroll, not time */
+  }
+}

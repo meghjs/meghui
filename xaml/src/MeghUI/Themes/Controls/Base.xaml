@@ -1,0 +1,200 @@
+<!-- Megh UI: fonts, window backdrop, text styles, focus ring. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:megh="clr-namespace:MeghUI">
+
+  <!-- Space Grotesk and JetBrains Mono, as on the web; Windows fonts as fallback. -->
+  <FontFamily x:Key="Megh.Font">Space Grotesk, Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="Megh.Mono">JetBrains Mono, Cascadia Mono, Consolas</FontFamily>
+
+  <sys:Double x:Key="Megh.FontSize">14</sys:Double>
+  <CornerRadius x:Key="Megh.Radius.Btn">6</CornerRadius>
+  <CornerRadius x:Key="Megh.Radius.Card">12</CornerRadius>
+  <CornerRadius x:Key="Megh.Radius.Sm">4</CornerRadius>
+
+  <!-- Keyboard focus: a neon ring just outside the control (like the focus ring on the web). -->
+  <Style x:Key="Megh.FocusVisual">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Grid Margin="-3">
+            <Border CornerRadius="9" BorderThickness="3" BorderBrush="{DynamicResource Megh.FocusRing}"/>
+            <Border CornerRadius="7" Margin="2" BorderThickness="1" BorderBrush="{DynamicResource Megh.FocusBorder}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!--
+    Window: deep space background with the HUD grid and two soft glows.
+    Set it on your window:  Style="{StaticResource Megh.Window}"
+  -->
+  <Style x:Key="Megh.Window" TargetType="Window">
+    <Setter Property="Background" Value="{DynamicResource Megh.Bg}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Text}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Font}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Megh.FontSize}"/>
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
+    <Setter Property="UseLayoutRounding" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Window">
+          <Border Background="{TemplateBinding Background}">
+            <Grid>
+              <!-- glow 1: top left, Megh blue -->
+              <Rectangle Fill="{DynamicResource Megh.BgGlow1}" IsHitTestVisible="False">
+                <Rectangle.OpacityMask>
+                  <RadialGradientBrush Center="0.12,-0.1" GradientOrigin="0.12,-0.1" RadiusX="0.65" RadiusY="0.9">
+                    <GradientStop Offset="0" Color="Black"/>
+                    <GradientStop Offset="1" Color="Transparent"/>
+                  </RadialGradientBrush>
+                </Rectangle.OpacityMask>
+              </Rectangle>
+              <!-- glow 2: bottom right, Megh red -->
+              <Rectangle Fill="{DynamicResource Megh.BgGlow2}" IsHitTestVisible="False">
+                <Rectangle.OpacityMask>
+                  <RadialGradientBrush Center="1,1.1" GradientOrigin="1,1.1" RadiusX="0.5" RadiusY="0.75">
+                    <GradientStop Offset="0" Color="Black"/>
+                    <GradientStop Offset="1" Color="Transparent"/>
+                  </RadialGradientBrush>
+                </Rectangle.OpacityMask>
+              </Rectangle>
+              <!-- HUD grid, 40px -->
+              <Rectangle IsHitTestVisible="False">
+                <Rectangle.Fill>
+                  <DrawingBrush TileMode="Tile" Viewport="0,0,40,40" ViewportUnits="Absolute" Viewbox="0,0,40,40" ViewboxUnits="Absolute">
+                    <DrawingBrush.Drawing>
+                      <DrawingGroup>
+                        <GeometryDrawing Brush="Transparent">
+                          <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="0,0,40,40"/>
+                          </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                        <GeometryDrawing Brush="{DynamicResource Megh.BgGrid}">
+                          <GeometryDrawing.Geometry>
+                            <GeometryGroup>
+                              <RectangleGeometry Rect="0,0,40,1"/>
+                              <RectangleGeometry Rect="0,1,1,39"/>
+                            </GeometryGroup>
+                          </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                      </DrawingGroup>
+                    </DrawingBrush.Drawing>
+                  </DrawingBrush>
+                </Rectangle.Fill>
+              </Rectangle>
+              <AdornerDecorator>
+                <Grid>
+                  <ContentPresenter x:Name="PART_Page"/>
+                  <!-- dialogs, drawers, command palette, toasts -->
+                  <megh:OverlayHost x:Name="PART_Overlays"/>
+                </Grid>
+              </AdornerDecorator>
+              <ResizeGrip x:Name="Grip" HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed" IsTabStop="False"/>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="ResizeMode" Value="CanResizeWithGrip"/>
+                <Condition Property="WindowState" Value="Normal"/>
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Grip" Property="Visibility" Value="Visible"/>
+            </MultiTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Text. WPF has no text-transform: write labels in capitals yourself. -->
+  <Style x:Key="Megh.H1" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="28"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style x:Key="Megh.H2" TargetType="TextBlock" BasedOn="{StaticResource Megh.H1}">
+    <Setter Property="FontSize" Value="21"/>
+  </Style>
+  <Style x:Key="Megh.H3" TargetType="TextBlock" BasedOn="{StaticResource Megh.H1}">
+    <Setter Property="FontSize" Value="16"/>
+  </Style>
+  <Style x:Key="Megh.Strong" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style x:Key="Megh.MutedText" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Muted}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style x:Key="Megh.Small" TargetType="TextBlock" BasedOn="{StaticResource Megh.MutedText}">
+    <Setter Property="FontSize" Value="12"/>
+  </Style>
+  <!-- .label: mono, small, muted, spaced -->
+  <Style x:Key="Megh.Label" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Mono}"/>
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Muted}"/>
+    <Setter Property="Margin" Value="0,0,0,6"/>
+  </Style>
+  <Style x:Key="Megh.Help" TargetType="TextBlock" BasedOn="{StaticResource Megh.Small}">
+    <Setter Property="Margin" Value="0,5,0,0"/>
+  </Style>
+  <Style x:Key="Megh.Help.Danger" TargetType="TextBlock" BasedOn="{StaticResource Megh.Help}">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Danger}"/>
+  </Style>
+  <Style x:Key="Megh.Help.Success" TargetType="TextBlock" BasedOn="{StaticResource Megh.Help}">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Success}"/>
+  </Style>
+  <Style x:Key="Megh.Code" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Mono}"/>
+    <Setter Property="FontSize" Value="12.5"/>
+  </Style>
+  <!-- Big numbers on stat cards -->
+  <Style x:Key="Megh.StatValue" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Mono}"/>
+    <Setter Property="FontSize" Value="29"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+  </Style>
+  <Style x:Key="Megh.StatLabel" TargetType="TextBlock" BasedOn="{StaticResource Megh.Label}">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Margin" Value="0,4,0,0"/>
+  </Style>
+  <Style x:Key="Megh.Trend.Up" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Success}"/>
+  </Style>
+  <Style x:Key="Megh.Trend.Down" TargetType="TextBlock" BasedOn="{StaticResource Megh.Trend.Up}">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Danger}"/>
+  </Style>
+
+  <!-- Links: cyan, red on hover -->
+  <Style TargetType="Hyperlink">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Link}"/>
+    <Setter Property="TextDecorations" Value="{x:Null}"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Foreground" Value="{DynamicResource Megh.LinkHover}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Divider -->
+  <Style TargetType="Separator">
+    <Setter Property="Margin" Value="0,12"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Separator">
+          <Border Height="1" Background="{DynamicResource Megh.Border}" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+</ResourceDictionary>

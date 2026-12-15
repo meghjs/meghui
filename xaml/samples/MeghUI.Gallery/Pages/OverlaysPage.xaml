@@ -1,0 +1,117 @@
+<UserControl x:Class="MeghUI.Gallery.Pages.OverlaysPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:megh="clr-namespace:MeghUI;assembly=MeghUI">
+  <UserControl.Resources>
+    <!-- spacing for every button in the demo rows, whatever its style -->
+    <Style x:Key="Row" TargetType="WrapPanel">
+      <Style.Resources>
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,0,8,8"/></Style>
+      </Style.Resources>
+    </Style>
+    <!-- the shaded area inline previews sit on (.modal-preview) -->
+    <Style x:Key="Preview" TargetType="Border">
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="24"/>
+      <Setter Property="Background" Value="{DynamicResource Megh.Backdrop}"/>
+    </Style>
+  </UserControl.Resources>
+  <StackPanel>
+    <TextBlock Style="{StaticResource Megh.H1}" Text="Overlays &amp; progress"/>
+    <TextBlock Style="{StaticResource Megh.MutedText}" Margin="0,4,0,24"
+               Text="Dialogs, drawers, toasts and the command palette open above the page. Esc or a click outside closes them."/>
+
+    <!-- live demos -->
+    <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Try them" VerticalAlignment="Top" Margin="0,0,0,16">
+      <StackPanel>
+        <WrapPanel Style="{StaticResource Row}">
+          <Button Style="{StaticResource Megh.Button.Primary}" megh:Ui.Icon="edit" Content="Open dialog" Click="OpenDialog" Margin="0,0,8,8"/>
+          <Button megh:Ui.Icon="trash" Style="{StaticResource Megh.Button.DangerLight}" Margin="0,0,8,8" Content="Confirm delete" Click="Confirm"/>
+          <Button megh:Ui.Icon="sliders" Content="Open drawer" Click="OpenDrawer"/>
+          <Button megh:Ui.Icon="search" Content="Command palette" Click="OpenPalette"/>
+        </WrapPanel>
+        <WrapPanel Style="{StaticResource Row}">
+          <Button Style="{StaticResource Megh.Button.Ghost}" megh:Ui.Icon="info" Content="Info toast" Click="Toast" Margin="0,0,8,8" Tag="Info"/>
+          <Button Style="{StaticResource Megh.Button.Ghost}" megh:Ui.Icon="check-circle" Content="Success toast" Click="Toast" Margin="0,0,8,8" Tag="Success"/>
+          <Button Style="{StaticResource Megh.Button.Ghost}" megh:Ui.Icon="alert" Content="Warning toast" Click="Toast" Margin="0,0,8,8" Tag="Warning"/>
+          <Button Style="{StaticResource Megh.Button.Ghost}" megh:Ui.Icon="alert" Content="Danger toast (stays)" Click="Toast" Margin="0,0,8,8" Tag="Danger"/>
+        </WrapPanel>
+        <TextBlock x:Name="Result" Style="{StaticResource Megh.Help}" Text="Results show here. Ctrl+K opens the palette anywhere in the gallery."/>
+      </StackPanel>
+    </HeaderedContentControl>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition/>
+        <ColumnDefinition Width="16"/>
+        <ColumnDefinition/>
+      </Grid.ColumnDefinitions>
+
+      <!-- inline previews: the same controls, not opened -->
+      <StackPanel>
+        <TextBlock Style="{StaticResource Megh.Label}" Text="DIALOG" Margin="0,0,0,8"/>
+        <Border Style="{StaticResource Preview}">
+          <megh:MeghDialog Header="Rename job" megh:Ui.Icon="edit" Width="400" Margin="0">
+            <StackPanel>
+              <TextBlock Text="The new name shows in the dashboard and in logs." Margin="0,0,0,12"/>
+              <TextBox Text="SendWelcomeEmail" megh:Ui.Icon="briefcase"/>
+            </StackPanel>
+            <megh:MeghDialog.Footer>
+              <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource Megh.Button.Ghost}" Content="Cancel" Margin="0"/>
+                <Button Style="{StaticResource Megh.Button.Primary}" Content="Save" Margin="8,0,0,0"/>
+              </StackPanel>
+            </megh:MeghDialog.Footer>
+          </megh:MeghDialog>
+        </Border>
+
+        <TextBlock Style="{StaticResource Megh.Label}" Text="TOASTS" Margin="0,20,0,8"/>
+        <Border Style="{StaticResource Preview}">
+          <StackPanel HorizontalAlignment="Right">
+            <megh:MeghToast Content="Settings saved." Margin="0,0,0,8"/>
+            <megh:MeghToast Type="Success" Content="Deployed to 3 regions." Margin="0,0,0,8"/>
+            <megh:MeghToast Type="Warning" Content="Queue is 80% full." Margin="0,0,0,8"/>
+            <megh:MeghToast Type="Danger" Content="Payment failed: card declined."/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Grid.Column="2">
+        <TextBlock Style="{StaticResource Megh.Label}" Text="COMMAND PALETTE" Margin="0,0,0,8"/>
+        <Border Style="{StaticResource Preview}">
+          <megh:CommandPalette x:Name="PalettePreview" Width="Auto" Margin="0" Query="">
+            <megh:CommandItem Group="Pages" Title="Dashboard" Icon="dashboard" Shortcut="G D"/>
+            <megh:CommandItem Group="Pages" Title="Jobs" Icon="briefcase" Shortcut="G J"/>
+            <megh:CommandItem Group="Actions" Title="New job" Icon="plus" Shortcut="N"/>
+            <megh:CommandItem Group="Actions" Title="Switch theme" Icon="sun-moon"/>
+          </megh:CommandPalette>
+        </Border>
+
+        <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Steps" Margin="0,20,0,0" VerticalAlignment="Top">
+          <StackPanel>
+            <megh:Steps x:Name="Wizard" Current="2">
+              <sys:String>Account</sys:String>
+              <sys:String>Workspace</sys:String>
+              <sys:String>Invite team</sys:String>
+              <sys:String>Done</sys:String>
+            </megh:Steps>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+              <Button Style="{StaticResource Megh.Button.Ghost}" megh:Ui.Size="Small" megh:Ui.Icon="arrow-left" Content="Back" Click="StepBack"/>
+              <Button Style="{StaticResource Megh.Button.Primary}" megh:Ui.Size="Small" Content="Next" Click="StepNext" Margin="8,0,0,0"/>
+            </StackPanel>
+          </StackPanel>
+        </HeaderedContentControl>
+
+        <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Timeline" Margin="0,16,0,0" VerticalAlignment="Top">
+          <megh:Timeline>
+            <megh:TimelineItem Header="09:14 · today">Deployed shop-events to production</megh:TimelineItem>
+            <megh:TimelineItem Header="08:52" Tone="Success">All 1,284 jobs finished</megh:TimelineItem>
+            <megh:TimelineItem Header="08:30" Tone="Danger">ExportOrdersCsv failed, retried</megh:TimelineItem>
+            <megh:TimelineItem Header="yesterday" Tone="Muted" Padding="0">Ada joined the workspace</megh:TimelineItem>
+          </megh:Timeline>
+        </HeaderedContentControl>
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</UserControl>

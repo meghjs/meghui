@@ -1,0 +1,116 @@
+/* ---------- motion ----------
+   Tokens, one-shot entrances (.m-anim-*), loops, hover effects, stagger,
+   scroll reveal ([data-animate], needs megh-ui-future.js) and count-up
+   ([data-count-to]). Everything stops under prefers-reduced-motion, and
+   [data-animate] content only hides once the script is running. */
+:root {
+  --ease-out: cubic-bezier(.2, .7, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-fast: .15s; --dur: .35s; --dur-slow: .7s;
+}
+[class*="m-anim-"] { --anim-dur: var(--dur); --anim-delay: 0s; --anim-count: 1; --anim-dist: 14px; }
+.m-anim-fast { --anim-dur: var(--dur-fast); }
+.m-anim-slow { --anim-dur: var(--dur-slow); }
+.m-anim-delay-1 { --anim-delay: .1s; } .m-anim-delay-2 { --anim-delay: .2s; } .m-anim-delay-3 { --anim-delay: .3s; }
+.m-anim-delay-4 { --anim-delay: .4s; } .m-anim-delay-5 { --anim-delay: .5s; }
+.m-anim-infinite { --anim-count: infinite; }
+
+/* entrances: play once when the class is added */
+.m-anim-fade, .m-anim-up, .m-anim-down, .m-anim-left, .m-anim-right, .m-anim-scale, .m-anim-pop, .m-anim-blur, .m-anim-reveal, .m-anim-glitch, .m-anim-flip {
+  animation-duration: var(--anim-dur); animation-delay: var(--anim-delay); animation-iteration-count: var(--anim-count);
+  animation-timing-function: var(--ease-out); animation-fill-mode: both; }
+.m-anim-fade { animation-name: megh-a-fade; }
+.m-anim-up { animation-name: megh-a-up; }
+.m-anim-down { animation-name: megh-a-down; }
+.m-anim-left { animation-name: megh-a-left; }
+.m-anim-right { animation-name: megh-a-right; }
+.m-anim-scale { animation-name: megh-a-scale; }
+.m-anim-pop { animation-name: megh-a-pop; animation-timing-function: var(--ease-spring); }
+.m-anim-blur { animation-name: megh-a-blur; }
+.m-anim-reveal { animation-name: megh-a-reveal; animation-timing-function: var(--ease-in-out); }
+.m-anim-glitch { animation-name: megh-a-glitch; animation-timing-function: steps(1); --anim-dur: .5s; }
+.m-anim-flip { animation-name: megh-a-flip; transform-origin: top; }
+@keyframes megh-a-fade { from { opacity: 0; } }
+@keyframes megh-a-up { from { opacity: 0; transform: translateY(var(--anim-dist)); } }
+@keyframes megh-a-down { from { opacity: 0; transform: translateY(calc(var(--anim-dist) * -1)); } }
+@keyframes megh-a-left { from { opacity: 0; transform: translateX(calc(var(--anim-dist) * 1.5)); } }
+@keyframes megh-a-right { from { opacity: 0; transform: translateX(calc(var(--anim-dist) * -1.5)); } }
+@keyframes megh-a-scale { from { opacity: 0; transform: scale(.92); } }
+@keyframes megh-a-pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes megh-a-blur { from { opacity: 0; filter: blur(10px); transform: scale(1.04); } }
+@keyframes megh-a-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes megh-a-flip { from { opacity: 0; transform: perspective(600px) rotateX(-70deg); } }
+@keyframes megh-a-glitch {
+  0% { opacity: 0; transform: translate(0); }
+  10% { opacity: 1; transform: translate(-3px, 1px); text-shadow: 2px 0 #ff2d6f, -2px 0 #19e3ff; clip-path: inset(10% 0 55% 0); }
+  25% { transform: translate(3px, -1px); clip-path: inset(60% 0 8% 0); }
+  40% { transform: translate(-2px, 0); clip-path: inset(30% 0 30% 0); }
+  55% { transform: translate(1px, 1px); text-shadow: -1px 0 #ff2d6f, 1px 0 #19e3ff; clip-path: inset(0 0 0 0); }
+  70%, 100% { transform: translate(0); text-shadow: none; clip-path: none; }
+}
+
+/* loops and attention */
+.m-anim-glow { animation: megh-a-glow 2.2s var(--ease-in-out) var(--anim-delay) infinite; }
+.m-anim-float { animation: megh-a-float 3.2s var(--ease-in-out) var(--anim-delay) infinite; }
+.m-anim-spin { animation: megh-spin 1s linear infinite; }
+.m-anim-bounce { animation: megh-a-bounce 1s var(--anim-delay) infinite; }
+.m-anim-shake { animation: megh-a-shake .45s var(--ease-in-out) var(--anim-delay) var(--anim-count); }
+.m-anim-heartbeat { animation: megh-a-heart 1.4s var(--ease-in-out) infinite; }
+.m-anim-flicker { animation: megh-a-flicker 3s linear infinite; }
+.m-anim-ping { position: relative; }
+.m-anim-ping::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px var(--anim-color, var(--accent)); animation: megh-a-ping 1.6s var(--ease-out) infinite; pointer-events: none; }
+.m-anim-scan { position: relative; overflow: hidden; }
+.m-anim-scan::after { content: ""; position: absolute; left: 0; right: 0; height: 40%; top: -40%; background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 22%, transparent), transparent); animation: megh-a-scan 2.4s linear infinite; pointer-events: none; }
+.m-anim-gradient { background: linear-gradient(90deg, var(--megh-blue-300), #5fd4ff, #b39dff, #ff6b8a, var(--megh-blue-300)) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: megh-a-slide-bg 6s linear infinite; }
+.m-anim-border { position: relative; isolation: isolate; }
+.m-anim-border::before { content: ""; position: absolute; inset: -1px; z-index: -1; padding: 1px; border-radius: inherit; background: conic-gradient(from var(--angle, 0deg), transparent 60%, #5fd4ff, var(--accent), transparent 90%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: megh-a-angle 3s linear infinite; }
+@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.m-anim-typing { display: inline-block; overflow: hidden; white-space: nowrap; border-right: 2px solid var(--accent); width: calc(var(--chars, 20) * 1ch); font-family: var(--mono);
+  animation: megh-a-type calc(var(--chars, 20) * 70ms) steps(var(--chars, 20)) var(--anim-delay) both, megh-a-caret .8s step-end infinite; }
+@keyframes megh-a-glow { 50% { box-shadow: 0 0 0 1px var(--tint-border), 0 0 22px 2px color-mix(in srgb, var(--accent) 45%, transparent); } }
+@keyframes megh-a-float { 50% { transform: translateY(-8px); } }
+@keyframes megh-a-bounce { 0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(.8, 0, 1, 1); } 50% { transform: translateY(-30%); animation-timing-function: cubic-bezier(0, 0, .2, 1); } }
+@keyframes megh-a-shake { 15%, 55% { transform: translateX(-6px); } 35%, 75% { transform: translateX(6px); } 90% { transform: translateX(-2px); } }
+@keyframes megh-a-heart { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 28% { transform: scale(1.06); } }
+@keyframes megh-a-flicker { 0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent); } 20%, 24%, 55% { opacity: .35; text-shadow: none; } }
+@keyframes megh-a-ping { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+@keyframes megh-a-scan { to { top: 100%; } }
+@keyframes megh-a-slide-bg { to { background-position: 300% 0; } }
+@keyframes megh-a-angle { to { --angle: 360deg; } }
+@keyframes megh-a-type { from { width: 0; } }
+@keyframes megh-a-caret { 50% { border-color: transparent; } }
+
+/* hover */
+.m-hover-lift, .m-hover-glow, .m-hover-scale, .m-hover-tilt { transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), border-color var(--dur); }
+.m-hover-lift:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.m-hover-glow:hover { border-color: var(--tint-border); box-shadow: 0 0 0 1px var(--tint-border), 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent); }
+.m-hover-scale:hover { transform: scale(1.04); }
+.m-hover-tilt:hover { transform: perspective(700px) rotateX(6deg) rotateY(-8deg) translateY(-2px); box-shadow: 12px 16px 30px -12px rgba(0, 0, 0, .35); }
+.m-hover-shine { position: relative; overflow: hidden; }
+.m-hover-shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .22) 50%, transparent 65%); transform: translateX(-110%); transition: transform .7s var(--ease-out); pointer-events: none; }
+.m-hover-shine:hover::after { transform: translateX(110%); }
+
+/* stagger: children enter one after another (--i set by the script or here) */
+.m-anim-stagger > * { animation: megh-a-up var(--dur) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.m-anim-stagger > :nth-child(2) { --i: 1; } .m-anim-stagger > :nth-child(3) { --i: 2; } .m-anim-stagger > :nth-child(4) { --i: 3; }
+.m-anim-stagger > :nth-child(5) { --i: 4; } .m-anim-stagger > :nth-child(6) { --i: 5; } .m-anim-stagger > :nth-child(7) { --i: 6; }
+.m-anim-stagger > :nth-child(8) { --i: 7; } .m-anim-stagger > :nth-child(9) { --i: 8; } .m-anim-stagger > :nth-child(n+10) { --i: 9; }
+
+/* scroll reveal: <div data-animate="up | fade | scale | left | right | blur"> */
+:root.m-megh-motion [data-animate]:not(.is-in) { opacity: 0; }
+:root.m-megh-motion [data-animate].is-in { animation: megh-a-up var(--dur-slow) var(--ease-out) var(--anim-delay, 0s) both; }
+:root.m-megh-motion [data-animate="fade"].is-in { animation-name: megh-a-fade; }
+:root.m-megh-motion [data-animate="scale"].is-in { animation-name: megh-a-scale; }
+:root.m-megh-motion [data-animate="left"].is-in { animation-name: megh-a-left; }
+:root.m-megh-motion [data-animate="right"].is-in { animation-name: megh-a-right; }
+:root.m-megh-motion [data-animate="blur"].is-in { animation-name: megh-a-blur; }
+[data-count-to] { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="m-anim-"], [class*="m-anim-"]::before, [class*="m-anim-"]::after, .m-anim-stagger > *, :root.m-megh-motion [data-animate] { animation: none !important; }
+  :root.m-megh-motion [data-animate]:not(.is-in) { opacity: 1; }
+  .m-anim-typing { width: auto; border-right: 0; }
+  .m-hover-lift:hover, .m-hover-scale:hover, .m-hover-tilt:hover { transform: none; }
+  .m-hover-shine::after { display: none; }
+}

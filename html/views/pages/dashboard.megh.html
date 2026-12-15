@@ -1,0 +1,39 @@
+{{-- Example page on the admin shell. Controller: Results.View('pages.dashboard', { stats }) --}}
+@extends('layouts.app')
+
+@section('title', 'Dashboard')
+
+@section('sidebar')
+  <p class="m-sidebar-label">Main</p>
+  <a href="/" class="m-sidebar-link is-active"><svg class="m-icon"><use href="#i-dashboard"/></svg> <span class="m-sidebar-text">Dashboard</span></a>
+  <a href="/users" class="m-sidebar-link"><svg class="m-icon"><use href="#i-users"/></svg> <span class="m-sidebar-text">Users</span></a>
+  <a href="/settings" class="m-sidebar-link"><svg class="m-icon"><use href="#i-settings"/></svg> <span class="m-sidebar-text">Settings</span></a>
+@endsection
+
+@section('content')
+  <div class="m-page-header">
+    <div>
+      <h1 class="m-page-title">Dashboard</h1>
+      <p class="m-page-subtitle">What happened today</p>
+    </div>
+    <a href="/users/new" class="m-btn m-btn-primary"><svg class="m-icon"><use href="#i-plus"/></svg> Invite user</a>
+  </div>
+
+  <div class="m-grid m-grid-12">
+    @foreach(stats as stat)
+      <div class="m-card m-stat m-span-12 m-span-md-6 m-span-lg-3">
+        <div class="m-stat-label">{{ stat.label }}</div>
+        <div class="m-stat-value">{{ stat.value }}</div>
+      </div>
+    @endforeach
+
+    <div class="m-card m-span-12 m-span-lg-8">
+      <div class="m-card-header"><h3>Recent orders</h3></div>
+      <div class="m-card-body">…</div>
+    </div>
+    <div class="m-card m-span-12 m-span-lg-4">
+      <div class="m-card-header"><h3>Activity</h3></div>
+      <div class="m-card-body">…</div>
+    </div>
+  </div>
+@endsection

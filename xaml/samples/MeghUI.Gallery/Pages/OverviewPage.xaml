@@ -1,0 +1,122 @@
+<UserControl x:Class="MeghUI.Gallery.Pages.OverviewPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:megh="clr-namespace:MeghUI;assembly=MeghUI"
+             xmlns:local="clr-namespace:MeghUI.Gallery.Pages">
+  <StackPanel>
+    <!-- page header -->
+    <DockPanel Margin="0,0,0,24">
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Bottom">
+        <Button Content="Export" megh:Ui.Icon="download" Margin="0,0,8,0"/>
+        <Button Content="New job" megh:Ui.Icon="plus" Style="{StaticResource Megh.Button.Primary}"/>
+      </StackPanel>
+      <StackPanel>
+        <TextBlock Style="{StaticResource Megh.Code}" Foreground="{DynamicResource Megh.Muted}" Margin="0,0,0,8">
+          <Run Text="Megh"/><Run Text="  /  " Foreground="{DynamicResource Megh.Blue300}"/><Run Text="Overview" Foreground="{DynamicResource Megh.TextStrong}"/>
+        </TextBlock>
+        <TextBlock Style="{StaticResource Megh.H1}" Text="Dashboard"/>
+        <TextBlock Style="{StaticResource Megh.MutedText}" Text="Queues, workers and jobs across every process." Margin="0,4,0,0"/>
+      </StackPanel>
+    </DockPanel>
+
+    <!-- stats -->
+    <UniformGrid Columns="4" Margin="-8,0,-8,0">
+      <HeaderedContentControl Style="{StaticResource Megh.Card}" Margin="8">
+        <DockPanel>
+          <ContentControl Style="{StaticResource Megh.StatIcon}" megh:Ui.Icon="zap" Margin="0,0,16,0"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource Megh.StatValue}" Text="12,480"/>
+            <TextBlock Style="{StaticResource Megh.StatLabel}">JOBS TODAY <Run Text=" ▲ 8%" Foreground="{DynamicResource Megh.Success}"/></TextBlock>
+          </StackPanel>
+        </DockPanel>
+      </HeaderedContentControl>
+      <HeaderedContentControl Style="{StaticResource Megh.Card}" Margin="8">
+        <DockPanel>
+          <ContentControl Style="{StaticResource Megh.StatIcon.Green}" megh:Ui.Icon="check-circle" Margin="0,0,16,0"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource Megh.StatValue}" Text="99.2%"/>
+            <TextBlock Style="{StaticResource Megh.StatLabel}" Text="SUCCESS RATE"/>
+          </StackPanel>
+        </DockPanel>
+      </HeaderedContentControl>
+      <HeaderedContentControl Style="{StaticResource Megh.Card}" Margin="8">
+        <DockPanel>
+          <ContentControl Style="{StaticResource Megh.StatIcon.Amber}" megh:Ui.Icon="clock" Margin="0,0,16,0"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource Megh.StatValue}" Text="184 ms"/>
+            <TextBlock Style="{StaticResource Megh.StatLabel}" Text="P95 LATENCY"/>
+          </StackPanel>
+        </DockPanel>
+      </HeaderedContentControl>
+      <HeaderedContentControl Style="{StaticResource Megh.Card}" Margin="8">
+        <DockPanel>
+          <ContentControl Style="{StaticResource Megh.StatIcon.Red}" megh:Ui.Icon="alert" Margin="0,0,16,0"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource Megh.StatValue}" Text="7"/>
+            <TextBlock Style="{StaticResource Megh.StatLabel}">FAILED <Run Text=" ▼ 2" Foreground="{DynamicResource Megh.Danger}"/></TextBlock>
+          </StackPanel>
+        </DockPanel>
+      </HeaderedContentControl>
+    </UniformGrid>
+
+    <Grid Margin="0,16,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="2*"/>
+        <ColumnDefinition Width="16"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- recent jobs -->
+      <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Recent jobs" megh:Ui.Icon="layers" Padding="0" VerticalAlignment="Top">
+        <DockPanel>
+          <Border Style="{StaticResource Megh.CardFooter}" DockPanel.Dock="Bottom">
+            <DockPanel>
+              <Button Content="View all" megh:Ui.Icon="arrow-right" Style="{StaticResource Megh.Button.Ghost}" megh:Ui.Size="Small" DockPanel.Dock="Right"/>
+              <TextBlock Style="{StaticResource Megh.Small}" VerticalAlignment="Center" Text="Showing 6 of 12,480"/>
+            </DockPanel>
+          </Border>
+          <DataGrid x:Name="Jobs" IsReadOnly="True" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="JOB" Binding="{Binding Name}" ElementStyle="{StaticResource Megh.Cell.Strong}" Width="*"/>
+              <DataGridTextColumn Header="QUEUE" Binding="{Binding Queue}" Width="Auto"/>
+              <DataGridTemplateColumn Header="STATE" Width="Auto" SortMemberPath="State">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate DataType="local:Job">
+                    <ContentControl Content="{Binding State}" Style="{Binding BadgeStyle, Converter={x:Static local:StyleKey.Converter}}"/>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="TOOK" Binding="{Binding Took}" ElementStyle="{StaticResource Megh.Cell.Num}" Width="Auto"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </HeaderedContentControl>
+
+      <!-- queue health -->
+      <StackPanel Grid.Column="2">
+        <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Queue health" megh:Ui.Icon="activity">
+          <StackPanel>
+            <DockPanel><TextBlock Style="{StaticResource Megh.Code}" Text="72%" DockPanel.Dock="Right"/><TextBlock Text="default"/></DockPanel>
+            <ProgressBar Value="72" Margin="0,6,0,16"/>
+            <DockPanel><TextBlock Style="{StaticResource Megh.Code}" Text="94%" DockPanel.Dock="Right"/><TextBlock Text="mail"/></DockPanel>
+            <ProgressBar Value="94" Style="{StaticResource Megh.Progress.Green}" Margin="0,6,0,16"/>
+            <DockPanel><TextBlock Style="{StaticResource Megh.Code}" Text="38%" DockPanel.Dock="Right"/><TextBlock Text="billing"/></DockPanel>
+            <ProgressBar Value="38" Style="{StaticResource Megh.Progress.Red}" Margin="0,6,0,16"/>
+            <DockPanel><TextBlock Style="{StaticResource Megh.Code}" Text="syncing" DockPanel.Dock="Right" Foreground="{DynamicResource Megh.Muted}"/><TextBlock Text="search"/></DockPanel>
+            <ProgressBar IsIndeterminate="True" Margin="0,6,0,0"/>
+          </StackPanel>
+        </HeaderedContentControl>
+        <HeaderedContentControl Style="{StaticResource Megh.Alert.Warning}" Header="2 jobs retrying" Margin="0,16,0,0">
+          ExportOrdersCsv hit the rate limit; it retries in 30 s.
+        </HeaderedContentControl>
+        <HeaderedContentControl Style="{StaticResource Megh.Card.Dark}" Header="$ megh worker:run" Margin="0,16,0,0">
+          <TextBlock TextWrapping="Wrap" LineHeight="20">
+            <Run Foreground="#19E3A6" Text="✓"/> worker 1 ready (mail, default)<LineBreak/>
+            <Run Foreground="#19E3A6" Text="✓"/> worker 2 ready (billing)<LineBreak/>
+            <Run Foreground="#5FD4FF" Text="›"/> listening on 3 queues…
+          </TextBlock>
+        </HeaderedContentControl>
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</UserControl>

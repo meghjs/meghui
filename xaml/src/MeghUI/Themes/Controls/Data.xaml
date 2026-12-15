@@ -1,0 +1,445 @@
+<!--
+  Megh UI: tables (DataGrid), lists (ListBox), progress, slider, scrollbars.
+  Progress variants: Megh.Progress.Red / Megh.Progress.Green; IsIndeterminate sweeps.
+  Put a DataGrid in a card with Padding="0" to get the HTML table look.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:megh="clr-namespace:MeghUI">
+
+  <!-- ===== Scrollbars: thin rail, Megh blue thumb that lights up on hover ===== -->
+  <Style x:Key="Megh.ScrollBarThumb" TargetType="Thumb">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Border x:Name="Bd" CornerRadius="4" Background="{DynamicResource Megh.ScrollThumb}" Margin="{TemplateBinding Padding}"/>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.ScrollThumbHover}"/>
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.GradientHot}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Megh.ScrollPage" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border Background="Transparent"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ScrollBar">
+    <Setter Property="Width" Value="10"/>
+    <Setter Property="MinWidth" Value="10"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Border Background="{TemplateBinding Background}">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Style="{StaticResource Megh.ScrollPage}" Command="ScrollBar.PageUpCommand"/>
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Style="{StaticResource Megh.ScrollPage}" Command="ScrollBar.PageDownCommand"/>
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb Style="{StaticResource Megh.ScrollBarThumb}" Padding="3,2" MinHeight="40"/>
+              </Track.Thumb>
+            </Track>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="Height" Value="10"/>
+        <Setter Property="MinHeight" Value="10"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ScrollBar">
+              <Border Background="{TemplateBinding Background}">
+                <Track x:Name="PART_Track" IsDirectionReversed="False">
+                  <Track.DecreaseRepeatButton>
+                    <RepeatButton Style="{StaticResource Megh.ScrollPage}" Command="ScrollBar.PageLeftCommand"/>
+                  </Track.DecreaseRepeatButton>
+                  <Track.IncreaseRepeatButton>
+                    <RepeatButton Style="{StaticResource Megh.ScrollPage}" Command="ScrollBar.PageRightCommand"/>
+                  </Track.IncreaseRepeatButton>
+                  <Track.Thumb>
+                    <Thumb Style="{StaticResource Megh.ScrollBarThumb}" Padding="2,3" MinWidth="40"/>
+                  </Track.Thumb>
+                </Track>
+              </Border>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Scroll areas: the bars float over the content's right/bottom edge, no grey corner. -->
+  <Style TargetType="ScrollViewer">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid Background="{TemplateBinding Background}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}" CanContentScroll="{TemplateBinding CanContentScroll}"/>
+            <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
+                       ViewportSize="{TemplateBinding ViewportHeight}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+            <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal" Value="{TemplateBinding HorizontalOffset}"
+                       Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}"
+                       Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== Progress: 6px rail, hot gradient fill with a glowing knob ===== -->
+  <Style TargetType="ProgressBar">
+    <Setter Property="Height" Value="6"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.GradientHot}"/>
+    <Setter Property="Background" Value="{DynamicResource Megh.Tint}"/>
+    <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Blue300}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid>
+            <Border x:Name="PART_Track" CornerRadius="3" Background="{TemplateBinding Background}"/>
+            <Grid x:Name="PART_Indicator" HorizontalAlignment="Left">
+              <Border CornerRadius="3" Background="{TemplateBinding Foreground}">
+                <Border.Effect>
+                  <DropShadowEffect Opacity="{Binding (megh:Ui.Glow), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static megh:EffectAlpha.Opacity}, ConverterParameter=0.6}" ShadowDepth="0" BlurRadius="10"
+                                    Color="{Binding (megh:Ui.Glow).Color, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=Transparent}"/>
+                </Border.Effect>
+              </Border>
+              <Ellipse x:Name="Knob" Width="8" Height="8" HorizontalAlignment="Right" Margin="0,-1,-2,-1" Fill="White"
+                       Stroke="{TemplateBinding megh:Ui.Glow}" StrokeThickness="1">
+                <Ellipse.Effect>
+                  <DropShadowEffect Opacity="{Binding (megh:Ui.Glow), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static megh:EffectAlpha.Opacity}}" ShadowDepth="0" BlurRadius="8" Color="{Binding (megh:Ui.Glow).Color, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=Transparent}"/>
+                </Ellipse.Effect>
+              </Ellipse>
+            </Grid>
+            <!-- indeterminate: a 35% segment sweeping across -->
+            <Border x:Name="Sweep" CornerRadius="3" Visibility="Collapsed">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                  <LinearGradientBrush.RelativeTransform>
+                    <TranslateTransform X="-1"/>
+                  </LinearGradientBrush.RelativeTransform>
+                  <GradientStop Offset="0.65" Color="#003AB3F4"/>
+                  <GradientStop Offset="0.66" Color="#FF0183EF"/>
+                  <GradientStop Offset="0.99" Color="#FF5FD4FF"/>
+                  <GradientStop Offset="1" Color="#005FD4FF"/>
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsIndeterminate" Value="True">
+              <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="Sweep" Property="Visibility" Value="Visible"/>
+              <Setter Property="ClipToBounds" Value="True"/>
+              <Trigger.EnterActions>
+                <BeginStoryboard x:Name="Sweeping">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Sweep" Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)" From="-1" To="0.35" Duration="0:0:1.3" RepeatBehavior="Forever">
+                      <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <StopStoryboard BeginStoryboardName="Sweeping"/>
+              </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="Value" Value="0">
+              <Setter TargetName="Knob" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Megh.Progress.Red" TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.ProgressRed}"/>
+    <Setter Property="Background" Value="{DynamicResource Megh.DangerTint}"/>
+    <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.RedGlow}"/>
+  </Style>
+  <Style x:Key="Megh.Progress.Green" TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.ProgressGreen}"/>
+    <Setter Property="Background" Value="{DynamicResource Megh.SuccessTint}"/>
+    <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Green}"/>
+  </Style>
+
+  <!-- ===== Slider: gradient fill up to a white glowing thumb ===== -->
+  <Style x:Key="Megh.SliderThumb" TargetType="Thumb">
+    <Setter Property="Width" Value="16"/>
+    <Setter Property="Height" Value="16"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Grid>
+            <Ellipse x:Name="Halo" Margin="-5" Fill="{DynamicResource Megh.TintStrong}" Opacity="0"/>
+            <Ellipse Fill="White" Stroke="{DynamicResource Megh.Blue300}" StrokeThickness="2">
+              <Ellipse.Effect>
+                <DropShadowEffect ShadowDepth="0" BlurRadius="10" Opacity="{DynamicResource Megh.Glow.Opacity}" Color="{DynamicResource Megh.Glow.EffectColor}"/>
+              </Ellipse.Effect>
+            </Ellipse>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Halo" Property="Opacity" Value="1"/>
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+              <Setter TargetName="Halo" Property="Opacity" Value="1"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Megh.SliderFill" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Grid Background="Transparent">
+            <Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Slider">
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="IsMoveToPointEnabled" Value="True"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="MinHeight" Value="22"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Track x:Name="PART_Track">
+            <Track.DecreaseRepeatButton>
+              <RepeatButton Style="{StaticResource Megh.SliderFill}" Command="Slider.DecreaseLarge" Background="{DynamicResource Megh.GradientHot}"/>
+            </Track.DecreaseRepeatButton>
+            <Track.IncreaseRepeatButton>
+              <RepeatButton Style="{StaticResource Megh.SliderFill}" Command="Slider.IncreaseLarge" Background="{DynamicResource Megh.Tint}"/>
+            </Track.IncreaseRepeatButton>
+            <Track.Thumb>
+              <Thumb x:Name="Thumb" Style="{StaticResource Megh.SliderThumb}"/>
+            </Track.Thumb>
+          </Track>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== Lists: rows tint on hover, selected row gets the accent bar ===== -->
+  <Style TargetType="ListBox">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Text}"/>
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}">
+              <ItemsPresenter/>
+            </ScrollViewer>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ListBoxItem">
+    <Setter Property="Padding" Value="12,9"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid>
+            <Border x:Name="Bd" CornerRadius="6" Padding="{TemplateBinding Padding}" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+            </Border>
+            <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" Margin="0,6" Background="{DynamicResource Megh.Accent}" Visibility="Hidden"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Hover}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.RowHover}"/>
+              <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Hover}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== DataGrid: mono caps header, hairline rows, tinted hover with accent bar ===== -->
+  <Style TargetType="DataGrid">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Text}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="RowBackground" Value="Transparent"/>
+    <Setter Property="AlternatingRowBackground" Value="Transparent"/>
+    <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Megh.Border}"/>
+    <Setter Property="HeadersVisibility" Value="Column"/>
+    <Setter Property="SelectionMode" Value="Extended"/>
+    <Setter Property="CanUserAddRows" Value="False"/>
+    <Setter Property="RowHeaderWidth" Value="0"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+    <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+  </Style>
+  <!-- every other row tinted: Style="{StaticResource Megh.DataGrid.Striped}" -->
+  <Style x:Key="Megh.DataGrid.Striped" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+    <Setter Property="AlternatingRowBackground" Value="{DynamicResource Megh.Surface2}"/>
+    <Setter Property="AlternationCount" Value="2"/>
+  </Style>
+
+  <Style TargetType="DataGridColumnHeader">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Mono}"/>
+    <Setter Property="FontSize" Value="10.5"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Muted}"/>
+    <Setter Property="Background" Value="{DynamicResource Megh.Surface2}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Megh.Border}"/>
+    <Setter Property="Padding" Value="20,11"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="DataGridColumnHeader">
+          <Grid>
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,0,1" Padding="{TemplateBinding Padding}">
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+                <ContentPresenter VerticalAlignment="Center"/>
+                <megh:Icon x:Name="Sort" Glyph="arrow-up-down" Size="11" Margin="5,0,0,0" Opacity="0.4" VerticalAlignment="Center" Visibility="Collapsed"/>
+              </StackPanel>
+            </Border>
+            <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" Width="6" Cursor="SizeWE" Opacity="0"/>
+            <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="6" Cursor="SizeWE" Opacity="0"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="CanUserSort" Value="True">
+              <Setter TargetName="Sort" Property="Visibility" Value="Visible"/>
+              <Setter Property="Cursor" Value="Hand"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+            </Trigger>
+            <Trigger Property="SortDirection" Value="Ascending">
+              <Setter TargetName="Sort" Property="Glyph" Value="arrow-up"/>
+              <Setter TargetName="Sort" Property="Opacity" Value="1"/>
+              <Setter TargetName="Sort" Property="Foreground" Value="{DynamicResource Megh.Accent}"/>
+            </Trigger>
+            <Trigger Property="SortDirection" Value="Descending">
+              <Setter TargetName="Sort" Property="Glyph" Value="arrow-down"/>
+              <Setter TargetName="Sort" Property="Opacity" Value="1"/>
+              <Setter TargetName="Sort" Property="Foreground" Value="{DynamicResource Megh.Accent}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="DataGridRow">
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="DataGridRow">
+          <Grid>
+            <Border x:Name="Bd" Background="{TemplateBinding Background}">
+              <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+            </Border>
+            <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" Background="{DynamicResource Megh.Accent}" Visibility="Hidden"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.RowHover}"/>
+              <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Tint}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="DataGridCell">
+    <Setter Property="Padding" Value="20,11"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="DataGridCell">
+          <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+            <ContentPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+      </Trigger>
+      <!-- dense rows: megh:Ui.Size="Small" on the DataGrid (the data table's density button) -->
+      <DataTrigger Binding="{Binding (megh:Ui.Size), RelativeSource={RelativeSource AncestorType=DataGrid}}" Value="Small">
+        <Setter Property="Padding" Value="20,6"/>
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <!-- right-aligned mono numbers: ElementStyle="{StaticResource Megh.Cell.Num}" -->
+  <Style x:Key="Megh.Cell.Num" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Mono}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="HorizontalAlignment" Value="Right"/>
+  </Style>
+  <Style x:Key="Megh.Cell.Strong" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+  </Style>
+
+</ResourceDictionary>

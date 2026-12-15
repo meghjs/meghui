@@ -1,0 +1,126 @@
+<UserControl x:Class="MeghUI.Gallery.Pages.FormsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:megh="clr-namespace:MeghUI;assembly=MeghUI">
+  <UserControl.Resources>
+    <!-- a field: label above, control, help below -->
+    <Style x:Key="Field" TargetType="StackPanel">
+      <Setter Property="Margin" Value="0,0,0,18"/>
+    </Style>
+  </UserControl.Resources>
+  <StackPanel>
+    <TextBlock Style="{StaticResource Megh.H1}" Text="Forms"/>
+    <TextBlock Style="{StaticResource Megh.MutedText}" Margin="0,4,0,24"
+               Text="Every TextBox, PasswordBox and ComboBox gets the look. Placeholder, icon, state and size are attached properties."/>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition/>
+        <ColumnDefinition Width="16"/>
+        <ColumnDefinition/>
+      </Grid.ColumnDefinitions>
+
+      <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="New project" megh:Ui.Icon="package" Padding="0" VerticalAlignment="Top">
+        <StackPanel>
+          <StackPanel Margin="20,18,20,0">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Style="{StaticResource Field}">
+                <TextBlock Style="{StaticResource Megh.Label}">NAME <Run Text="*" Foreground="{DynamicResource Megh.Danger}"/></TextBlock>
+                <TextBox megh:Ui.Placeholder="shop-events"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                <TextBlock Style="{StaticResource Megh.Label}" Text="REGION"/>
+                <ComboBox x:Name="RegionCombo" megh:Ui.Placeholder="Pick a region" megh:Ui.Icon="globe">
+                  <ComboBoxItem Content="ap-southeast-5 · Kuala Lumpur"/>
+                  <ComboBoxItem Content="ap-south-1 · Mumbai"/>
+                  <ComboBoxItem Content="eu-central-1 · Frankfurt" IsSelected="True"/>
+                  <ComboBoxItem Content="us-east-1 · Virginia"/>
+                  <ComboBoxItem Content="sa-east-1 · São Paulo" IsEnabled="False"/>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+            <StackPanel Style="{StaticResource Field}">
+              <TextBlock Style="{StaticResource Megh.Label}" Text="EMAIL"/>
+              <TextBox megh:Ui.Icon="mail" megh:Ui.Placeholder="you@example.com"/>
+              <TextBlock Style="{StaticResource Megh.Help}" Text="We send build notifications here."/>
+            </StackPanel>
+            <StackPanel Style="{StaticResource Field}">
+              <TextBlock Style="{StaticResource Megh.Label}" Text="API TOKEN"/>
+              <PasswordBox megh:Ui.Icon="key" megh:Ui.Placeholder="Paste a token"/>
+            </StackPanel>
+            <StackPanel Style="{StaticResource Field}">
+              <TextBlock Style="{StaticResource Megh.Label}" Text="DESCRIPTION"/>
+              <TextBox AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" VerticalContentAlignment="Top"
+                       megh:Ui.Placeholder="What does this project do?"/>
+            </StackPanel>
+            <StackPanel Style="{StaticResource Field}">
+              <DockPanel>
+                <TextBlock Style="{StaticResource Megh.Code}" Text="{Binding Value, ElementName=Workers, StringFormat={}{0:0}}" DockPanel.Dock="Right" Foreground="{DynamicResource Megh.Accent}"/>
+                <TextBlock Style="{StaticResource Megh.Label}" Text="WORKERS"/>
+              </DockPanel>
+              <Slider x:Name="Workers" Minimum="1" Maximum="16" Value="6"/>
+            </StackPanel>
+          </StackPanel>
+          <Border Style="{StaticResource Megh.CardFooter}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <Button Content="Cancel" Style="{StaticResource Megh.Button.Ghost}" Margin="0,0,8,0"/>
+              <Button Content="Create project" megh:Ui.Icon="check" Style="{StaticResource Megh.Button.Primary}"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </HeaderedContentControl>
+
+      <StackPanel Grid.Column="2">
+        <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="States">
+          <StackPanel>
+            <StackPanel Style="{StaticResource Field}">
+              <TextBlock Style="{StaticResource Megh.Label}" Text="DANGER · megh:Ui.State"/>
+              <TextBox Text="not-an-email" megh:Ui.State="Danger"/>
+              <TextBlock Style="{StaticResource Megh.Help.Danger}" Text="⚠ Enter a valid email address."/>
+            </StackPanel>
+            <StackPanel Style="{StaticResource Field}">
+              <TextBlock Style="{StaticResource Megh.Label}" Text="SUCCESS"/>
+              <TextBox Text="shop-events" megh:Ui.State="Success" megh:Ui.Icon="check-circle"/>
+              <TextBlock Style="{StaticResource Megh.Help.Success}" Text="That name is free."/>
+            </StackPanel>
+            <StackPanel Style="{StaticResource Field}">
+              <TextBlock Style="{StaticResource Megh.Label}" Text="READ-ONLY · DISABLED"/>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition/>
+                  <ColumnDefinition Width="10"/>
+                  <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <TextBox Text="proj_8F2K1" IsReadOnly="True" FontFamily="{DynamicResource Megh.Mono}"/>
+                <TextBox Grid.Column="2" Text="Locked" IsEnabled="False"/>
+              </Grid>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Style="{StaticResource Megh.Label}" Text="SIZES · megh:Ui.Size"/>
+              <TextBox megh:Ui.Size="Small" megh:Ui.Placeholder="Small" Margin="0,0,0,8"/>
+              <TextBox megh:Ui.Placeholder="Normal" Margin="0,0,0,8"/>
+              <TextBox megh:Ui.Size="Large" megh:Ui.Placeholder="Large"/>
+            </StackPanel>
+          </StackPanel>
+        </HeaderedContentControl>
+
+        <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Search &amp; editable select" Margin="0,16,0,0">
+          <StackPanel>
+            <TextBox megh:Ui.Icon="search" megh:Ui.Placeholder="Search jobs, queues, workers…" Margin="0,0,0,12"/>
+            <ComboBox IsEditable="True" megh:Ui.Placeholder="Type or pick a queue" Text="default">
+              <ComboBoxItem Content="default"/>
+              <ComboBoxItem Content="mail"/>
+              <ComboBoxItem Content="billing"/>
+              <ComboBoxItem Content="reports"/>
+            </ComboBox>
+          </StackPanel>
+        </HeaderedContentControl>
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,118 @@
+<Window x:Class="MeghUI.Gallery.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:megh="clr-namespace:MeghUI;assembly=MeghUI"
+        Style="{StaticResource Megh.Window}"
+        Title="Megh UI Kit // WPF" Width="1360" Height="880" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+
+  <!-- Ctrl+K anywhere in the window -->
+  <megh:CommandPalette.Palette>
+    <megh:CommandPalette ItemInvoked="RunCommand">
+      <megh:CommandItem Group="Pages" Title="Overview" Icon="dashboard" Tag="overview" Keywords="home dashboard"/>
+      <megh:CommandItem Group="Pages" Title="Buttons" Icon="square" Tag="buttons"/>
+      <megh:CommandItem Group="Pages" Title="Forms" Icon="edit" Tag="forms" Keywords="input textbox combobox"/>
+      <megh:CommandItem Group="Pages" Title="Date &amp; time" Icon="calendar" Tag="pickers" Keywords="date time picker range calendar"/>
+      <megh:CommandItem Group="Pages" Title="Choices" Icon="check-square" Tag="choices" Keywords="checkbox radio switch"/>
+      <megh:CommandItem Group="Pages" Title="Cards &amp; alerts" Icon="layers" Tag="display" Keywords="badge chip avatar"/>
+      <megh:CommandItem Group="Pages" Title="Navigation" Icon="panel-left" Tag="navigation" Keywords="tabs menu tooltip"/>
+      <megh:CommandItem Group="Pages" Title="Data table" Icon="columns" Tag="datatable" Keywords="grid search filter paging bulk csv"/>
+      <megh:CommandItem Group="Pages" Title="Tables" Icon="table" Tag="tables" Keywords="datagrid list progress slider"/>
+      <megh:CommandItem Group="Pages" Title="Overlays" Icon="zap" Tag="overlays" Keywords="dialog drawer toast steps timeline"/>
+      <megh:CommandItem Group="Pages" Title="Icons" Icon="grid" Tag="icons"/>
+      <megh:CommandItem Group="Actions" Title="Switch theme" Icon="sun-moon" Tag="!theme" Keywords="dark light mode" Shortcut="T"/>
+      <megh:CommandItem Group="Actions" Title="Show a toast" Icon="info" Tag="!toast" Keywords="notify message"/>
+    </megh:CommandPalette>
+  </megh:CommandPalette.Palette>
+  <DockPanel>
+
+    <!-- Header bar -->
+    <ContentControl DockPanel.Dock="Top" Style="{StaticResource Megh.HeaderBar}">
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+          <Image Source="{DynamicResource Megh.Logo}" Height="34">
+            <Image.Effect>
+              <DropShadowEffect ShadowDepth="0" BlurRadius="10" Opacity="0.45" Color="#3AB3F4"/>
+            </Image.Effect>
+          </Image>
+          <Rectangle Style="{StaticResource Megh.BrandDivider}"/>
+          <TextBlock Style="{StaticResource Megh.BrandName}" Text="UI KIT // WPF"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+          <Button x:Name="ThemeButton" Style="{StaticResource Megh.HeaderBox}" megh:Ui.Icon="moon" ToolTip="Toggle theme" Click="ToggleTheme"/>
+          <Button Style="{StaticResource Megh.HeaderBox}" ToolTip="Notifications">
+            <Grid>
+              <megh:Icon Glyph="bell" Size="18" Margin="0,2,6,0"/>
+              <ContentControl Style="{StaticResource Megh.Badge.Count}" Content="3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0"/>
+            </Grid>
+          </Button>
+          <Button x:Name="AccountButton" Style="{StaticResource Megh.HeaderBox}" megh:Ui.DropDown="True" Margin="4,0,0,0">
+            <StackPanel Orientation="Horizontal">
+              <ContentControl Style="{StaticResource Megh.Avatar}" Content="AL" Margin="0,0,10,0"/>
+              <StackPanel>
+                <TextBlock Text="HELLO, ADA" FontFamily="{DynamicResource Megh.Mono}" FontSize="10.5" Foreground="{DynamicResource Megh.HeaderMuted}"/>
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="Account" FontWeight="SemiBold"/>
+                  <megh:Icon Glyph="chevron-down" Size="13" Margin="4,1,0,0"/>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+            <Button.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="ACCOUNT" Style="{StaticResource Megh.MenuLabel}"/>
+                <MenuItem Header="Profile" megh:Ui.Icon="user"/>
+                <MenuItem Header="Settings" megh:Ui.Icon="settings" InputGestureText="Ctrl+,"/>
+                <Separator/>
+                <MenuItem Header="Sign out" megh:Ui.Icon="log-out" Style="{StaticResource Megh.MenuItem.Danger}"/>
+              </ContextMenu>
+            </Button.ContextMenu>
+          </Button>
+        </StackPanel>
+
+        <TextBox Width="320" HorizontalAlignment="Center" megh:Ui.Icon="search" megh:Ui.Placeholder="Search components…" megh:Ui.Size="Small"
+                 Background="{DynamicResource Megh.HeaderInputBg}" BorderBrush="{DynamicResource Megh.HeaderInputBorder}"/>
+      </DockPanel>
+    </ContentControl>
+
+    <!-- Sidebar -->
+    <Border Style="{StaticResource Megh.Sidebar}" DockPanel.Dock="Left" Padding="0">
+      <DockPanel>
+        <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Megh.Border}" Padding="14,10">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse Style="{StaticResource Megh.Dot}" Fill="{DynamicResource Megh.Success}" Margin="0,0,8,0"/>
+            <TextBlock Style="{StaticResource Megh.Code}" Foreground="{DynamicResource Megh.Muted}" Text="MeghUI 0.2 · WPF"/>
+          </StackPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,6,12,12">
+          <StackPanel x:Name="Nav">
+            <TextBlock Style="{StaticResource Megh.SidebarLabel}"><Run Text="▸ " Foreground="{DynamicResource Megh.Blue300}"/>START</TextBlock>
+            <RadioButton Style="{StaticResource Megh.SidebarLink}" GroupName="nav" Tag="overview" megh:Ui.Icon="dashboard" Content="Overview" Checked="Navigate"/>
+            <TextBlock Style="{StaticResource Megh.SidebarLabel}"><Run Text="▸ " Foreground="{DynamicResource Megh.Blue300}"/>COMPONENTS</TextBlock>
+            <RadioButton Style="{StaticResource Megh.SidebarLink}" GroupName="nav" Tag="buttons" megh:Ui.Icon="square" Content="Buttons" Checked="Navigate"/>
+            <RadioButton Style="{StaticResource Megh.SidebarLink}" GroupName="nav" Tag="forms" megh:Ui.Icon="edit" Content="Forms" Checked="Navigate"/>
+            <RadioButton Style="{StaticResource Megh.SidebarLink}" GroupName="nav" Tag="choices" megh:Ui.Icon="check-square" Content="Choices" Checked="Navigate"/>
+            <RadioButton Style="{StaticResource Megh.SidebarLink}" GroupName="nav" Tag="pickers" megh:Ui.Icon="calendar" Content="Date &amp; time" Checked="Navigate"/>
+            <RadioButton Style="{StaticResource Megh.SidebarLink}" GroupName="nav" Tag="display" megh:Ui.Icon="layers" Content="Cards &amp; alerts" Checked="Navigate"/>
+            <RadioButton Style="{StaticResource Megh.SidebarLink}" GroupName="nav" Tag="navigation" megh:Ui.Icon="panel-left" Content="Navigation" Checked="Navigate"/>
+            <RadioButton Style="{StaticResource Megh.SidebarLink}" GroupName="nav" Tag="tables" megh:Ui.Icon="table" Content="Tables" Checked="Navigate"/>
+            <RadioButton Style="{StaticResource Megh.SidebarLink}" GroupName="nav" Tag="datatable" megh:Ui.Icon="columns" Content="Data table" Checked="Navigate"/>
+            <RadioButton Style="{StaticResource Megh.SidebarLink}" GroupName="nav" Tag="overlays" megh:Ui.Icon="zap" Content="Overlays" Checked="Navigate"/>
+            <RadioButton Style="{StaticResource Megh.SidebarLink}" GroupName="nav" Tag="icons" megh:Ui.Icon="grid" Checked="Navigate">
+              <DockPanel>
+                <ContentControl Style="{StaticResource Megh.Badge.Brand}" x:Name="IconCount" DockPanel.Dock="Right"/>
+                <TextBlock Text="Icons"/>
+              </DockPanel>
+            </RadioButton>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- Page -->
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <ContentControl x:Name="Page" Margin="36,28,36,48" Focusable="False"/>
+    </ScrollViewer>
+
+  </DockPanel>
+</Window>

@@ -1,0 +1,7 @@
+/* ---------- print ---------- */
+@media print {
+  :root { --bg: #fff; --surface: #fff; --text: #000; --text-strong: #000; --muted: #444; --border: #ccc; }
+  body { background: #fff; }
+  .m-app-header, .m-sidebar, .m-toast-stack, .m-btn { display: none !important; }
+  .m-card { box-shadow: none; border: 1px solid #ccc; backdrop-filter: none; }
+}

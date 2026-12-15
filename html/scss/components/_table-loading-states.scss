@@ -1,0 +1,45 @@
+/* ---------- table loading states ----------
+   First load:  tbody.is-skeleton > tr.is-skeleton (meghTable.skeleton() builds
+                them to match the columns, or table[data-skeleton="5"])
+   Refreshing:  .m-table-wrap.is-refreshing keeps the rows, dims them, runs a
+                beam along the top and shows .m-table-status ("Updating…")
+   One row:     tr.is-loading while it saves; tr.is-flash after; tr.is-new
+   No rows:     <td class="m-table-state" colspan="…"> for empty / error */
+.m-table-wrap { position: relative; }
+.m-table-wrap[aria-busy="true"] { cursor: progress; }
+.m-table tr.is-skeleton td { padding-top: 1rem; padding-bottom: 1rem; }
+.m-table tr.is-skeleton .m-skeleton { height: .7em; min-height: 0; width: var(--w, 70%); }
+.m-table tr.is-skeleton td.m-num .m-skeleton, .m-table tr.is-skeleton td.m-text-right .m-skeleton { margin-left: auto; }
+.m-table tr.is-skeleton td.m-col-check .m-skeleton { width: 16px; height: 16px; border-radius: 4px; }
+.m-table tr.is-skeleton .m-skeleton.is-pill { height: 1.25em; border-radius: 99px; }
+.m-table tr.is-skeleton .m-skeleton.is-avatar { display: inline-block; width: 26px; height: 26px; border-radius: 50%; vertical-align: middle; margin-right: .6rem; }
+.m-table tr.is-skeleton .m-skeleton.is-avatar + .m-skeleton { display: inline-block; vertical-align: middle; }
+.m-table tbody tr.is-skeleton:hover { background: none; box-shadow: none; }
+
+.m-table-wrap.is-refreshing tbody { opacity: .42; filter: saturate(.5); pointer-events: none; transition: opacity .2s, filter .2s; }
+.m-table-wrap.is-refreshing::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #5fd4ff, var(--accent), transparent) -70% 0 / 40% 100% no-repeat;
+  filter: drop-shadow(0 0 6px var(--accent)); animation: megh-beam 1.1s ease-in-out infinite; }
+@keyframes megh-beam { to { background-position: 170% 0; } }
+.m-table-status { position: absolute; z-index: 3; top: 3.2rem; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: .5rem; padding: .4rem .9rem .4rem .7rem; border-radius: 99px; background: var(--overlay); border: 1px solid var(--tint-border); box-shadow: var(--shadow-lg), var(--glow); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); font-size: 12.5px; color: var(--text-strong); white-space: nowrap; }
+.m-table-wrap.is-refreshing .m-table-status { display: inline-flex; animation: megh-pop .15s ease-out; }
+.m-table-status .m-spinner, .m-table tr.is-loading .m-spinner { width: 14px; height: 14px; border-width: 2px; }
+
+.m-table tbody tr.is-loading { pointer-events: none; background: linear-gradient(90deg, transparent 20%, var(--tint-strong) 50%, transparent 80%) 0 0 / 200% 100%; animation: megh-shimmer 1.1s linear infinite; box-shadow: inset 2px 0 0 var(--accent); }
+.m-table tbody tr.is-loading td { color: var(--muted); }
+.m-table tbody tr.is-loading :is(.m-btn, .m-badge, input) { opacity: .5; }
+.m-table tbody tr.is-flash { animation: megh-flash 1.6s ease-out; }
+.m-table tbody tr.is-flash.is-danger { animation-name: megh-flash-danger; }
+@keyframes megh-flash { from { background: var(--success-tint); box-shadow: inset 2px 0 0 var(--success); } }
+@keyframes megh-flash-danger { from { background: var(--danger-tint); box-shadow: inset 2px 0 0 var(--danger); } }
+.m-table tbody tr.is-new td { animation: megh-row-in .4s ease-out backwards; }
+.m-table tbody tr.is-new { animation: megh-flash 2s ease-out; }
+@keyframes megh-row-in { from { opacity: 0; transform: translateY(-6px); } }
+
+.m-table td.m-table-state { padding: 2.6rem 1rem; text-align: center; color: var(--muted); font-size: 13.5px; white-space: normal; }
+.m-table td.m-table-state .m-stat-icon { margin: 0 auto .8rem; }
+.m-table td.m-table-state strong { display: block; margin-bottom: .2rem; font-size: 15px; color: var(--text-strong); }
+.m-table td.m-table-state .m-row { justify-content: center; margin-top: .9rem; }
+.m-table td.m-table-state code { font-size: 11.5px; }
+.m-table tbody tr:has(> .m-table-state):hover { background: none; box-shadow: none; }
+.m-table-more { display: flex; align-items: center; justify-content: center; gap: .75rem; padding: .65rem 1.3rem; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }

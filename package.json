@@ -1,0 +1,30 @@
+{
+  "name": "meghui",
+  "private": true,
+  "description": "Megh UI kit: HTML/CSS, React, Angular and WPF (XAML) packages, published under @meghjs",
+  "workspaces": [
+    "html",
+    "react",
+    "angular",
+    "xaml"
+  ],
+  "scripts": {
+    "sync": "node sync-frameworks.mjs",
+    "build": "lerna run build",
+    "typecheck": "lerna run typecheck",
+    "release": "lerna publish",
+    "pack:nuget": "npm run pack -w meghui-xaml",
+    "site": "npm run demo:build -w @meghjs/meghui-react && npm run demo:build -w @meghjs/meghui-angular && node scripts/build-site.mjs"
+  },
+  "devDependencies": {
+    "lerna": "^10.1.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meghjs/meghui.git"
+  },
+  "homepage": "https://github.com/meghjs/meghui#readme",
+  "bugs": {
+    "url": "https://github.com/meghjs/meghui/issues"
+  }
+}

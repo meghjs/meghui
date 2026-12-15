@@ -1,0 +1,134 @@
+@use "sass:map";
+@use "../abstracts/breakpoints" as *;
+
+/* ---------- responsive: mobile fixes ----------
+   Loaded last so it wins over the component rules above. */
+
+/* nothing pushes the page sideways (clip keeps position: sticky working) */
+body { overflow-x: clip; }
+img, video, canvas, iframe { max-width: 100%; }
+img, video { height: auto; }
+
+/* auto grids never ask for more than the screen has */
+.m-grid-auto { grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min, 240px), 100%), 1fr)); }
+
+/* mobile browsers: 100vh hides under the toolbar, dvh does not */
+.m-drawer { height: 100dvh; max-height: 100dvh; }
+.m-sidebar { max-height: calc(100dvh - 60px); }
+.m-sidebar:has(> .m-sidebar-nav) { height: calc(100dvh - 60px); }
+.m-app-aside { max-height: calc(100dvh - 60px); }
+
+.m-bulk-bar { flex-wrap: wrap; }
+.m-modal-foot, .m-card-header { flex-wrap: wrap; }
+.m-header-box { min-width: 0; }
+.m-header-box .m-line-2 { overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 1024px) {
+  .m-app > .m-app-aside.is-open { height: 100dvh; width: min(var(--aside-w, 300px), 90vw); }
+}
+
+@media (max-width: 768px) {
+  /* 16px stops iOS zooming into a focused field */
+  .m-input, .m-select, .m-textarea, .m-header-search input, .m-sidebar-search .m-input { font-size: 16px; }
+  .m-sidebar.m-sidebar-offcanvas, .m-sidebar.m-sidebar-offcanvas:has(> .m-sidebar-nav) { height: 100dvh; }
+  .m-app-header { gap: .35rem; padding: .4rem .6rem; }
+  .m-brand-divider { display: none; }
+  .m-sticky { position: static; }
+  .m-container, .m-container-fluid { padding-left: .75rem; padding-right: .75rem; }
+}
+
+@media (max-width: 640px) {
+  .m-page-header { align-items: stretch; }
+  .m-page-header > :first-child { min-width: 0; flex-basis: 100%; }
+  .m-card-body { padding: 1rem; }
+  .m-card-header, .m-toolbar, .m-bulk-bar, .m-table-foot, .m-modal-head, .m-modal-body, .m-modal-foot, .m-form-section { padding-left: 1rem; padding-right: 1rem; }
+  .m-table th, .m-table td { padding: .6rem .9rem; }
+  .m-toolbar > .m-input-icon { flex-basis: 100%; max-width: none; }
+  .m-toolbar .m-ms, .m-toolbar .m-select { flex: 1 1 140px; min-width: 0; }
+  .m-modal-foot > .m-btn { flex: 1 1 auto; }
+  .m-save-bar { border-radius: 14px; flex-wrap: wrap; bottom: .5rem; }
+  .m-brand-name { display: none; }
+}
+
+/* ---------- responsive: utilities ----------
+   Mobile first, same naming as .m-span-md-6: a -sm/-md/-lg/-xl class applies
+   from that width up (sm 640, md 768, lg 1024, xl 1280).
+     Display:  .m-hidden  .m-hide-{bp}-up  .m-hide-below-{bp}
+               .m-block-{bp} .m-flex-{bp} .m-inline-flex-{bp} .m-inline-block-{bp} .m-grid-on-{bp}
+     Grid:     .m-grid-{bp}-{1-6|12}  .m-span-{bp}-full
+     Flex:     .m-flex-{bp}-row|col|wrap|nowrap  .m-items-{bp}-*  .m-justify-{bp}-*
+               .m-order-{bp}-first|last|none
+     Spacing:  .m-gap-{bp}-{0-6}  .m-p-{bp}-{0-4}
+     Text:     .m-text-left|center|right(-{bp})
+     Width:    .m-w-full  .m-w-{bp}-auto|full
+   Phone helpers (768px and under, like .m-hide-mobile):
+     .m-stack-mobile  .m-full-mobile  .m-btn-block-mobile  .m-text-center-mobile
+     .m-scroll-x-mobile  .m-p-0-mobile  .m-hide-mobile / .m-show-mobile */
+
+$m-gaps: (0: 0, 1: .25rem, 2: .5rem, 3: .75rem, 4: 1rem, 5: 1.5rem, 6: 2rem);
+$m-pads: (0: 0, 1: .5rem, 2: 1rem, 3: 1.5rem, 4: 2rem);
+$m-items: (start: flex-start, center: center, end: flex-end, stretch: stretch, baseline: baseline);
+$m-justify: (start: flex-start, center: center, end: flex-end, between: space-between, around: space-around, evenly: space-evenly);
+$m-displays: (block: block, flex: flex, inline-flex: inline-flex, inline-block: inline-block, grid-on: grid);
+
+.m-hidden { display: none !important; }
+.m-w-full { width: 100%; }
+.m-text-left { text-align: left; }
+.m-text-right { text-align: right; }
+.m-scroll-x { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.m-scroll-x > * { flex-shrink: 0; }
+
+@each $bp, $w in $breakpoints {
+  @include down($bp) {
+    .m-hide-below-#{$bp} { display: none !important; }
+  }
+  @include up($bp) {
+    .m-hide-#{$bp}-up { display: none !important; }
+    @each $name, $value in $m-displays {
+      .m-#{$name}-#{$bp} { display: $value; }
+    }
+    @each $n in (1, 2, 3, 4, 5, 6, 12) {
+      .m-grid-#{$bp}-#{$n} { grid-template-columns: repeat($n, minmax(0, 1fr)); }
+    }
+    .m-span-#{$bp}-full { grid-column: 1 / -1; }
+    .m-flex-#{$bp}-row { flex-direction: row; }
+    .m-flex-#{$bp}-col { flex-direction: column; }
+    .m-flex-#{$bp}-wrap { flex-wrap: wrap; }
+    .m-flex-#{$bp}-nowrap { flex-wrap: nowrap; }
+    @each $name, $value in $m-items {
+      .m-items-#{$bp}-#{$name} { align-items: $value; }
+    }
+    @each $name, $value in $m-justify {
+      .m-justify-#{$bp}-#{$name} { justify-content: $value; }
+    }
+    .m-order-#{$bp}-first { order: -1; }
+    .m-order-#{$bp}-last { order: 999; }
+    .m-order-#{$bp}-none { order: 0; }
+    @each $n, $value in $m-gaps {
+      .m-gap-#{$bp}-#{$n} { gap: $value; }
+    }
+    @each $n, $value in $m-pads {
+      .m-p-#{$bp}-#{$n} { padding: $value; }
+    }
+    .m-text-#{$bp}-left { text-align: left; }
+    .m-text-#{$bp}-center { text-align: center; }
+    .m-text-#{$bp}-right { text-align: right; }
+    .m-w-#{$bp}-auto { width: auto; }
+    .m-w-#{$bp}-full { width: 100%; }
+  }
+}
+
+/* phone helpers: same 768px cut as .m-hide-mobile */
+.m-show-mobile { display: none !important; }
+@media (max-width: 768px) {
+  .m-show-mobile { display: revert !important; }
+  .m-stack-mobile { display: flex; flex-direction: column; align-items: stretch; }
+  .m-stack-mobile > * { width: 100%; max-width: none; }
+  .m-full-mobile { width: 100% !important; max-width: none !important; }
+  .m-btn-block-mobile, .m-btn-block-mobile > .m-btn { width: 100%; justify-content: center; }
+  .m-btn-block-mobile:has(> .m-btn) { display: flex; flex-direction: column; gap: .5rem; }
+  .m-text-center-mobile { text-align: center; }
+  .m-p-0-mobile { padding: 0 !important; }
+  .m-scroll-x-mobile { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  .m-scroll-x-mobile > * { flex-shrink: 0; }
+}

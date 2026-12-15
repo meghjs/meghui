@@ -1,0 +1,88 @@
+/* ---------- tokens: dark (default) ---------- */
+:root {
+  --megh-blue-900: #013f80;
+  --megh-blue-700: #016ad3;
+  --megh-blue-500: #0183ef;
+  --megh-blue-300: #3ab3f4;
+  --megh-cyan: #5fd4ff;
+  --megh-red: #e40205;
+  --megh-red-glow: #ff2d4a;
+  --megh-green: #19e3a6;
+  --megh-amber: #ffb547;
+  --megh-gradient: linear-gradient(135deg, #016ad3 0%, #0183ef 45%, #3ab3f4 100%);
+  --megh-gradient-hot: linear-gradient(135deg, #0183ef 0%, #3ab3f4 55%, #5fd4ff 100%);
+
+  --bg: #040a13;
+  --bg-grid: rgba(58, 179, 244, 0.06);
+  --bg-glow-1: rgba(1, 131, 239, 0.22);
+  --bg-glow-2: rgba(228, 2, 5, 0.10);
+  /* Navbar: follows the theme; .m-app-header-dark / .m-app-header-light pin it. */
+  --header: rgba(5, 12, 22, 0.72);
+  --header-text: #eaf6ff;
+  --header-muted: #7f9bb5;
+  --header-brand: #5fd4ff;
+  --header-brand-glow: 0 0 12px rgba(95, 212, 255, .6);
+  --header-hover: rgba(58, 179, 244, .08);
+  --header-hover-border: rgba(95, 212, 255, .45);
+  --header-hover-glow: 0 0 14px rgba(58, 179, 244, .25);
+  --header-input-bg: rgba(3, 9, 17, .6);
+  --header-input-border: rgba(95, 212, 255, .3);
+  --header-input-text: #eaf6ff;
+  --header-input-placeholder: #6c8aa6;
+  --header-active: rgba(58, 179, 244, .16);
+  --header-active-text: #fff;
+  --header-beam-opacity: .7;
+  --header-shadow: none;
+
+  --surface: rgba(14, 26, 42, 0.62);
+  --surface-solid: #0c1726;
+  --surface-2: rgba(58, 179, 244, 0.05);
+  --overlay: rgba(8, 18, 32, 0.94);          /* dropdowns, modals, drawers, toasts */
+  --overlay-border: rgba(95, 212, 255, 0.32);
+  --backdrop: rgba(2, 6, 12, 0.72);
+  --border: rgba(58, 179, 244, 0.18);
+  --border-strong: rgba(58, 179, 244, 0.32);
+  --edge: linear-gradient(135deg, rgba(95, 212, 255, .55), rgba(1, 106, 211, .15) 40%, rgba(255, 255, 255, .04) 60%, rgba(58, 179, 244, .35));
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-lg: 0 24px 60px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(58, 179, 244, .2);
+  --glow: 0 0 16px rgba(58, 179, 244, 0.3);
+  --glow-strong: 0 0 0 1px rgba(95, 212, 255, .6), 0 0 22px rgba(58, 179, 244, 0.6), 0 0 48px rgba(1, 131, 239, 0.35);
+  --text-glow: 0 0 10px rgba(95, 212, 255, .55);
+  --focus-ring: 0 0 0 1px var(--megh-blue-300), 0 0 0 4px rgba(58, 179, 244, .25), 0 0 20px rgba(58, 179, 244, .35);
+  --blur: blur(14px) saturate(140%);
+
+  --text: #c6d6e6;
+  --text-strong: #f2f9ff;
+  --muted: #7f9bb5;
+  --hover: rgba(58, 179, 244, 0.08);
+  --link: var(--megh-cyan);
+  --link-hover: var(--megh-red-glow);
+  --input-bg: rgba(3, 9, 17, 0.7);
+
+  /* Semantic colours: text-safe on the theme's surfaces. */
+  --accent: var(--megh-cyan);                 /* active text, icons, markers */
+  --tint: rgba(58, 179, 244, 0.1);            /* brand-tinted fill */
+  --tint-strong: rgba(58, 179, 244, 0.2);
+  --tint-border: rgba(95, 212, 255, 0.42);
+  --info: var(--megh-blue-300);
+  --success: var(--megh-green);
+  --success-tint: rgba(25, 227, 166, 0.09);
+  --success-border: rgba(25, 227, 166, 0.4);
+  --warning: var(--megh-amber);
+  --warning-tint: rgba(255, 181, 71, 0.09);
+  --warning-border: rgba(255, 181, 71, 0.4);
+  --danger: var(--megh-red-glow);
+  --danger-tint: rgba(255, 45, 74, 0.1);
+  --danger-border: rgba(255, 45, 74, 0.42);
+  --skeleton: rgba(58, 179, 244, 0.08);
+  --skeleton-shine: rgba(95, 212, 255, 0.16);
+
+  --radius-btn: 6px;
+  --radius-card: 12px;
+  --radius-input: 6px;
+  --radius-sm: 4px;
+
+  --font: "Space Grotesk", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}

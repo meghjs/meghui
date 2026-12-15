@@ -1,0 +1,65 @@
+/* ---------- tokens: light (frosted) ----------
+ * The same block twice: once for a light OS with no data-theme, once for
+ * data-theme="light". CSS can't share it, so keep the two in sync. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #eef4fa; --bg-grid: rgba(1, 106, 211, 0.06);
+    --bg-glow-1: rgba(58, 179, 244, 0.30); --bg-glow-2: rgba(228, 2, 5, 0.06);
+    --header: rgba(255, 255, 255, 0.82); --header-text: #06121f; --header-muted: #556b84;
+    --header-brand: #0160c0; --header-brand-glow: none;
+    --header-hover: rgba(1, 131, 239, .07); --header-hover-border: rgba(1, 106, 211, .22); --header-hover-glow: none;
+    --header-input-bg: rgba(1, 106, 211, .045); --header-input-border: rgba(1, 106, 211, .22); --header-input-text: #06121f; --header-input-placeholder: #7a8ea6;
+    --header-active: rgba(1, 131, 239, .1); --header-active-text: #0160c0;
+    --header-beam-opacity: .45; --header-shadow: 0 6px 20px -14px rgba(1, 63, 128, .35);
+    --surface: rgba(255, 255, 255, 0.72); --surface-solid: #ffffff; --surface-2: rgba(1, 106, 211, 0.045);
+    --overlay: rgba(255, 255, 255, 0.97); --overlay-border: rgba(1, 106, 211, 0.22); --backdrop: rgba(6, 18, 31, 0.38);
+    --border: rgba(1, 106, 211, 0.15); --border-strong: rgba(1, 106, 211, 0.3);
+    --edge: linear-gradient(135deg, rgba(58, 179, 244, .7), rgba(255, 255, 255, .6) 45%, rgba(1, 106, 211, .3));
+    --shadow: 0 10px 30px -14px rgba(1, 63, 128, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --shadow-lg: 0 24px 60px -16px rgba(1, 63, 128, 0.35), 0 0 0 1px rgba(1, 106, 211, .12);
+    --glow: 0 4px 16px -4px rgba(1, 131, 239, 0.3);
+    --glow-strong: 0 0 0 1px rgba(1, 131, 239, .45), 0 8px 24px -6px rgba(1, 131, 239, .6);
+    --text-glow: none;
+    --focus-ring: 0 0 0 1px var(--megh-blue-500), 0 0 0 4px rgba(1, 131, 239, .2);
+    --text: #22344b; --text-strong: #06121f; --muted: #556b84;
+    --hover: rgba(1, 131, 239, 0.07); --link: #0160c0; --link-hover: var(--megh-red);
+    --input-bg: rgba(255, 255, 255, 0.92);
+    --accent: #0160c0; --tint: rgba(1, 131, 239, 0.08); --tint-strong: rgba(1, 131, 239, 0.15); --tint-border: rgba(1, 106, 211, 0.32);
+    --info: #0167c6;
+    --success: #04795a; --success-tint: rgba(4, 121, 90, 0.08); --success-border: rgba(4, 121, 90, 0.32);
+    --warning: #9a5800; --warning-tint: rgba(199, 119, 0, 0.09); --warning-border: rgba(199, 119, 0, 0.35);
+    --danger: #c40004; --danger-tint: rgba(228, 2, 5, 0.07); --danger-border: rgba(228, 2, 5, 0.32);
+    --skeleton: rgba(1, 106, 211, 0.11); --skeleton-shine: rgba(1, 106, 211, 0.03);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef4fa; --bg-grid: rgba(1, 106, 211, 0.06);
+  --bg-glow-1: rgba(58, 179, 244, 0.30); --bg-glow-2: rgba(228, 2, 5, 0.06);
+  --header: rgba(255, 255, 255, 0.82); --header-text: #06121f; --header-muted: #556b84;
+  --header-brand: #0160c0; --header-brand-glow: none;
+  --header-hover: rgba(1, 131, 239, .07); --header-hover-border: rgba(1, 106, 211, .22); --header-hover-glow: none;
+  --header-input-bg: rgba(1, 106, 211, .045); --header-input-border: rgba(1, 106, 211, .22); --header-input-text: #06121f; --header-input-placeholder: #7a8ea6;
+  --header-active: rgba(1, 131, 239, .1); --header-active-text: #0160c0;
+  --header-beam-opacity: .45; --header-shadow: 0 6px 20px -14px rgba(1, 63, 128, .35);
+  --surface: rgba(255, 255, 255, 0.72); --surface-solid: #ffffff; --surface-2: rgba(1, 106, 211, 0.045);
+  --overlay: rgba(255, 255, 255, 0.97); --overlay-border: rgba(1, 106, 211, 0.22); --backdrop: rgba(6, 18, 31, 0.38);
+  --border: rgba(1, 106, 211, 0.15); --border-strong: rgba(1, 106, 211, 0.3);
+  --edge: linear-gradient(135deg, rgba(58, 179, 244, .7), rgba(255, 255, 255, .6) 45%, rgba(1, 106, 211, .3));
+  --shadow: 0 10px 30px -14px rgba(1, 63, 128, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-lg: 0 24px 60px -16px rgba(1, 63, 128, 0.35), 0 0 0 1px rgba(1, 106, 211, .12);
+  --glow: 0 4px 16px -4px rgba(1, 131, 239, 0.3);
+  --glow-strong: 0 0 0 1px rgba(1, 131, 239, .45), 0 8px 24px -6px rgba(1, 131, 239, .6);
+  --text-glow: none;
+  --focus-ring: 0 0 0 1px var(--megh-blue-500), 0 0 0 4px rgba(1, 131, 239, .2);
+  --text: #22344b; --text-strong: #06121f; --muted: #556b84;
+  --hover: rgba(1, 131, 239, 0.07); --link: #0160c0; --link-hover: var(--megh-red);
+  --input-bg: rgba(255, 255, 255, 0.92);
+  --accent: #0160c0; --tint: rgba(1, 131, 239, 0.08); --tint-strong: rgba(1, 131, 239, 0.15); --tint-border: rgba(1, 106, 211, 0.32);
+  --info: #0167c6;
+  --success: #04795a; --success-tint: rgba(4, 121, 90, 0.08); --success-border: rgba(4, 121, 90, 0.32);
+  --warning: #9a5800; --warning-tint: rgba(199, 119, 0, 0.09); --warning-border: rgba(199, 119, 0, 0.35);
+  --danger: #c40004; --danger-tint: rgba(228, 2, 5, 0.07); --danger-border: rgba(228, 2, 5, 0.32);
+  --skeleton: rgba(1, 106, 211, 0.11); --skeleton-shine: rgba(1, 106, 211, 0.03);
+}

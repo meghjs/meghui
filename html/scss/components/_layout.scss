@@ -1,0 +1,28 @@
+/* ---------- layout ---------- */
+.m-app { flex: 1; display: flex; min-height: 0; }
+.m-page { flex: 1; min-width: 0; padding: 1.75rem 2.25rem 3rem; }
+.m-page-narrow { max-width: 760px; margin: 0 auto; width: 100%; }
+.m-page-title { margin-bottom: .25rem; }
+.m-page-subtitle { color: var(--muted); margin-bottom: 1.25rem; }
+.m-page-header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
+.m-page-header > :first-child { flex: 1; min-width: 220px; }
+.m-page-header .m-page-subtitle { margin-bottom: 0; }
+.m-page-header .m-breadcrumb { margin-bottom: .5rem; }
+.m-grid { display: grid; gap: 1rem; }
+.m-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.m-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.m-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.m-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.m-row-between { justify-content: space-between; }
+.m-row-end { justify-content: flex-end; }
+.m-row-nowrap { flex-wrap: nowrap; }
+.m-stack { display: flex; flex-direction: column; gap: .75rem; }
+.m-stack-sm { gap: .4rem; }
+.m-stack-lg { gap: 1.25rem; }
+.m-app-footer { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 1rem 2.25rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.m-app-footer .m-spacer { flex: 1; }
+
+/* Centered page for sign-in, sign-up, password reset. */
+.m-auth { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+.m-auth .m-card { width: 100%; max-width: 400px; }
+.m-auth-logo { display: block; height: 40px; margin: 0 auto 1.25rem; filter: drop-shadow(0 0 12px rgba(58, 179, 244, .45)); }

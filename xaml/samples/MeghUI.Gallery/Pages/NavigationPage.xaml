@@ -1,0 +1,90 @@
+<UserControl x:Class="MeghUI.Gallery.Pages.NavigationPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:megh="clr-namespace:MeghUI;assembly=MeghUI">
+  <StackPanel>
+    <TextBlock Style="{StaticResource Megh.H1}" Text="Navigation"/>
+    <TextBlock Style="{StaticResource Megh.MutedText}" Margin="0,4,0,24" Text="Tabs with a glowing underline, accordions, dropdown menus, breadcrumbs and pagination."/>
+
+    <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Tabs">
+      <TabControl>
+        <TabItem Header="Overview" megh:Ui.Icon="dashboard">
+          <TextBlock Style="{StaticResource Megh.MutedText}" Text="Every TabControl gets the look. Selected tab: strong text and the accent underline."/>
+        </TabItem>
+        <TabItem Header="Workers" megh:Ui.Icon="cpu">
+          <TextBlock Style="{StaticResource Megh.MutedText}" Text="3 workers on 2 machines."/>
+        </TabItem>
+        <TabItem Header="Logs" megh:Ui.Icon="terminal">
+          <TextBlock Style="{StaticResource Megh.MutedText}" Text="Nothing new in the last hour."/>
+        </TabItem>
+        <TabItem Header="Billing" IsEnabled="False"/>
+      </TabControl>
+    </HeaderedContentControl>
+
+    <Grid Margin="0,16,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition/>
+        <ColumnDefinition Width="16"/>
+        <ColumnDefinition/>
+      </Grid.ColumnDefinitions>
+
+      <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Accordion" Padding="0">
+        <StackPanel>
+          <Expander Style="{StaticResource Megh.Accordion}" Header="How do workers pick up jobs?" IsExpanded="True">
+            <TextBlock TextWrapping="Wrap" Text="Each worker polls its queues and takes the oldest ready job. Run them in their own process with megh worker:run."/>
+          </Expander>
+          <Expander Style="{StaticResource Megh.Accordion}" Header="What happens when a job fails?">
+            <TextBlock TextWrapping="Wrap" Text="It retries with backoff until it runs out of attempts, then lands in the failed list."/>
+          </Expander>
+          <Expander Style="{StaticResource Megh.Accordion}" Header="Can I pause a queue?" BorderThickness="0">
+            <TextBlock TextWrapping="Wrap" Text="Yes: megh queue:pause mail."/>
+          </Expander>
+        </StackPanel>
+      </HeaderedContentControl>
+
+      <HeaderedContentControl Grid.Column="2" Style="{StaticResource Megh.Card}" Header="Menus, breadcrumbs, pages">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Megh.Label}" Text="DROPDOWN · megh:Ui.DropDown + ContextMenu"/>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+            <Button x:Name="ActionsButton" Content="Actions" megh:Ui.Icon="chevron-down" megh:Ui.DropDown="True" Margin="0,0,10,0">
+              <Button.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Retry" megh:Ui.Icon="refresh" InputGestureText="R"/>
+                  <MenuItem Header="Duplicate" megh:Ui.Icon="copy" InputGestureText="Ctrl+D"/>
+                  <MenuItem Header="Pin to top" megh:Ui.Icon="bookmark" IsCheckable="True" IsChecked="True"/>
+                  <Separator/>
+                  <MenuItem Header="Delete" megh:Ui.Icon="trash" Style="{StaticResource Megh.MenuItem.Danger}"/>
+                </ContextMenu>
+              </Button.ContextMenu>
+            </Button>
+            <TextBlock Style="{StaticResource Megh.Small}" VerticalAlignment="Center" Text="Right-click menus use the same look."/>
+          </StackPanel>
+
+          <TextBlock Style="{StaticResource Megh.Label}" Text="BREADCRUMB"/>
+          <TextBlock Style="{StaticResource Megh.Code}" Foreground="{DynamicResource Megh.Muted}" Margin="0,0,0,18">
+            <Hyperlink>Projects</Hyperlink><Run Text="  /  " Foreground="{DynamicResource Megh.Blue300}"/><Hyperlink>shop-events</Hyperlink><Run Text="  /  " Foreground="{DynamicResource Megh.Blue300}"/><Run Text="Settings" Foreground="{DynamicResource Megh.TextStrong}"/>
+          </TextBlock>
+
+          <TextBlock Style="{StaticResource Megh.Label}" Text="PAGINATION"/>
+          <StackPanel Orientation="Horizontal">
+            <StackPanel.Resources>
+              <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="megh:Ui.Size" Value="Small"/>
+                <Setter Property="MinWidth" Value="32"/>
+                <Setter Property="Margin" Value="0,0,5,0"/>
+                <Setter Property="FontFamily" Value="{DynamicResource Megh.Mono}"/>
+              </Style>
+            </StackPanel.Resources>
+            <Button megh:Ui.Icon="chevron-left" IsEnabled="False"/>
+            <Button Content="1" Style="{StaticResource Megh.Button.Primary}" megh:Ui.Size="Small" MinWidth="32" Margin="0,0,5,0" FontFamily="{DynamicResource Megh.Mono}"/>
+            <Button Content="2"/>
+            <Button Content="3"/>
+            <TextBlock Text="…" Foreground="{DynamicResource Megh.Muted}" VerticalAlignment="Center" Margin="4,0,9,0"/>
+            <Button Content="42"/>
+            <Button megh:Ui.Icon="chevron-right"/>
+          </StackPanel>
+        </StackPanel>
+      </HeaderedContentControl>
+    </Grid>
+  </StackPanel>
+</UserControl>

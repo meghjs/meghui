@@ -1,0 +1,62 @@
+{{--
+  Admin shell: header, sidebar, page, footer.
+
+  @extends('layouts.app')
+  @section('title', 'Users')
+  @section('sidebar') ...your .m-sidebar-link items... @endsection   (optional)
+  @section('aside') ...a right-hand .m-app-aside panel... @endsection  (optional)
+  @section('shell', 'm-shell-fixed')   header stays, sidebar and page scroll on their own
+  @section('content') ... @endsection
+--}}
+<!doctype html>
+<html lang="en">
+<head>
+  @include('partials.head')
+</head>
+<body class="m-shell @yield('shell')">
+  @include('partials.icons')
+
+  <header class="m-app-header">
+    <a href="/" class="m-header-box m-brand">
+      <img src="/static/megh-logo.svg" alt="Megh">
+      <span class="m-brand-divider"></span>
+      <span class="m-brand-name">@yield('app', 'Megh')</span>
+    </a>
+    <div class="m-header-spacer"></div>
+    @section('header')
+    @show
+    @include('partials.theme-toggle')
+    <button class="m-header-box m-menu-toggle" type="button" data-sidebar-toggle="app-sidebar" aria-label="Menu" aria-expanded="false">
+      <svg class="m-icon" style="font-size:18px"><use href="#i-menu"/></svg>
+    </button>
+  </header>
+
+  <div class="m-app">
+    <aside class="m-sidebar m-sidebar-offcanvas" id="app-sidebar" data-remember aria-label="Main">
+      <nav class="m-sidebar-nav">
+        @section('sidebar')
+          <a href="/" class="m-sidebar-link"><svg class="m-icon"><use href="#i-dashboard"/></svg> <span class="m-sidebar-text">Dashboard</span></a>
+        @show
+      </nav>
+      <div class="m-sidebar-footer">
+        <button class="m-sidebar-collapse" type="button" data-sidebar-collapse="app-sidebar" aria-expanded="true" aria-label="Collapse sidebar">
+          <svg class="m-icon"><use href="#i-chevrons-left"/></svg> <span class="m-sidebar-text">Collapse</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="m-page">
+      @include('partials.flash')
+      @yield('content')
+    </main>
+
+    @yield('aside')
+  </div>
+
+  @section('footer')
+    <footer class="m-app-footer"><span>© @yield('app', 'Megh')</span><span class="m-spacer"></span><span>Built with MeghJs</span></footer>
+  @show
+
+  @stack('scripts')
+</body>
+</html>

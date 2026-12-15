@@ -1,0 +1,17 @@
+/* ---------- alerts: glass with a neon edge ---------- */
+.m-alert { position: relative; display: flex; gap: .65rem; align-items: flex-start; border-radius: var(--radius-card); border: 1px solid var(--border); padding: .9rem 1.1rem .9rem 1.25rem; background: var(--surface); color: var(--text-strong); backdrop-filter: var(--blur); overflow: hidden; }
+.m-alert::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: currentColor; box-shadow: 0 0 12px currentColor; }
+.m-alert .m-icon { font-size: 1.1rem; margin-top: .1rem; }
+.m-alert strong { display: block; }
+.m-alert > div { color: var(--text-strong); flex: 1; }
+.m-alert .m-alert-close { margin-left: auto; background: none; border: 0; color: var(--muted); cursor: pointer; display: flex; padding: .1rem; }
+.m-alert .m-alert-close:hover { color: var(--text-strong); }
+.m-alert-info { color: var(--info); border-color: var(--tint-border); background: linear-gradient(90deg, var(--tint-strong), var(--surface) 60%); }
+.m-alert-success { color: var(--success); border-color: var(--success-border); background: linear-gradient(90deg, var(--success-tint), var(--surface) 60%); }
+.m-alert-warning { color: var(--warning); border-color: var(--warning-border); background: linear-gradient(90deg, var(--warning-tint), var(--surface) 60%); }
+.m-alert-danger { color: var(--danger); border-color: var(--danger-border); background: linear-gradient(90deg, var(--danger-tint), var(--surface) 60%); }
+
+/* Full-width strip above the page (maintenance, impersonation, trial). */
+.m-banner { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .5rem 1rem; font-size: 13px; background: var(--tint-strong); color: var(--text-strong); border-bottom: 1px solid var(--tint-border); }
+.m-banner.is-danger { background: var(--danger-tint); border-color: var(--danger-border); }
+.m-banner.is-warning { background: var(--warning-tint); border-color: var(--warning-border); }

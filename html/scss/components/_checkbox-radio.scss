@@ -1,0 +1,44 @@
+/* ---------- checkbox & radio ----------
+   Every checkbox and radio in the kit: neon fill when checked, a drawn
+   check, indeterminate dash. Add .m-native to an input to keep the browser's. */
+.m-check { display: inline-flex; align-items: center; gap: .55rem; cursor: pointer; color: var(--text-strong); }
+.m-check:has(input:disabled) { cursor: not-allowed; opacity: .55; }
+.m-check-desc { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: .1rem; }
+.m-check:has(.m-check-desc) { align-items: flex-start; }
+.m-check:has(.m-check-desc) > input { margin-top: .15rem; }
+input[type="checkbox"]:not(.m-native), input[type="radio"]:not(.m-native) {
+  appearance: none; -webkit-appearance: none; flex-shrink: 0; margin: 0; width: 16px; height: 16px;
+  display: inline-grid; place-content: center; vertical-align: -3px; cursor: pointer;
+  border: 1.5px solid var(--border-strong); border-radius: 4px; background: var(--input-bg); color: #fff;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+input[type="radio"]:not(.m-native) { border-radius: 50%; }
+input[type="checkbox"]:not(.m-native)::before {
+  content: ""; width: 10px; height: 10px; background: currentColor; transform: scale(0); transition: transform .14s cubic-bezier(.3, 1.6, .5, 1);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+input[type="radio"]:not(.m-native)::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; transform: scale(0); transition: transform .14s cubic-bezier(.3, 1.6, .5, 1); }
+input[type="checkbox"]:not(.m-native):hover, input[type="radio"]:not(.m-native):hover { border-color: var(--megh-blue-300); }
+input[type="checkbox"]:not(.m-native):is(:checked, :indeterminate), input[type="radio"]:not(.m-native):checked {
+  background: var(--megh-gradient); border-color: transparent; box-shadow: 0 0 0 1px rgba(95, 212, 255, .45), var(--glow);
+}
+input[type="checkbox"]:not(.m-native):checked::before, input[type="radio"]:not(.m-native):checked::before { transform: scale(1); }
+input[type="checkbox"]:not(.m-native):indeterminate::before { clip-path: none; width: 8px; height: 2px; border-radius: 1px; transform: scale(1); }
+input[type="checkbox"]:not(.m-native):focus-visible, input[type="radio"]:not(.m-native):focus-visible { outline: none; box-shadow: var(--focus-ring); }
+input[type="checkbox"]:not(.m-native):disabled, input[type="radio"]:not(.m-native):disabled { cursor: not-allowed; opacity: .55; box-shadow: none; }
+input[type="checkbox"]:not(.m-native)[aria-invalid="true"], input[type="checkbox"].is-danger { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-tint); }
+.m-check-sm input { width: 14px; height: 14px; }
+.m-check-lg input { width: 20px; height: 20px; }
+.m-check-lg input[type="checkbox"]::before { width: 12px; height: 12px; }
+.m-check-lg input[type="radio"]::before { width: 8px; height: 8px; }
+.m-check-list { display: flex; flex-direction: column; gap: .55rem; }
+.m-check-list.is-inline { flex-direction: row; flex-wrap: wrap; gap: .5rem 1.25rem; }
+/* Selectable card: <label class="m-check-card"><input type="radio">..</label> */
+.m-check-card { position: relative; display: flex; gap: .7rem; align-items: flex-start; padding: .85rem 1rem; cursor: pointer; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--surface-2); transition: border-color .15s, background .15s, box-shadow .15s; }
+.m-check-card > input { margin-top: .15rem; }
+.m-check-card strong { display: block; color: var(--text-strong); font-weight: 600; }
+.m-check-card:hover { border-color: var(--tint-border); }
+.m-check-card:has(input:checked) { border-color: var(--megh-blue-300); background: var(--tint); box-shadow: var(--glow); }
+.m-check-card:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+.m-check-card:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+.m-check-card .m-check-meta { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--text-strong); }

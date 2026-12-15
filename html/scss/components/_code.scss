@@ -1,0 +1,79 @@
+/* ---------- code ----------
+   <div class="m-code-block"> [.m-code-head] <pre class="m-code" data-lang="ts"> …
+   Dark in both themes; .m-code-block.is-themed follows the theme instead.
+   megh-ui-future.js: data-lang highlights plain text (ts js html css json sh
+   diff console), data-lines numbers them, data-highlight="2,4-6" marks lines,
+   data-collapse="12" folds long code, [data-code-file] tabs switch files. */
+.m-code-block { --code-bg: rgba(2, 6, 12, .9); --code-head: rgba(8, 18, 32, .95); --code-border: rgba(95, 212, 255, .22); --code-ink: #c6d6e6; --code-dim: #6c8aa6;
+  --code-gutter: #3d5670; --code-mark: rgba(58, 179, 244, .12); --code-mark-edge: #3ab3f4; --code-add: rgba(25, 227, 166, .1); --code-add-ink: #19e3a6; --code-del: rgba(255, 77, 109, .1); --code-del-ink: #ff6b8a;
+  --tok-c: #6c8aa6; --tok-k: #ff6b8a; --tok-s: #19e3a6; --tok-t: #5fd4ff; --tok-a: #ffb547; --tok-f: #b39dff;
+  position: relative; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .m-code-block.is-themed { --code-bg: #f6f9fd; --code-head: #edf3fa; --code-border: rgba(1, 63, 128, .16); --code-ink: #1f3247; --code-dim: #5f7690; --code-gutter: #9fb2c6;
+    --code-mark: rgba(1, 106, 211, .08); --code-mark-edge: #0077e6; --code-add: rgba(0, 150, 100, .09); --code-add-ink: #00805a; --code-del: rgba(214, 31, 60, .08); --code-del-ink: #c4122f;
+    --tok-c: #6a7f95; --tok-k: #c4123e; --tok-s: #00805a; --tok-t: #0060c0; --tok-a: #a85b00; --tok-f: #6c3fd6; }
+}
+:root[data-theme="light"] .m-code-block.is-themed { --code-bg: #f6f9fd; --code-head: #edf3fa; --code-border: rgba(1, 63, 128, .16); --code-ink: #1f3247; --code-dim: #5f7690; --code-gutter: #9fb2c6;
+  --code-mark: rgba(1, 106, 211, .08); --code-mark-edge: #0077e6; --code-add: rgba(0, 150, 100, .09); --code-add-ink: #00805a; --code-del: rgba(214, 31, 60, .08); --code-del-ink: #c4122f;
+  --tok-c: #6a7f95; --tok-k: #c4123e; --tok-s: #00805a; --tok-t: #0060c0; --tok-a: #a85b00; --tok-f: #6c3fd6; }
+.m-code { position: relative; margin: 0; padding: .9rem 1.1rem; overflow-x: auto; border-radius: var(--radius-card); background: var(--code-bg, rgba(2, 6, 12, .9)); border: 1px solid var(--code-border, rgba(95, 212, 255, .22)); color: var(--code-ink, #c6d6e6); font-size: 12.5px; line-height: 1.6; tab-size: 2; }
+.m-code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+.m-code .m-tok-c { color: var(--tok-c, #6c8aa6); font-style: italic; }   /* comment */
+.m-code .m-tok-k { color: var(--tok-k, #ff6b8a); }                        /* keyword */
+.m-code .m-tok-s { color: var(--tok-s, #19e3a6); }                        /* string */
+.m-code .m-tok-t { color: var(--tok-t, #5fd4ff); }                        /* tag, type, key */
+.m-code .m-tok-a { color: var(--tok-a, #ffb547); }                        /* attribute, number */
+.m-code .m-tok-f { color: var(--tok-f, #b39dff); }                        /* function, decorator */
+.m-code-block .m-code-lang { position: absolute; z-index: 2; top: .45rem; right: 2.6rem; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--code-dim); }
+.m-code-block .m-code-copy { position: absolute; top: .35rem; right: .35rem; z-index: 2; color: #8fb0cc; background: rgba(58, 179, 244, .08); border: 1px solid rgba(95, 212, 255, .2); }
+.m-code-block .m-code-copy:hover { color: #fff; }
+.m-code-block .m-code-copy.is-copied { color: var(--megh-green); border-color: var(--megh-green); }
+.m-code-block.is-themed .m-code-copy { color: var(--code-dim); border-color: var(--code-border); }
+.m-code-block.is-themed .m-code-copy:hover { color: var(--code-mark-edge); }
+
+/* head bar: file name / tabs, language, copy */
+.m-code-head { display: flex; align-items: center; gap: .6rem; min-height: 38px; padding: 0 .4rem 0 .9rem; border: 1px solid var(--code-border); border-bottom: 0; border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--code-head); color: var(--code-dim); font-family: var(--mono); font-size: 11.5px; }
+.m-code-head + .m-code, .m-code-head ~ .m-code { border-top-left-radius: 0; border-top-right-radius: 0; }
+.m-code-head .m-code-lang, .m-code-head .m-code-copy { position: static; }
+.m-code-head .m-code-lang { margin-left: auto; }
+.m-code-head .m-code-copy { margin: 0; }
+.m-code-dots { display: inline-flex; gap: 5px; margin-right: .2rem; }
+.m-code-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--code-gutter); }
+.m-code-dots i:first-child { background: #ff5f6d; box-shadow: 0 0 6px rgba(255, 95, 109, .6); }
+.m-code-dots i:nth-child(2) { background: #ffb547; box-shadow: 0 0 6px rgba(255, 181, 71, .5); }
+.m-code-dots i:last-child { background: #19e3a6; box-shadow: 0 0 6px rgba(25, 227, 166, .5); }
+.m-code-file { display: inline-flex; align-items: center; gap: .4rem; color: var(--code-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-code-file .m-icon { color: var(--code-dim); }
+.m-code-tabs { display: flex; align-self: stretch; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.m-code-tabs button { all: unset; position: relative; display: inline-flex; align-items: center; padding: 0 .8rem; color: var(--code-dim); cursor: pointer; white-space: nowrap; }
+.m-code-tabs button:hover { color: var(--code-ink); }
+.m-code-tabs button[aria-selected="true"] { color: var(--code-ink); }
+.m-code-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: .5rem; right: .5rem; bottom: 0; height: 2px; border-radius: 2px; background: var(--code-mark-edge); box-shadow: 0 0 8px var(--code-mark-edge); }
+.m-code-tabs button:focus-visible { outline: 2px solid var(--code-mark-edge); outline-offset: -4px; border-radius: 6px; }
+.m-code-block pre[hidden] { display: none; }
+
+/* lines: numbers, marked lines, diff, terminal */
+.m-code .m-line { display: block; padding-right: 1.1rem; margin-right: -1.1rem; }
+.m-code.has-lines { counter-reset: line; padding-left: 0; }
+.m-code.has-lines .m-line { counter-increment: line; padding-left: 3.4rem; position: relative; }
+.m-code.has-lines .m-line::before { content: counter(line); position: absolute; left: 0; width: 2.4rem; text-align: right; color: var(--code-gutter); user-select: none; -webkit-user-select: none; }
+.m-code .m-line.is-marked { background: var(--code-mark); box-shadow: inset 2px 0 0 var(--code-mark-edge); }
+.m-code:not(.has-lines) .m-line.is-marked, .m-code:not(.has-lines) .m-line.is-add, .m-code:not(.has-lines) .m-line.is-del { margin-left: -1.1rem; padding-left: 1.1rem; }
+.m-code .m-line.is-add { background: var(--code-add); box-shadow: inset 2px 0 0 var(--code-add-ink); }
+.m-code .m-line.is-del { background: var(--code-del); box-shadow: inset 2px 0 0 var(--code-del-ink); }
+.m-code .m-line.is-add .m-tok-d { color: var(--code-add-ink); }
+.m-code .m-line.is-del .m-tok-d { color: var(--code-del-ink); }
+.m-code .m-line.is-del { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--code-del-ink) 45%, transparent); }
+.m-code .m-line.is-hunk { color: var(--code-dim); background: var(--code-mark); }
+.m-code .m-line.is-cmd::before { content: "$ "; color: var(--code-add-ink); user-select: none; -webkit-user-select: none; }
+.m-code.has-lines .m-line.is-cmd::before { content: counter(line); }
+.m-code .m-line.is-out { color: var(--code-dim); }
+.m-code .m-line.is-out .m-tok-ok { color: var(--code-add-ink); }
+.m-code .m-line.is-out .m-tok-err { color: var(--code-del-ink); }
+
+/* long code folds; the button unfolds it */
+.m-code.is-collapsed { max-height: calc(var(--fold, 10) * 1.6em + 1.8rem); overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.m-code-fold { all: unset; position: absolute; left: 50%; bottom: .6rem; z-index: 2; transform: translateX(-50%); display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .8rem; border-radius: 99px; border: 1px solid var(--code-border); background: var(--code-head); color: var(--code-ink); font-family: var(--mono); font-size: 11px; cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
+.m-code-fold:hover { color: var(--code-mark-edge); border-color: var(--code-mark-edge); }
+.m-code-fold:focus-visible { outline: 2px solid var(--code-mark-edge); outline-offset: 2px; }
+.m-code-block:has(.m-code:not(.is-collapsed)) .m-code-fold { position: static; transform: none; display: flex; width: fit-content; margin: .5rem auto 0; }

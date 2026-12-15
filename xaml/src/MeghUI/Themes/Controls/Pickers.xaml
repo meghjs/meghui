@@ -1,0 +1,405 @@
+<!--
+  Megh UI: date and time pickers (MeghDatePicker, MeghCalendar). Mirrors .dp-* in megh-ui-future.css.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:megh="clr-namespace:MeghUI">
+
+  <!-- shared focus ring for the cells -->
+  <Style x:Key="Megh.CellBase" TargetType="ButtonBase">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Font}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Text}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+
+  <!-- month title: click for months, then years -->
+  <Style x:Key="Megh.CalendarTitle" TargetType="Button" BasedOn="{StaticResource Megh.CellBase}">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <Border x:Name="Ring" Margin="-2" CornerRadius="8" BorderThickness="2" BorderBrush="{DynamicResource Megh.FocusRing}" Visibility="Hidden"/>
+            <Border x:Name="Bd" CornerRadius="6" Padding="8,5" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center"/>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Hover}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.Accent}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ‹ › month arrows -->
+  <Style x:Key="Megh.CalendarNav" TargetType="Button" BasedOn="{StaticResource Megh.CellBase}">
+    <Setter Property="Width" Value="30"/>
+    <Setter Property="Height" Value="30"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <Border x:Name="Ring" Margin="-3" CornerRadius="9" BorderThickness="2" BorderBrush="{DynamicResource Megh.FocusRing}" Visibility="Hidden"/>
+            <Border x:Name="Bd" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource Megh.Border}" Background="{DynamicResource Megh.Surface2}">
+              <megh:Icon Glyph="{TemplateBinding megh:Ui.Icon}" Size="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Megh.TintBorder}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.Accent}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Megh.CalendarWeekday" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Mono}"/>
+    <Setter Property="FontSize" Value="10.5"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Muted}"/>
+    <Setter Property="TextAlignment" Value="Center"/>
+    <Setter Property="Margin" Value="0,3,0,6"/>
+  </Style>
+
+  <!-- a day -->
+  <Style x:Key="Megh.CalendarDay" TargetType="megh:CalendarCell" BasedOn="{StaticResource Megh.CellBase}">
+    <Setter Property="Width" Value="36"/>
+    <Setter Property="Height" Value="36"/>
+    <Setter Property="Margin" Value="0,1"/>
+    <Setter Property="FontSize" Value="13.5"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="megh:CalendarCell">
+          <Grid>
+            <Border x:Name="Bd" CornerRadius="9" Background="Transparent" BorderThickness="0" BorderBrush="{DynamicResource Megh.Blue300}"/>
+            <TextBlock x:Name="Text" Text="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Ellipse x:Name="Dot" Width="4" Height="4" Fill="{DynamicResource Megh.Accent}" VerticalAlignment="Bottom" Margin="0,0,0,5" Visibility="Collapsed"/>
+            <Border x:Name="Ring" CornerRadius="9" BorderThickness="2" BorderBrush="{DynamicResource Megh.FocusRing}" Visibility="Hidden"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Hover}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+            </Trigger>
+            <Trigger Property="IsOutside" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource Megh.Muted}"/>
+              <Setter TargetName="Text" Property="Opacity" Value="0.55"/>
+            </Trigger>
+            <Trigger Property="IsToday" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource Megh.Accent}"/>
+              <Setter Property="FontWeight" Value="Bold"/>
+              <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Text" Property="Opacity" Value="0.3"/>
+              <Setter TargetName="Text" Property="TextDecorations" Value="Strikethrough"/>
+              <Setter Property="Cursor" Value="No"/>
+            </Trigger>
+            <!-- range: square inner days, round ends -->
+            <Trigger Property="IsPreview" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Tint}"/>
+              <Setter TargetName="Bd" Property="CornerRadius" Value="0"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+            </Trigger>
+            <Trigger Property="IsInRange" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.TintStrong}"/>
+              <Setter TargetName="Bd" Property="CornerRadius" Value="0"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+            </Trigger>
+            <Trigger Property="IsRangeStart" Value="True">
+              <Setter TargetName="Bd" Property="CornerRadius" Value="9,0,0,9"/>
+            </Trigger>
+            <Trigger Property="IsRangeEnd" Value="True">
+              <Setter TargetName="Bd" Property="CornerRadius" Value="0,9,9,0"/>
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsRangeStart" Value="True"/>
+                <Condition Property="IsRangeEnd" Value="True"/>
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Bd" Property="CornerRadius" Value="9"/>
+            </MultiTrigger>
+            <!-- the day under the mouse while picking an end -->
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsRangeEnd" Value="True"/>
+                <Condition Property="IsPreview" Value="True"/>
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.TintStrong}"/>
+              <Setter TargetName="Bd" Property="BorderThickness" Value="1"/>
+            </MultiTrigger>
+            <Trigger Property="IsPicked" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Gradient}"/>
+              <Setter TargetName="Bd" Property="BorderThickness" Value="1"/>
+              <Setter TargetName="Bd" Property="BorderBrush" Value="#735FD4FF"/>
+              <Setter TargetName="Bd" Property="Effect">
+                <Setter.Value><DropShadowEffect ShadowDepth="0" BlurRadius="14" Color="#3AB3F4" Opacity="0.55"/></Setter.Value>
+              </Setter>
+              <Setter Property="Foreground" Value="White"/>
+              <Setter Property="FontWeight" Value="Bold"/>
+              <Setter TargetName="Dot" Property="Fill" Value="White"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- a month or a year -->
+  <Style x:Key="Megh.CalendarPick" TargetType="megh:CalendarCell" BasedOn="{StaticResource Megh.CellBase}">
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Margin" Value="3"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="megh:CalendarCell">
+          <Grid>
+            <Border x:Name="Bd" CornerRadius="6" Padding="0,12" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+              <TextBlock Text="{TemplateBinding Content}" HorizontalAlignment="Center"/>
+            </Border>
+            <Border x:Name="Ring" CornerRadius="6" BorderThickness="2" BorderBrush="{DynamicResource Megh.FocusRing}" Visibility="Hidden"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Hover}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+            </Trigger>
+            <Trigger Property="IsToday" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource Megh.Accent}"/>
+            </Trigger>
+            <Trigger Property="IsPicked" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.TintStrong}"/>
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Megh.TintBorder}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.Accent}"/>
+              <Setter Property="FontWeight" Value="Bold"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- 14:30 above the time columns, in gradient text -->
+  <Style x:Key="Megh.TimeDisplay" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Mono}"/>
+    <Setter Property="FontSize" Value="24"/>
+    <Setter Property="FontWeight" Value="Bold"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Gradient}"/>
+  </Style>
+
+  <!-- an hour, minute or AM/PM -->
+  <Style x:Key="Megh.TimeOption" TargetType="megh:TimeOption" BasedOn="{StaticResource Megh.CellBase}">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Mono}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Margin" Value="0,1"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="megh:TimeOption">
+          <Grid>
+            <Border x:Name="Bd" CornerRadius="6" Padding="11,6" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center"/>
+            </Border>
+            <Border x:Name="Ring" CornerRadius="6" BorderThickness="2" BorderBrush="{DynamicResource Megh.FocusRing}" Visibility="Hidden"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Hover}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+            </Trigger>
+            <Trigger Property="IsPicked" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Gradient}"/>
+              <Setter Property="Foreground" Value="White"/>
+              <Setter Property="FontWeight" Value="Bold"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- range shortcut: Last 7 days … -->
+  <Style x:Key="Megh.PickerPreset" TargetType="megh:TimeOption" BasedOn="{StaticResource Megh.CellBase}">
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Margin" Value="0,1"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="megh:TimeOption">
+          <Grid>
+            <Border x:Name="Bd" CornerRadius="6" Padding="10,7" Background="Transparent">
+              <ContentPresenter/>
+            </Border>
+            <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" CornerRadius="1" Background="{DynamicResource Megh.Accent}" Visibility="Hidden"/>
+            <Border x:Name="Ring" CornerRadius="6" BorderThickness="2" BorderBrush="{DynamicResource Megh.FocusRing}" Visibility="Hidden"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Hover}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+            </Trigger>
+            <Trigger Property="IsPicked" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.TintStrong}"/>
+              <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="megh:MeghCalendar">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Font}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Text}"/>
+  </Style>
+
+  <!-- ===== the picker: a field (or nothing, inline) and the panel ===== -->
+  <Style TargetType="megh:MeghDatePicker">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Font}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+    <Setter Property="Background" Value="{DynamicResource Megh.InputBg}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Megh.BorderStrong}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="11,4,8,4"/>
+    <Setter Property="MinHeight" Value="38"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="megh:MeghDatePicker">
+          <Grid>
+            <Grid x:Name="Field">
+              <Border x:Name="Ring" Margin="-3" CornerRadius="9" BorderThickness="3" BorderBrush="{DynamicResource Megh.FocusRing}" Visibility="Hidden"/>
+              <Border x:Name="Bd" CornerRadius="{TemplateBinding megh:Ui.CornerRadius}" Background="{TemplateBinding Background}"
+                      BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+              <DockPanel Margin="{TemplateBinding Padding}">
+                <megh:Icon Glyph="{TemplateBinding Glyph}" Size="16" Margin="0,0,9,0" VerticalAlignment="Center" Foreground="{DynamicResource Megh.Accent}"/>
+                <Button x:Name="Clear" DockPanel.Dock="Right" Command="{x:Static megh:MeghDatePicker.ClearCommand}" Focusable="False" Cursor="Hand"
+                        VerticalAlignment="Center" Visibility="Collapsed" ToolTip="Clear">
+                  <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                      <Border x:Name="B" CornerRadius="10" Padding="4" Background="Transparent">
+                        <megh:Icon x:Name="I" Glyph="x" Size="13" Foreground="{DynamicResource Megh.Muted}"/>
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="B" Property="Background" Value="{DynamicResource Megh.DangerTint}"/>
+                          <Setter TargetName="I" Property="Foreground" Value="{DynamicResource Megh.Danger}"/>
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Button.Template>
+                </Button>
+                <!-- range count chip: 7 days -->
+                <Border x:Name="Count" DockPanel.Dock="Right" CornerRadius="10" Background="{DynamicResource Megh.Tint}" BorderBrush="{DynamicResource Megh.TintBorder}"
+                        BorderThickness="1" Padding="8,1" Margin="8,0,2,0" VerticalAlignment="Center">
+                  <TextBlock Text="{TemplateBinding CountText}" FontFamily="{DynamicResource Megh.Mono}" FontSize="11" Foreground="{DynamicResource Megh.Accent}"/>
+                </Border>
+                <TextBlock x:Name="Text" Text="{TemplateBinding DisplayText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+            </Grid>
+
+            <!-- inline: the panel sits here, always open -->
+            <Border x:Name="PART_InlineHost" Visibility="Collapsed" Padding="12" CornerRadius="14"
+                    Background="{DynamicResource Megh.Overlay}" BorderBrush="{DynamicResource Megh.OverlayBorder}" BorderThickness="1"
+                    TextElement.FontSize="14" TextElement.Foreground="{DynamicResource Megh.Text}" HorizontalAlignment="Left"/>
+
+            <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" AllowsTransparency="True" StaysOpen="True" Focusable="False"
+                   PopupAnimation="Fade" PlacementTarget="{Binding ElementName=Bd}"
+                   IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+              <Border x:Name="PART_PopupHost" Margin="0,0,12,14" Padding="12" CornerRadius="14"
+                      Background="{DynamicResource Megh.Overlay}" BorderBrush="{DynamicResource Megh.OverlayBorder}" BorderThickness="1"
+                      TextElement.FontFamily="{TemplateBinding FontFamily}" TextElement.FontSize="14" TextElement.Foreground="{DynamicResource Megh.Text}">
+                <Border.Effect>
+                  <DropShadowEffect Direction="270" ShadowDepth="6" BlurRadius="22" Opacity="{DynamicResource Megh.Shadow.Opacity}" Color="{DynamicResource Megh.Shadow.EffectColor}"/>
+                </Border.Effect>
+              </Border>
+            </Popup>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="HasValue" Value="False">
+              <Setter TargetName="Text" Property="Foreground" Value="{DynamicResource Megh.Muted}"/>
+            </Trigger>
+            <Trigger Property="CountText" Value="{x:Null}">
+              <Setter TargetName="Count" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsClearable" Value="True"/>
+                <Condition Property="HasValue" Value="True"/>
+                <Condition Property="IsEnabled" Value="True"/>
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Clear" Property="Visibility" Value="Visible"/>
+            </MultiTrigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Megh.TintBorder}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Megh.FocusBorder}"/>
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsDropDownOpen" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Megh.FocusBorder}"/>
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="megh:Ui.State" Value="Danger">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Megh.Danger}"/>
+              <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Megh.DangerTint}"/>
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsInline" Value="True">
+              <Setter TargetName="Field" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="PART_InlineHost" Property="Visibility" Value="Visible"/>
+              <Setter Property="Cursor" Value="Arrow"/>
+              <Setter Property="MinHeight" Value="0"/>
+              <Setter Property="Focusable" Value="False"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.55"/>
+              <Setter Property="Cursor" Value="No"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="megh:Ui.Size" Value="Small">
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="MinHeight" Value="31"/>
+        <Setter Property="Padding" Value="9,2,6,2"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+</ResourceDictionary>

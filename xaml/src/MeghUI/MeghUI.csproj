@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MeghUI</RootNamespace>
+    <AssemblyName>MeghUI</AssemblyName>
+    <!-- Kept in step with the npm packages: `lerna version` runs xaml/set-version.mjs. Don't edit by hand. -->
+    <Version>0.3.0</Version>
+    <Description>Megh UI kit for WPF: the futuristic Megh look (glass, neon Megh blues), dark and light themes, 160+ icons.</Description>
+  </PropertyGroup>
+
+  <!-- NuGet: dotnet pack -c Release (or `npm run pack -w meghui-xaml` from the repo root) -->
+  <PropertyGroup>
+    <PackageId>MeghJs.MeghUI</PackageId>
+    <Title>Megh UI for WPF</Title>
+    <Authors>MeghJs</Authors>
+    <PackageTags>wpf;xaml;ui;ui-kit;theme;dark-theme;icons;controls;megh;meghjs</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/meghjs/meghui/tree/main/xaml</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/meghjs/meghui.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+</Project>

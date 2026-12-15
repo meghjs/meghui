@@ -1,0 +1,28 @@
+/* ---------- auth helpers ----------
+   Password field with a show/hide button, strength meter, live rules. */
+.m-input-action { position: relative; }
+.m-input-action .m-input { padding-right: 2.6rem; }
+.m-input-action-btn { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); display: grid; place-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--radius-btn); background: none; color: var(--muted); cursor: pointer; }
+.m-input-action-btn:hover { color: var(--accent); background: var(--hover); }
+.m-input-action-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.m-input-action-btn .m-icon-off { display: none; }
+.m-input-action-btn[aria-pressed="true"] .m-icon-on { display: none; }
+.m-input-action-btn[aria-pressed="true"] .m-icon-off { display: inline; }
+/* <div class="m-strength" data-level="0-4"><i></i><i></i><i></i><i></i></div> */
+.m-strength { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: .45rem; }
+.m-strength i { height: 4px; border-radius: 99px; background: var(--border-strong); transition: background .25s, box-shadow .25s; }
+.m-strength[data-level="1"] i:nth-child(-n+1) { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+.m-strength[data-level="2"] i:nth-child(-n+2) { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+.m-strength[data-level="3"] i:nth-child(-n+3) { background: var(--megh-blue-300); box-shadow: 0 0 6px var(--megh-blue-300); }
+.m-strength[data-level="4"] i { background: var(--success); box-shadow: 0 0 6px var(--success); }
+.m-strength-label { display: flex; justify-content: space-between; margin-top: .3rem; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+/* <ul class="m-req-list" data-rules-for="password-id"><li data-rule="length:8">…</li> */
+.m-req-list { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .8rem; font-size: 12.5px; color: var(--muted); }
+.m-req-list li { display: flex; align-items: center; gap: .45rem; transition: color .2s; }
+.m-req-list li::before { content: ""; flex-shrink: 0; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--border-strong); transition: all .2s; }
+.m-req-list li.is-met { color: var(--text-strong); }
+.m-req-list li.is-met::before { border-color: transparent; background: var(--success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 9px no-repeat; box-shadow: 0 0 6px var(--success); }
+.m-req-list.is-stacked { grid-template-columns: 1fr; }
+.m-auth-alt { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.m-auth-foot { text-align: center; font-size: 13px; color: var(--muted); }
+.m-auth-icon { margin: 0 auto; width: 3.5rem; height: 3.5rem; font-size: 1.5rem; border-radius: 14px; }

@@ -1,0 +1,46 @@
+{{--
+  Top-nav shell: header with links, a centered page (max 1200px), footer.
+  For sites and small apps without a sidebar.
+
+  @extends('layouts.top')
+  @section('title', 'Orders')
+  @section('nav')
+    <a href="/" class="is-active">Home</a><a href="/orders">Orders</a>
+  @endsection
+  @section('content') ... @endsection
+--}}
+<!doctype html>
+<html lang="en">
+<head>
+  @include('partials.head')
+</head>
+<body class="m-shell">
+  @include('partials.icons')
+
+  <header class="m-app-header">
+    <a href="/" class="m-header-box m-brand">
+      <img src="/static/megh-logo.svg" alt="Megh">
+      <span class="m-brand-divider"></span>
+      <span class="m-brand-name">@yield('app', 'Megh')</span>
+    </a>
+    <nav class="m-header-nav" aria-label="Main">
+      @yield('nav')
+    </nav>
+    <div class="m-header-spacer"></div>
+    @section('header')
+    @show
+    @include('partials.theme-toggle')
+  </header>
+
+  <main class="m-page m-page-contained">
+    @include('partials.flash')
+    @yield('content')
+  </main>
+
+  @section('footer')
+    <footer class="m-app-footer"><span>© @yield('app', 'Megh')</span><span class="m-spacer"></span><span>Built with MeghJs</span></footer>
+  @show
+
+  @stack('scripts')
+</body>
+</html>

@@ -1,0 +1,36 @@
+/* ---------- progress, meters ---------- */
+.m-progress { height: 6px; border-radius: 999px; background: var(--tint); overflow: visible; position: relative; margin-top: .3rem; }
+.m-progress > span { display: block; height: 100%; position: relative; background: var(--megh-gradient-hot); border-radius: 999px; box-shadow: 0 0 10px rgba(58, 179, 244, .5); transition: width .3s; }
+.m-progress > span::after { content: ""; position: absolute; right: -2px; top: 50%; width: 8px; height: 8px; transform: translateY(-50%); border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--megh-blue-300), 0 0 8px var(--megh-cyan); }
+.m-progress.is-red > span { background: linear-gradient(90deg, #b80104, #ff2d4a); box-shadow: 0 0 10px rgba(255, 45, 74, .5); }
+.m-progress.is-red > span::after { box-shadow: 0 0 0 1px var(--megh-red-glow), 0 0 8px var(--megh-red-glow); }
+.m-progress.is-green > span { background: linear-gradient(90deg, #067d62, #19e3a6); box-shadow: 0 0 10px rgba(25, 227, 166, .45); }
+.m-progress.is-green > span::after { box-shadow: 0 0 0 1px var(--megh-green), 0 0 8px var(--megh-green); }
+.m-progress.is-indeterminate > span { width: 35%; animation: megh-indeterminate 1.3s ease-in-out infinite; }
+.m-progress.is-indeterminate > span::after { display: none; }
+@keyframes megh-indeterminate { from { margin-left: -35%; } to { margin-left: 100%; } }
+.m-progress.is-indeterminate { overflow: hidden; }
+
+/* Ring: <div class="m-ring" style="--value: 72"><span>72%</span></div> */
+.m-ring { --value: 0; --size: 84px; width: var(--size); height: var(--size); border-radius: 999px; display: inline-grid; place-items: center; position: relative; flex-shrink: 0;
+  background: conic-gradient(var(--megh-blue-300) calc(var(--value) * 1%), var(--tint) 0); }
+.m-ring::before { content: ""; position: absolute; inset: 7px; border-radius: inherit; background: var(--surface-solid); }
+.m-ring > * { position: relative; font-family: var(--mono); font-size: calc(var(--size) / 5.2); font-weight: 600; color: var(--text-strong); }
+.m-ring.is-red { background: conic-gradient(var(--megh-red-glow) calc(var(--value) * 1%), var(--danger-tint) 0); }
+.m-ring.is-green { background: conic-gradient(var(--megh-green) calc(var(--value) * 1%), var(--success-tint) 0); }
+.m-ring-sm { --size: 48px; }
+.m-ring-sm::before { inset: 5px; }
+
+.m-bars { display: flex; align-items: flex-end; gap: 6px; height: 150px; position: relative;
+  background: repeating-linear-gradient(to top, transparent 0 36px, var(--border) 36px 37px); }
+.m-bar { flex: 1; min-width: 0; border-radius: 3px 3px 0 0; position: relative;
+  background: linear-gradient(to top, rgba(1, 106, 211, .15), rgba(58, 179, 244, .75)); border-top: 2px solid var(--megh-blue-300);
+  box-shadow: 0 -4px 14px rgba(58, 179, 244, .3); transition: filter .15s; }
+.m-bar:hover { filter: brightness(1.2); }
+
+/* Loading placeholders */
+.m-skeleton { display: block; border-radius: var(--radius-sm); min-height: .9em; background: linear-gradient(90deg, var(--skeleton) 25%, var(--skeleton-shine) 50%, var(--skeleton) 75%) 0 0 / 200% 100%; animation: megh-shimmer 1.4s linear infinite; }
+.m-skeleton-text { height: .8em; margin: .45em 0; }
+.m-skeleton-title { height: 1.3em; width: 45%; margin-bottom: .75em; }
+.m-skeleton-circle { border-radius: 999px; width: 2.5rem; height: 2.5rem; flex-shrink: 0; }
+@keyframes megh-shimmer { to { background-position: -200% 0; } }

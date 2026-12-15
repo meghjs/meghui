@@ -1,0 +1,467 @@
+<!--
+  Megh UI: dialogs, drawers, toasts, command palette, steps, timeline.
+  Overlays open in the window's overlay layer (part of Megh.Window).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:megh="clr-namespace:MeghUI">
+
+  <!-- the × in dialog headers and toasts -->
+  <Style x:Key="Megh.CloseButton" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Muted}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Focusable" Value="True"/>
+    <Setter Property="ToolTip" Value="Close"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Megh.FocusVisual}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" CornerRadius="6" Padding="4" Background="Transparent">
+            <megh:Icon Glyph="x" Size="16"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.Hover}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== Dialog (.modal) ===== -->
+  <Style TargetType="megh:MeghDialog">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Font}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Text}"/>
+    <Setter Property="Background" Value="{DynamicResource Megh.Overlay}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Megh.OverlayBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Width" Value="440"/>
+    <Setter Property="Margin" Value="16"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="megh:Ui.CornerRadius" Value="12"/>
+    <!-- header icon colour -->
+    <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Accent}"/>
+    <Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="megh:MeghDialog">
+          <Grid>
+            <Border CornerRadius="{TemplateBinding megh:Ui.CornerRadius}" Background="{DynamicResource Megh.SurfaceSolid}">
+              <Border.Effect>
+                <DropShadowEffect Direction="270" ShadowDepth="14" BlurRadius="48" Opacity="{DynamicResource Megh.Shadow.Opacity}" Color="{DynamicResource Megh.Shadow.EffectColor}"/>
+              </Border.Effect>
+            </Border>
+            <Border CornerRadius="{TemplateBinding megh:Ui.CornerRadius}" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+              <DockPanel>
+                <!-- head -->
+                <DockPanel DockPanel.Dock="Top" Margin="20,16,14,4">
+                  <Button x:Name="CloseX" DockPanel.Dock="Right" Style="{StaticResource Megh.CloseButton}"
+                          Command="{x:Static megh:MeghDialog.CloseCommand}"/>
+                  <megh:Icon x:Name="Icon" Glyph="{TemplateBinding megh:Ui.Icon}" Size="18" Margin="0,0,10,0" VerticalAlignment="Center"
+                             Foreground="{TemplateBinding megh:Ui.Glow}"/>
+                  <ContentPresenter ContentSource="Header" VerticalAlignment="Center"
+                                    TextElement.FontSize="17" TextElement.FontWeight="SemiBold" TextElement.Foreground="{DynamicResource Megh.TextStrong}"/>
+                </DockPanel>
+                <!-- foot -->
+                <Border x:Name="Foot" DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Megh.Border}" Padding="20,12">
+                  <ContentPresenter Content="{TemplateBinding Footer}" HorizontalAlignment="Right"/>
+                </Border>
+                <!-- body: scrolls when the window is short -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Padding="20,8,20,18">
+                  <ContentPresenter TextElement.Foreground="{DynamicResource Megh.Muted}">
+                    <ContentPresenter.Resources>
+                      <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+                    </ContentPresenter.Resources>
+                  </ContentPresenter>
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="ShowCloseButton" Value="False">
+              <Setter TargetName="CloseX" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="megh:Ui.Icon" Value="{x:Null}">
+              <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="Footer" Value="{x:Null}">
+              <Setter TargetName="Foot" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- wider dialog (.modal-lg) -->
+  <Style x:Key="Megh.Dialog.Large" TargetType="megh:MeghDialog" BasedOn="{StaticResource {x:Type megh:MeghDialog}}">
+    <Setter Property="Width" Value="720"/>
+  </Style>
+
+  <!-- ===== Drawer: full height on the right ===== -->
+  <Style TargetType="megh:MeghDrawer" BasedOn="{StaticResource {x:Type megh:MeghDialog}}">
+    <Setter Property="Width" Value="420"/>
+    <Setter Property="Margin" Value="0"/>
+    <Setter Property="HorizontalAlignment" Value="Right"/>
+    <Setter Property="VerticalAlignment" Value="Stretch"/>
+    <Setter Property="BorderThickness" Value="1,0,0,0"/>
+    <Setter Property="megh:Ui.CornerRadius" Value="0"/>
+  </Style>
+
+  <!-- ===== Toast ===== -->
+  <Style TargetType="megh:MeghToast">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Font}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+    <Setter Property="Background" Value="{DynamicResource Megh.Overlay}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Megh.OverlayBorder}"/>
+    <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Accent}"/>
+    <Setter Property="megh:Ui.Icon" Value="info"/>
+    <Setter Property="MinWidth" Value="240"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="megh:MeghToast">
+          <Grid>
+            <Border CornerRadius="12" Background="{DynamicResource Megh.SurfaceSolid}" Margin="1">
+              <Border.Effect>
+                <DropShadowEffect Direction="270" ShadowDepth="8" BlurRadius="28" Opacity="{DynamicResource Megh.Shadow.Opacity}" Color="{DynamicResource Megh.Shadow.EffectColor}"/>
+              </Border.Effect>
+            </Border>
+            <Border CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                    Padding="14,10,8,10">
+              <DockPanel>
+                <megh:Icon Glyph="{TemplateBinding megh:Ui.Icon}" Size="18" Margin="0,0,10,0" VerticalAlignment="Center" DockPanel.Dock="Left"
+                           Foreground="{TemplateBinding megh:Ui.Glow}"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Megh.CloseButton}" Margin="10,0,0,0"
+                        Command="{x:Static megh:MeghToast.DismissCommand}"/>
+                <ContentPresenter VerticalAlignment="Center">
+                  <ContentPresenter.Resources>
+                    <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+                  </ContentPresenter.Resources>
+                </ContentPresenter>
+              </DockPanel>
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Type" Value="Success">
+        <Setter Property="BorderBrush" Value="{DynamicResource Megh.SuccessBorder}"/>
+        <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Success}"/>
+        <Setter Property="megh:Ui.Icon" Value="check-circle"/>
+      </Trigger>
+      <Trigger Property="Type" Value="Warning">
+        <Setter Property="BorderBrush" Value="{DynamicResource Megh.WarningBorder}"/>
+        <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Warning}"/>
+        <Setter Property="megh:Ui.Icon" Value="alert"/>
+      </Trigger>
+      <Trigger Property="Type" Value="Danger">
+        <Setter Property="BorderBrush" Value="{DynamicResource Megh.DangerBorder}"/>
+        <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Danger}"/>
+        <Setter Property="megh:Ui.Icon" Value="alert"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- ===== Command palette ===== -->
+  <Style x:Key="Megh.CommandRow" TargetType="ListBoxItem">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Text}"/>
+    <Setter Property="Padding" Value="11,8"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid>
+            <Border x:Name="Bd" CornerRadius="6" Padding="{TemplateBinding Padding}" Background="Transparent">
+              <ContentPresenter/>
+            </Border>
+            <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" Background="{DynamicResource Megh.Accent}" CornerRadius="1" Visibility="Hidden"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Megh.TintStrong}"/>
+              <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+              <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Accent}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Muted}"/>
+  </Style>
+
+  <!-- a keyboard key hint -->
+  <Style x:Key="Megh.Kbd" TargetType="ContentControl">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Mono}"/>
+    <Setter Property="FontSize" Value="10.5"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Muted}"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Border CornerRadius="4" BorderThickness="1,1,1,2" BorderBrush="{DynamicResource Megh.BorderStrong}" Background="{DynamicResource Megh.Surface2}" Padding="5,0,5,1">
+            <ContentPresenter/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="megh:CommandPalette">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Font}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Text}"/>
+    <Setter Property="Background" Value="{DynamicResource Megh.Overlay}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Megh.OverlayBorder}"/>
+    <Setter Property="Width" Value="600"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="VerticalAlignment" Value="Top"/>
+    <Setter Property="Margin" Value="16,90,16,16"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="megh:CommandPalette">
+          <Grid>
+            <Border CornerRadius="16" BorderThickness="2" BorderBrush="{DynamicResource Megh.Glow}" Opacity="0.7">
+              <Border.Effect>
+                <DropShadowEffect ShadowDepth="0" BlurRadius="24" Opacity="{DynamicResource Megh.Glow.Opacity}" Color="{DynamicResource Megh.Glow.EffectColor}"/>
+              </Border.Effect>
+            </Border>
+            <Border CornerRadius="16" Background="{DynamicResource Megh.SurfaceSolid}">
+              <Border.Effect>
+                <DropShadowEffect Direction="270" ShadowDepth="14" BlurRadius="48" Opacity="{DynamicResource Megh.Shadow.Opacity}" Color="{DynamicResource Megh.Shadow.EffectColor}"/>
+              </Border.Effect>
+            </Border>
+            <Border CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+              <DockPanel>
+                <!-- search -->
+                <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Megh.Border}" Padding="17,13">
+                  <DockPanel>
+                    <megh:Icon Glyph="search" Size="18" Margin="0,0,11,0" Foreground="{DynamicResource Megh.Accent}" VerticalAlignment="Center"/>
+                    <ContentControl Style="{StaticResource Megh.Kbd}" Content="ESC" DockPanel.Dock="Right" Margin="10,0,0,0"/>
+                    <Grid>
+                      <TextBlock x:Name="Hint" Text="{TemplateBinding Placeholder}" FontSize="16" Foreground="{DynamicResource Megh.Muted}" Opacity="0.75"
+                                 IsHitTestVisible="False" Visibility="Collapsed" Margin="2,0,0,0" VerticalAlignment="Center"/>
+                      <TextBox x:Name="PART_Input" FontSize="16" Foreground="{DynamicResource Megh.TextStrong}" CaretBrush="{DynamicResource Megh.TextStrong}"
+                               Text="{Binding Query, RelativeSource={RelativeSource TemplatedParent}, UpdateSourceTrigger=PropertyChanged}">
+                        <TextBox.Template>
+                          <ControlTemplate TargetType="TextBox">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Background="Transparent"/>
+                          </ControlTemplate>
+                        </TextBox.Template>
+                      </TextBox>
+                    </Grid>
+                  </DockPanel>
+                </Border>
+                <!-- keyboard help -->
+                <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Megh.Border}"
+                        Background="{DynamicResource Megh.Surface2}" CornerRadius="0,0,15,15" Padding="16,8">
+                  <StackPanel Orientation="Horizontal" TextElement.FontSize="11.5" TextElement.Foreground="{DynamicResource Megh.Muted}">
+                    <ContentControl Style="{StaticResource Megh.Kbd}" Content="↑↓" Margin="0,0,5,0"/><TextBlock Text="move" Margin="0,0,16,0"/>
+                    <ContentControl Style="{StaticResource Megh.Kbd}" Content="↵" Margin="0,0,5,0"/><TextBlock Text="run" Margin="0,0,16,0"/>
+                    <ContentControl Style="{StaticResource Megh.Kbd}" Content="ESC" Margin="0,0,5,0"/><TextBlock Text="close"/>
+                  </StackPanel>
+                </Border>
+                <Grid>
+                  <TextBlock x:Name="Empty" Text="{TemplateBinding EmptyText}" Foreground="{DynamicResource Megh.Muted}" FontSize="13"
+                             HorizontalAlignment="Center" Margin="0,24" Visibility="Collapsed"/>
+                  <ListBox x:Name="PART_List" MaxHeight="360" Padding="6" Focusable="False" ItemContainerStyle="{StaticResource Megh.CommandRow}"
+                           ScrollViewer.CanContentScroll="False">
+                    <ListBox.GroupStyle>
+                      <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                          <DataTemplate>
+                            <TextBlock x:Name="Group" Text="{Binding Name}" FontFamily="{DynamicResource Megh.Mono}" FontSize="10" Margin="11,9,11,4"
+                                       Foreground="{DynamicResource Megh.Muted}"/>
+                            <DataTemplate.Triggers>
+                              <DataTrigger Binding="{Binding Name}" Value="{x:Null}">
+                                <Setter TargetName="Group" Property="Visibility" Value="Collapsed"/>
+                              </DataTrigger>
+                            </DataTemplate.Triggers>
+                          </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                      </GroupStyle>
+                    </ListBox.GroupStyle>
+                    <ListBox.ItemTemplate>
+                      <DataTemplate DataType="megh:CommandItem">
+                        <DockPanel>
+                          <megh:Icon x:Name="Icon" Glyph="{Binding Icon}" Size="16" Margin="0,0,11,0" VerticalAlignment="Center"
+                                     Foreground="{Binding (megh:Ui.Glow), RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                          <TextBlock x:Name="Keys" DockPanel.Dock="Right" Text="{Binding Shortcut}" FontFamily="{DynamicResource Megh.Mono}" FontSize="11"
+                                     Foreground="{DynamicResource Megh.Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                          <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <DataTemplate.Triggers>
+                          <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                            <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
+                          </DataTrigger>
+                        </DataTemplate.Triggers>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Grid>
+              </DockPanel>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Query" Value="">
+              <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="HasResults" Value="False">
+              <Setter TargetName="Empty" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="PART_List" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== Steps ===== -->
+  <Style TargetType="megh:Steps">
+    <Setter Property="ItemsPanel">
+      <Setter.Value>
+        <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="megh:StepItem">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Muted}"/>
+    <Setter Property="FontSize" Value="12.5"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="megh:StepItem">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition/>
+              <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="30"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <!-- line halves: in from the previous step, out to the next -->
+            <Border x:Name="LeftLine" Height="2" VerticalAlignment="Center" Background="{DynamicResource Megh.Border}"/>
+            <Border x:Name="RightLine" Grid.Column="1" Height="2" VerticalAlignment="Center" Background="{DynamicResource Megh.Border}"/>
+            <Grid x:Name="Dot" Grid.ColumnSpan="2" Width="30" Height="30">
+              <Ellipse x:Name="Circle" Fill="{DynamicResource Megh.SurfaceSolid}" Stroke="{DynamicResource Megh.BorderStrong}" StrokeThickness="1"/>
+              <TextBlock x:Name="Num" Text="{Binding Number, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource Megh.Mono}" FontSize="12"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Megh.Muted}"/>
+              <megh:Icon x:Name="Tick" Glyph="check" Size="14" Foreground="{DynamicResource Megh.Accent}" HorizontalAlignment="Center"
+                         VerticalAlignment="Center" Visibility="Collapsed"/>
+            </Grid>
+            <ContentPresenter Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Center" Margin="4,7,4,0">
+              <ContentPresenter.Resources>
+                <Style TargetType="TextBlock">
+                  <Setter Property="TextAlignment" Value="Center"/>
+                  <Setter Property="TextWrapping" Value="Wrap"/>
+                </Style>
+              </ContentPresenter.Resources>
+            </ContentPresenter>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsFirst" Value="True">
+              <Setter TargetName="LeftLine" Property="Visibility" Value="Hidden"/>
+            </Trigger>
+            <Trigger Property="IsLast" Value="True">
+              <Setter TargetName="RightLine" Property="Visibility" Value="Hidden"/>
+            </Trigger>
+            <Trigger Property="LeftLit" Value="True">
+              <Setter TargetName="LeftLine" Property="Background" Value="{DynamicResource Megh.GradientHot}"/>
+            </Trigger>
+            <Trigger Property="RightLit" Value="True">
+              <Setter TargetName="RightLine" Property="Background" Value="{DynamicResource Megh.GradientHot}"/>
+            </Trigger>
+            <Trigger Property="State" Value="Done">
+              <Setter TargetName="Circle" Property="Fill" Value="{DynamicResource Megh.TintStrong}"/>
+              <Setter TargetName="Circle" Property="Stroke" Value="{DynamicResource Megh.Blue300}"/>
+              <Setter TargetName="Num" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="State" Value="Active">
+              <Setter TargetName="Circle" Property="Fill" Value="{DynamicResource Megh.Gradient}"/>
+              <Setter TargetName="Circle" Property="Stroke" Value="#995FD4FF"/>
+              <Setter TargetName="Num" Property="Foreground" Value="White"/>
+              <Setter TargetName="Dot" Property="Effect">
+                <Setter.Value>
+                  <DropShadowEffect ShadowDepth="0" BlurRadius="18" Color="#3AB3F4" Opacity="0.8"/>
+                </Setter.Value>
+              </Setter>
+              <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===== Timeline ===== -->
+  <Style TargetType="megh:Timeline">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="megh:Timeline">
+          <Grid>
+            <Border Width="2" HorizontalAlignment="Left" Margin="5,7,0,7" CornerRadius="1" Background="{DynamicResource Megh.TimelineRail}"/>
+            <ItemsPresenter Margin="0"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="megh:TimelineItem">
+    <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+    <Setter Property="Padding" Value="0,0,0,17"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="megh:TimelineItem">
+          <Grid Margin="{TemplateBinding Padding}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="32"/>
+              <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Ellipse x:Name="Dot" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,5,0,0"
+                     Fill="{DynamicResource Megh.SurfaceSolid}" Stroke="{DynamicResource Megh.Blue300}" StrokeThickness="2">
+              <Ellipse.Effect>
+                <DropShadowEffect ShadowDepth="0" BlurRadius="8" Opacity="0.6" Color="#3AB3F4"/>
+              </Ellipse.Effect>
+            </Ellipse>
+            <StackPanel Grid.Column="1">
+              <ContentPresenter ContentSource="Header" TextElement.FontFamily="{DynamicResource Megh.Mono}" TextElement.FontSize="11"
+                                TextElement.Foreground="{DynamicResource Megh.Muted}" Margin="0,0,0,2"/>
+              <ContentPresenter>
+                <ContentPresenter.Resources>
+                  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+                </ContentPresenter.Resources>
+              </ContentPresenter>
+            </StackPanel>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Tone" Value="Success">
+              <Setter TargetName="Dot" Property="Stroke" Value="{DynamicResource Megh.Success}"/>
+              <Setter TargetName="Dot" Property="Effect" Value="{x:Null}"/>
+            </Trigger>
+            <Trigger Property="Tone" Value="Danger">
+              <Setter TargetName="Dot" Property="Stroke" Value="{DynamicResource Megh.Danger}"/>
+              <Setter TargetName="Dot" Property="Effect" Value="{x:Null}"/>
+            </Trigger>
+            <Trigger Property="Tone" Value="Muted">
+              <Setter TargetName="Dot" Property="Stroke" Value="{DynamicResource Megh.BorderStrong}"/>
+              <Setter TargetName="Dot" Property="Effect" Value="{x:Null}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+</ResourceDictionary>

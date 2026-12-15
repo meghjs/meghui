@@ -1,0 +1,47 @@
+{
+  "name": "@meghjs/meghui",
+  "version": "0.3.0",
+  "description": "Megh UI kit: the CSS and vanilla-JS widgets (charts, pickers, calendar, data table, files) behind @meghjs/meghui-react and @meghjs/meghui-angular",
+  "license": "MIT",
+  "style": "megh-ui-future.css",
+  "main": "megh-ui-future.js",
+  "exports": {
+    ".": "./megh-ui-future.js",
+    "./styles.css": "./megh-ui-future.css",
+    "./*.js": "./*.js",
+    "./*.css": "./*.css",
+    "./megh-logo.svg": "./megh-logo.svg",
+    "./scss/*": "./scss/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "megh-ui-future.css",
+    "megh-ui-*.js",
+    "megh-logo.svg",
+    "scss"
+  ],
+  "sideEffects": [
+    "*.css",
+    "*.js"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build:css": "sass --no-source-map --style=expanded scss/megh-ui-future.scss megh-ui-future.css",
+    "watch:css": "sass --no-source-map --style=expanded --watch scss/megh-ui-future.scss megh-ui-future.css",
+    "build": "sass --no-source-map --style=expanded scss/megh-ui-future.scss megh-ui-future.css"
+  },
+  "devDependencies": {
+    "sass": "^1.80.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meghjs/meghui.git",
+    "directory": "html"
+  },
+  "homepage": "https://github.com/meghjs/meghui/tree/main/html#readme",
+  "bugs": {
+    "url": "https://github.com/meghjs/meghui/issues"
+  }
+}

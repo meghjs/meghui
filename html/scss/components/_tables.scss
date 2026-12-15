@@ -1,0 +1,19 @@
+/* ---------- tables ---------- */
+.m-table-wrap { overflow-x: auto; }
+.m-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.m-table th { text-align: left; font-family: var(--mono); font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); background: var(--surface-2); white-space: nowrap; }
+.m-table th, .m-table td { padding: .7rem 1.3rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.m-table tbody tr:last-child td { border-bottom: 0; }
+.m-table tbody tr { transition: background .15s; }
+.m-table tbody tr:hover { background: linear-gradient(90deg, var(--tint), transparent 70%); box-shadow: inset 2px 0 0 var(--accent); }
+.m-table tbody tr.is-selected { background: var(--tint); }
+.m-table .m-cell-user { display: flex; align-items: center; gap: .65rem; }
+.m-table .m-num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.m-table .m-col-check { width: 1%; padding-right: 0; }
+.m-table-compact th, .m-table-compact td { padding: .4rem .9rem; font-size: 13px; }
+.m-table-striped tbody tr:nth-child(even) { background: var(--surface-2); }
+.m-table th.m-sortable { cursor: pointer; user-select: none; }
+.m-table th.m-sortable:hover { color: var(--text-strong); }
+.m-table th.m-sortable::after { content: " ↕"; opacity: .4; }
+.m-table th.is-asc::after { content: " ↑"; opacity: 1; color: var(--accent); }
+.m-table th.is-desc::after { content: " ↓"; opacity: 1; color: var(--accent); }

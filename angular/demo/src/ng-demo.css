@@ -1,0 +1,4 @@
+/* Angular demo only. <aside mSidebar> always wraps its links in .m-sidebar-nav,
+   which sizes the rail to the viewport (calc(100vh - 60px)); inside the small
+   preview frames the rail follows the frame instead. */
+.kit-shell .m-sidebar:has(> .m-sidebar-nav) { height: auto; }

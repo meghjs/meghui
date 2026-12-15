@@ -1,0 +1,55 @@
+{
+  "name": "@meghjs/meghui-angular",
+  "version": "0.3.0",
+  "description": "Megh UI kit for Angular: standalone, signal-based components on the m- markup of megh-ui-future.css",
+  "license": "MIT",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./styles.css": {
+      "default": "./megh-ui-future.css"
+    }
+  },
+  "scripts": {
+    "sync": "node ../sync-frameworks.mjs angular",
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",
+    "typecheck": "tsc -p tsconfig.lib.json --noEmit && ngc -p demo/tsconfig.json --noEmit",
+    "demo": "vite --config demo/vite.config.mts",
+    "demo:build": "vite build --config demo/vite.config.mts",
+    "demo:preview": "vite preview --config demo/vite.config.mts"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0"
+  },
+  "devDependencies": {
+    "@analogjs/vite-plugin-angular": "^3.1.0",
+    "@angular/build": "^22.3.1",
+    "@angular/common": "^22.3.3",
+    "@angular/compiler": "^22.3.3",
+    "@angular/compiler-cli": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/forms": "^22.3.3",
+    "@angular/platform-browser": "^22.3.3",
+    "ng-packagr": "^22.3.0",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1",
+    "typescript": "~6.0.0",
+    "vite": "^8.4.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "directory": "dist"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meghjs/meghui.git",
+    "directory": "angular"
+  },
+  "homepage": "https://github.com/meghjs/meghui/tree/main/angular#readme",
+  "bugs": {
+    "url": "https://github.com/meghjs/meghui/issues"
+  }
+}

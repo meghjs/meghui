@@ -1,0 +1,29 @@
+// Breakpoints. Mobile-first: `up(md)` applies from 768px; `down(md)` applies
+// below it (767.98px), so up/down never overlap.
+@use "sass:map";
+
+$breakpoints: (
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+) !default;
+
+@function bp($name) {
+  @if not map.has-key($breakpoints, $name) {
+    @error "Unknown breakpoint `#{$name}`. Use one of: #{map.keys($breakpoints)}.";
+  }
+  @return map.get($breakpoints, $name);
+}
+
+@mixin up($name) {
+  @media (min-width: bp($name)) { @content; }
+}
+
+@mixin down($name) {
+  @media (max-width: bp($name) - .02px) { @content; }
+}
+
+@mixin between($from, $to) {
+  @media (min-width: bp($from)) and (max-width: bp($to) - .02px) { @content; }
+}

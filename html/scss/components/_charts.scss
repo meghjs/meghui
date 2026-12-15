@@ -1,0 +1,181 @@
+/* ---------- charts ----------
+ * Neon series colours (electric blue, magenta, amber, cyan, orange, teal,
+ * violet, lime), validated with the dataviz six checks against this kit's own
+ * card surfaces (light #f7fafd, dark #0c1726): worst neighbour CVD ΔE 13.7
+ * dark / 12.5 light (target 8), normal-vision ΔE ≥ 25.9 (floor 15), and the
+ * first three pass all-pairs. The order is the safety mechanism: keep it.
+ * Dark mode adds neon glow and gradient fills; light mode stays flat. Assign them in order and
+ * never cycle: past 8 series, fold into "Other". Scatter-like charts, where
+ * any two marks can touch, take 3 series at most. Light amber and teal sit
+ * below 3:1 on the surface, so a chart always ships its legend and table view.
+ * Colour follows the entity: give a series a fixed `slot` so filtering never
+ * repaints the survivors. Status meaning (ok / failing) uses --success,
+ * --warning, --danger instead, never a series slot.
+ * Rendering: megh-ui-charts.js (optional), or hand-written SVG with these classes. */
+:root {
+  --series-1: #1a8cff; --series-2: #f0389a; --series-3: #c98a00; --series-4: #00a9d6;
+  --series-5: #ff5a36; --series-6: #00b39b; --series-7: #8b6cff; --series-8: #4fae1a;
+  --series-other: #5c7088;
+  /* Sequential (magnitude): navy → Megh cyan, near-zero sinks into the surface. */
+  --seq-1: #0b2d5c; --seq-2: #0f4f9c; --seq-3: #1a7fe0; --seq-4: #3ab3f4; --seq-5: #5fd4ff;
+  --glow-r: 6px; --glow-mix: 70%;          /* neon glow on marks; 0% turns it off */
+  --fill-top: .34; --fill-bottom: 0;        /* area gradient */
+  --bar-bottom: .55;                        /* column gradient: opacity at the baseline */
+  --glass-top: .75; --glass-bottom: .12;    /* glass columns: fill opacity top → baseline */
+  --glass-stack: .5;
+  --sheen: .18; --cap-glow: 12px;          /* glass: white light on the left edge; glow above the lit top edge */                              /* glass: white light on the left edge */
+  --on-series-3: #ffffff;                   /* text inside an amber fill (APCA) */
+  --chart-surface: var(--surface-solid);   /* the 2px gap and ring around marks */
+  --chart-grid: rgba(58, 179, 244, 0.1);
+  --chart-axis: rgba(95, 212, 255, 0.32);
+  --chart-ink: var(--muted);               /* ticks, legend, axis titles */
+  --chart-value: var(--text-strong);       /* values and direct labels */
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --series-1: #0077e6; --series-2: #e0247f; --series-3: #e09900; --series-4: #0097c4;
+    --series-5: #f0502a; --series-6: #00a88a; --series-7: #6c4bf0; --series-8: #3f9b00;
+    --series-other: #8a9bb0;
+    --seq-1: #cce3fd; --seq-2: #84b9f3; --seq-3: #338ced; --seq-4: #1b64be; --seq-5: #0e3d7e;
+    --glow-r: 0px; --glow-mix: 0%; --fill-top: .2; --bar-bottom: .8; --on-series-3: #0b0b0b; --glass-top: .6; --glass-bottom: .12; --glass-stack: .4; --sheen: .4; --cap-glow: 8px;
+    --chart-grid: rgba(1, 63, 128, 0.09); --chart-axis: rgba(1, 63, 128, 0.26);
+  }
+}
+:root[data-theme="light"] {
+  --series-1: #0077e6; --series-2: #e0247f; --series-3: #e09900; --series-4: #0097c4;
+  --series-5: #f0502a; --series-6: #00a88a; --series-7: #6c4bf0; --series-8: #3f9b00;
+  --series-other: #8a9bb0;
+  --seq-1: #cce3fd; --seq-2: #84b9f3; --seq-3: #338ced; --seq-4: #1b64be; --seq-5: #0e3d7e;
+  --glow-r: 0px; --glow-mix: 0%; --fill-top: .2; --bar-bottom: .8; --on-series-3: #0b0b0b; --glass-top: .6; --glass-bottom: .12; --glass-stack: .4; --sheen: .4; --cap-glow: 8px;
+  --chart-grid: rgba(1, 63, 128, 0.09); --chart-axis: rgba(1, 63, 128, 0.26);
+}
+.m-s-1 { --c: var(--series-1); } .m-s-2 { --c: var(--series-2); } .m-s-3 { --c: var(--series-3); } .m-s-4 { --c: var(--series-4); }
+.m-s-5 { --c: var(--series-5); } .m-s-6 { --c: var(--series-6); } .m-s-7 { --c: var(--series-7); } .m-s-8 { --c: var(--series-8); }
+.m-s-other { --c: var(--series-other); }
+.m-s-success { --c: var(--success); } .m-s-warning { --c: var(--warning); } .m-s-danger { --c: var(--danger); }
+
+.m-chart { margin: 0; min-width: 0; position: relative; }
+.m-chart-head { margin-bottom: .6rem; }
+.m-chart-head:has(> .m-chart-actions) { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; } /* title block + .m-chart-actions */
+.m-chart-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.m-chart-title { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text-strong); }
+.m-chart-subtitle { margin: .15rem 0 0; font-size: 12.5px; color: var(--muted); }
+.m-chart-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 0 0 .65rem; padding: 0; list-style: none; font-size: 12.5px; color: var(--chart-ink); }
+.m-chart-legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.m-chart-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--c, var(--series-1)); flex-shrink: 0; box-shadow: 0 0 calc(var(--glow-r) * .8) color-mix(in srgb, var(--c, var(--series-1)) var(--glow-mix), transparent); }
+.m-chart-key.is-line { width: 14px; height: 2px; border-radius: 2px; }
+.m-chart-plot { position: relative; }
+.m-chart-plot svg { display: block; width: 100%; overflow: visible; font-family: var(--mono); }
+.m-chart.is-loading .m-chart-plot { opacity: .45; transition: opacity .2s; } /* refetch keeps the frame */
+
+/* SVG parts */
+.m-chart-grid { stroke: var(--chart-grid); stroke-width: 1; shape-rendering: crispEdges; }
+.m-chart-axis { stroke: var(--chart-axis); stroke-width: 1; shape-rendering: crispEdges; }
+.m-chart-tick { fill: var(--chart-ink); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.m-chart-label { fill: var(--chart-value); font-size: 11px; font-weight: 600; font-family: var(--font); }
+.m-chart-label.is-muted { fill: var(--chart-ink); font-weight: 400; }
+.m-chart-line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 var(--glow-r) color-mix(in srgb, var(--c) var(--glow-mix), transparent)); }
+.m-chart-area { fill: var(--c); opacity: .1; stroke: none; }
+.m-chart-area[style*="url("] { opacity: 1; }            /* gradient fill from megh-ui-charts.js */
+.m-chart-grad-top { stop-color: var(--c); stop-opacity: var(--fill-top); }
+.m-chart-grad-bottom { stop-color: var(--c); stop-opacity: var(--fill-bottom); }
+.m-chart-bar-top { stop-color: var(--c); stop-opacity: 1; }
+.m-chart-bar-bottom { stop-color: var(--c); stop-opacity: var(--bar-bottom); }
+.m-chart-glass-top { stop-color: var(--c); stop-opacity: var(--glass-top); }
+.m-chart-glass-bottom { stop-color: var(--c); stop-opacity: var(--glass-bottom); }
+.m-chart-glass-stack { stop-color: var(--c); stop-opacity: var(--glass-stack); }   /* stacked: each segment keeps its colour */
+.m-chart-sheen-on { stop-color: #fff; stop-opacity: var(--sheen); }
+.m-chart-sheen-off { stop-color: #fff; stop-opacity: 0; }
+.m-chart-sheen-edge { stop-color: #fff; stop-opacity: calc(var(--sheen) * .45); }
+.m-chart-sheen { pointer-events: none; transition: opacity .12s; }
+.m-chart-cap { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; pointer-events: none; transition: opacity .12s, filter .12s;
+  filter: drop-shadow(0 -2px var(--cap-glow) color-mix(in srgb, var(--c) 45%, transparent)); }
+.m-chart-plot.is-hovering :is(.m-chart-cap, .m-chart-sheen):not(.is-active) { opacity: .55; }
+.m-chart-cap.is-active { filter: drop-shadow(0 -2px calc(var(--cap-glow) * 1.5) color-mix(in srgb, var(--c) 70%, transparent)); }
+.m-chart-dot { fill: var(--c); stroke: var(--chart-surface); stroke-width: 2; filter: drop-shadow(0 0 calc(var(--glow-r) * 1.3) color-mix(in srgb, var(--c) var(--glow-mix), transparent)); }
+.m-chart-mark { fill: var(--c); transition: filter .12s, opacity .12s; }
+.m-chart-hit { fill: transparent; cursor: crosshair; outline: none; }
+.m-chart-band { fill: transparent; outline: none; }
+.m-chart-band.is-active { fill: var(--hover); }
+.m-chart-plot.is-hovering .m-chart-mark:not(.is-active) { opacity: .55; }
+.m-chart-mark.is-active { filter: brightness(1.15) drop-shadow(0 0 var(--glow-r) color-mix(in srgb, var(--c) var(--glow-mix), transparent)); }
+.m-chart-crosshair { stroke: var(--megh-blue-300); stroke-width: 1; pointer-events: none; shape-rendering: crispEdges; filter: drop-shadow(0 0 var(--glow-r) color-mix(in srgb, var(--megh-cyan) var(--glow-mix), transparent)); }
+.m-chart-hit:focus-visible, .m-chart-band:focus-visible { outline: none; stroke: var(--megh-blue-300); stroke-width: 2; }
+
+/* Tooltip: values lead, names follow, line keys. */
+.m-chart-tooltip { position: absolute; z-index: 20; pointer-events: none; min-width: 140px; padding: .5rem .65rem; border-radius: var(--radius-btn); background: var(--overlay); border: 1px solid var(--overlay-border); border-top: 2px solid var(--megh-blue-300); box-shadow: var(--shadow-lg); font-size: 12px; color: var(--text); opacity: 0; transform: translateY(4px); transition: opacity .1s, transform .1s; }
+.m-chart-tooltip.is-visible { opacity: 1; transform: none; }
+.m-chart-tooltip-title { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: .3rem; }
+.m-chart-tooltip-row { display: flex; align-items: center; gap: .5rem; line-height: 1.6; }
+.m-chart-tooltip-row b { color: var(--text-strong); font-weight: 600; min-width: 3.5em; }
+.m-chart-tooltip-row span:last-child { color: var(--muted); }
+.m-chart-tooltip-total { border-top: 1px solid var(--border); margin-top: .3rem; padding-top: .3rem; }
+
+/* Table view: the accessible twin of every chart. */
+.m-chart-table { margin-top: .5rem; }
+.m-chart-table summary { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); list-style: none; }
+.m-chart-table summary::-webkit-details-marker { display: none; }
+.m-chart-table summary::before { content: "▸"; color: var(--megh-blue-300); transition: transform .15s; }
+.m-chart-table[open] summary::before { transform: rotate(90deg); }
+.m-chart-table summary:hover { color: var(--text-strong); }
+.m-chart-table .m-table-wrap { margin-top: .5rem; border: 1px solid var(--border); border-radius: var(--radius-btn); max-height: 260px; overflow: auto; }
+
+/* Ranked horizontal bars, plain HTML (no JS needed):
+   <div class="m-hbars"><div class="m-hbar"><span class="m-hbar-label">..</span><span class="m-hbar-track"><span class="m-hbar-fill" style="width:62%"></span></span><span class="m-hbar-value">..</span></div></div> */
+.m-hbars { display: grid; grid-template-columns: minmax(80px, max-content) 1fr max-content; gap: .55rem .75rem; align-items: center; }
+.m-hbar { display: contents; }
+.m-hbar-label { font-size: 12.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-hbar-track { position: relative; height: 14px; }
+.m-hbar-track::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--chart-axis); }
+.m-hbar-fill { display: block; height: 100%; border-radius: 0 4px 4px 0; background: linear-gradient(90deg, color-mix(in srgb, var(--c, var(--series-1)) calc(var(--bar-bottom) * 100%), transparent), var(--c, var(--series-1))); box-shadow: 0 0 var(--glow-r) color-mix(in srgb, var(--c, var(--series-1)) calc(var(--glow-mix) * .6), transparent); min-width: 2px; }
+.m-hbar-value { font-family: var(--mono); font-size: 12px; color: var(--chart-value); font-variant-numeric: tabular-nums; text-align: right; }
+.m-hbar.is-muted .m-hbar-fill { background: var(--series-other); }
+.m-hbars.is-glass .m-hbar-fill { border-radius: 0 5px 5px 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, var(--sheen)), transparent 55%),
+    linear-gradient(90deg, color-mix(in srgb, var(--c, var(--series-1)) calc(var(--glass-bottom) * 100%), transparent), color-mix(in srgb, var(--c, var(--series-1)) calc(var(--glass-top) * 100%), transparent));
+  box-shadow: inset -2px 0 0 var(--c, var(--series-1)), 4px 0 var(--cap-glow) -4px color-mix(in srgb, var(--c, var(--series-1)) 45%, transparent); }
+.m-hbars.is-glass .m-hbar.is-muted .m-hbar-fill { --c: var(--series-other); }
+
+/* Tall segmented bar: one whole split into parts (≤ 6). Labels inside when they fit. */
+.m-segments { display: flex; gap: 2px; height: 28px; }
+.m-segment { position: relative; min-width: 0; height: 100%; border-radius: 4px; background: linear-gradient(180deg, rgba(255, 255, 255, .18), transparent 55%), var(--c, var(--series-1)); box-shadow: 0 0 var(--glow-r) color-mix(in srgb, var(--c, var(--series-1)) calc(var(--glow-mix) * .6), transparent); display: flex; align-items: center; padding: 0 .5rem; color: #fff; font-family: var(--mono); font-size: 11.5px; font-weight: 600; white-space: nowrap; outline: none; transition: filter .12s; }
+.m-segment.is-dark-text { color: #0b0b0b; }
+.m-segment.m-s-3 { color: var(--on-series-3); }
+.m-segment.is-tight { color: transparent; }
+.m-segment:hover, .m-segment:focus-visible { filter: brightness(1.12); }
+.m-segment:focus-visible { box-shadow: var(--focus-ring); }
+.m-segments-thin { height: 8px; gap: 2px; }
+.m-segments-thin .m-segment { padding: 0; font-size: 0; border-radius: 999px; }
+
+/* Sparkline: de-emphasis line, the current point in the accent. */
+.m-sparkline { display: block; width: 100%; height: 32px; overflow: visible; }
+.m-sparkline .m-chart-line { stroke: var(--chart-axis); stroke-width: 1.5; filter: none; }
+.m-sparkline .m-chart-area { fill: var(--series-1); opacity: .12; }
+.m-sparkline .m-chart-dot { fill: var(--series-1); }
+.m-stat .m-sparkline { margin-top: .5rem; }
+
+/* Heatmap: sequential steps, scale legend below. */
+.m-heatmap { display: grid; gap: 2px; font-family: var(--mono); font-size: 10.5px; color: var(--chart-ink); }
+.m-heatmap-cell { aspect-ratio: 1.6; min-height: 14px; border-radius: 3px; background: var(--seq-1); outline: none; transition: filter .12s; }
+.m-heatmap-cell:hover, .m-heatmap-cell:focus-visible { filter: brightness(1.15); box-shadow: 0 0 0 2px var(--megh-blue-300); }
+.m-heatmap-cell[data-step="2"] { background: var(--seq-2); } .m-heatmap-cell[data-step="3"] { background: var(--seq-3); }
+.m-heatmap-cell[data-step="4"] { background: var(--seq-4); } .m-heatmap-cell[data-step="5"] { background: var(--seq-5); box-shadow: 0 0 calc(var(--glow-r) * 1.4) color-mix(in srgb, var(--seq-5) var(--glow-mix), transparent); }
+.m-heatmap-row-label { align-self: center; padding-right: .4rem; text-align: right; }
+.m-heatmap-scale { display: flex; align-items: center; gap: .4rem; margin-top: .6rem; font-family: var(--mono); font-size: 10.5px; color: var(--chart-ink); }
+.m-heatmap-scale i { width: 22px; height: 10px; border-radius: 2px; background: var(--seq-1); }
+.m-heatmap-scale i:nth-child(3) { background: var(--seq-2); } .m-heatmap-scale i:nth-child(4) { background: var(--seq-3); }
+.m-heatmap-scale i:nth-child(5) { background: var(--seq-4); } .m-heatmap-scale i:nth-child(6) { background: var(--seq-5); }
+
+/* Hero figure: the one number a dashboard leads with. Same sans, proportional digits. */
+.m-hero-figure { font-family: var(--font); font-size: 3.25rem; font-weight: 600; line-height: 1; letter-spacing: -.03em; color: var(--text-strong); text-shadow: var(--text-glow); }
+.m-hero-figure-label { font-size: 13px; color: var(--muted); margin-top: .35rem; }
+.m-delta { display: inline-flex; align-items: center; gap: .2rem; font-size: 12px; font-weight: 600; }
+.m-delta.is-good { color: var(--success); } .m-delta.is-bad { color: var(--danger); } .m-delta.is-flat { color: var(--muted); }
+
+/* Filter row: one row above the charts it scopes. */
+.m-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.m-filter-row .m-select { width: auto; min-width: 150px; }
+
+@media (forced-colors: active) {
+  .m-chart-line { stroke: CanvasText; } .m-chart-mark, .m-segment, .m-hbar-fill, .m-chart-key { fill: CanvasText; background: CanvasText; forced-color-adjust: none; }
+}

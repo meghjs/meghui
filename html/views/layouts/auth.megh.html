@@ -1,0 +1,35 @@
+{{--
+  Sign-in, sign-up and password-reset pages: a brand panel next to the form
+  (one column on phones). Drop @section('panel') to keep the default text.
+
+  @extends('layouts.auth')
+  @section('title', 'Sign in')
+  @section('content') <form class="m-card m-card-body m-stack">...</form> @endsection
+--}}
+<!doctype html>
+<html lang="en">
+<head>
+  @include('partials.head')
+</head>
+<body class="m-shell">
+  @include('partials.icons')
+
+  <main class="m-auth m-auth-split">
+    <div class="m-auth-panel">
+      <img src="/static/megh-logo.svg" alt="" class="m-auth-logo">
+      @section('panel')
+        <h2>Welcome to @yield('app', 'Megh')</h2>
+        <p>Sign in to pick up where you left off.</p>
+      @show
+    </div>
+    <div class="m-auth-main">
+      <div class="m-stack" style="width:100%;max-width:400px">
+        @include('partials.flash')
+        @yield('content')
+      </div>
+    </div>
+  </main>
+
+  @stack('scripts')
+</body>
+</html>

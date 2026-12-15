@@ -1,0 +1,22 @@
+{
+  "name": "meghui-xaml",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Megh UI kit for WPF, published to NuGet as MeghJs.MeghUI (not to npm). This file lets lerna version it and run its scripts.",
+  "scripts": {
+    "version": "node set-version.mjs",
+    "generate": "node build.mjs",
+    "build": "dotnet build src/MeghUI/MeghUI.csproj -c Release",
+    "pack": "dotnet pack src/MeghUI/MeghUI.csproj -c Release -o ../artifacts/nuget",
+    "gallery": "dotnet run --project samples/MeghUI.Gallery"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meghjs/meghui.git",
+    "directory": "xaml"
+  },
+  "homepage": "https://github.com/meghjs/meghui/tree/main/xaml#readme",
+  "bugs": {
+    "url": "https://github.com/meghjs/meghui/issues"
+  }
+}

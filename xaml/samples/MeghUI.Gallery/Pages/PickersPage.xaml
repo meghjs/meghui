@@ -1,0 +1,64 @@
+<UserControl x:Class="MeghUI.Gallery.Pages.PickersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:megh="clr-namespace:MeghUI;assembly=MeghUI">
+  <UserControl.Resources>
+    <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Megh.Label}">
+      <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+  </UserControl.Resources>
+  <StackPanel>
+    <TextBlock Style="{StaticResource Megh.H1}" Text="Date &amp; time"/>
+    <TextBlock Style="{StaticResource Megh.MutedText}" Margin="0,4,0,24"
+               Text="One picker for a date, date and time, a time, or a range. Value and EndValue bind two-way as DateTime?."/>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition/>
+        <ColumnDefinition Width="16"/>
+        <ColumnDefinition/>
+      </Grid.ColumnDefinitions>
+
+      <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Fields" VerticalAlignment="Top">
+        <StackPanel>
+          <TextBlock Style="{StaticResource FieldLabel}" Text="DUE DATE"/>
+          <megh:MeghDatePicker x:Name="Due" IsClearable="True" ValueChanged="Changed"/>
+          <TextBlock Style="{StaticResource Megh.Help}" Margin="0,6,0,14" Text="Click, or Tab here and press ↓. Arrows move a day, PageUp/PageDown a month."/>
+
+          <TextBlock Style="{StaticResource FieldLabel}" Text="STARTS AT (DATE + TIME, 15 MIN)"/>
+          <megh:MeghDatePicker x:Name="Starts" Mode="DateTime" MinuteStep="15" ValueChanged="Changed" Margin="0,0,0,14"/>
+
+          <UniformGrid Columns="2" Margin="0,0,0,14">
+            <StackPanel Margin="0,0,8,0">
+              <TextBlock Style="{StaticResource FieldLabel}" Text="REMIND ME (24H)"/>
+              <megh:MeghDatePicker x:Name="At" Mode="Time" ValueChanged="Changed"/>
+            </StackPanel>
+            <StackPanel Margin="8,0,0,0">
+              <TextBlock Style="{StaticResource FieldLabel}" Text="QUIET FROM (12H)"/>
+              <megh:MeghDatePicker x:Name="Quiet" Mode="Time" Is12Hour="True" MinuteStep="30" ValueChanged="Changed"/>
+            </StackPanel>
+          </UniformGrid>
+
+          <TextBlock Style="{StaticResource FieldLabel}" Text="REPORT PERIOD (RANGE, PRESETS)"/>
+          <megh:MeghDatePicker x:Name="Period" Mode="Range" Presets="Past" IsClearable="True" ValueChanged="Changed" Margin="0,0,0,14"/>
+
+          <TextBlock Style="{StaticResource FieldLabel}" Text="STAY (NIGHTS, FUTURE ONLY, NO WEEKENDS)"/>
+          <megh:MeghDatePicker x:Name="Stay" Mode="Range" Presets="Future" Unit="Nights" DisableWeekends="True" ValueChanged="Changed"/>
+
+          <TextBlock Style="{StaticResource FieldLabel}" Text="LOCKED" Margin="0,14,0,6"/>
+          <megh:MeghDatePicker IsEnabled="False" Value="2026-12-24"/>
+        </StackPanel>
+      </HeaderedContentControl>
+
+      <StackPanel Grid.Column="2">
+        <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Inline calendar" VerticalAlignment="Top">
+          <megh:MeghDatePicker x:Name="Inline" IsInline="True" ValueChanged="Changed"/>
+        </HeaderedContentControl>
+
+        <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Bound values" Margin="0,16,0,0" VerticalAlignment="Top">
+          <TextBlock x:Name="Values" Style="{StaticResource Megh.Code}" TextWrapping="Wrap" LineHeight="20"/>
+        </HeaderedContentControl>
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</UserControl>

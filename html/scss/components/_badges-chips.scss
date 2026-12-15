@@ -1,0 +1,20 @@
+/* ---------- badges, chips ---------- */
+.m-badge { display: inline-flex; align-items: center; gap: .35rem; border-radius: var(--radius-sm); font-family: var(--mono); font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; padding: .18rem .5rem; line-height: 1.4; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+.m-badge-brand { background: var(--tint); color: var(--link); border-color: var(--tint-border); }
+.m-badge-accent { background: var(--megh-red); color: #fff; border-color: #ff5a6e; box-shadow: 0 0 12px rgba(255, 45, 74, .4); }
+.m-badge-success { background: var(--success-tint); color: var(--success); border-color: var(--success-border); }
+.m-badge-warning { background: var(--warning-tint); color: var(--warning); border-color: var(--warning-border); }
+.m-badge-danger { background: var(--danger-tint); color: var(--danger); border-color: var(--danger-border); }
+.m-badge-solid { background: var(--megh-gradient); color: #fff; border-color: rgba(95, 212, 255, .5); }
+.m-badge-count { border-radius: 999px; min-width: 1.4rem; justify-content: center; padding: .1rem .4rem; }
+.m-dot { width: .45rem; height: .45rem; border-radius: 999px; background: currentColor; display: inline-block; box-shadow: 0 0 6px currentColor; animation: megh-pulse 1.8s ease-in-out infinite; }
+@keyframes megh-pulse { 50% { opacity: .35; box-shadow: 0 0 2px currentColor; } }
+
+.m-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .35rem .2rem .65rem; border-radius: 999px; background: var(--tint); border: 1px solid var(--tint-border); color: var(--text-strong); font-size: 12.5px; }
+.m-chip .m-avatar { margin-left: -.45rem; }
+.m-chip-remove { display: inline-flex; border: 0; background: none; color: var(--muted); cursor: pointer; padding: .1rem; border-radius: 999px; font-size: 12px; }
+.m-chip-remove:hover { color: var(--danger); background: var(--danger-tint); }
+.m-chip:not(:has(.m-chip-remove)) { padding-right: .65rem; }
+.m-chip-input { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; padding: .35rem .45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-input); background: var(--input-bg); }
+.m-chip-input:focus-within { border-color: var(--megh-blue-300); box-shadow: var(--focus-ring); }
+.m-chip-input input { flex: 1; min-width: 100px; border: 0; background: none; outline: none; font: inherit; color: var(--text-strong); padding: .15rem .25rem; }

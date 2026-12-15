@@ -1,0 +1,60 @@
+/*
+ * Megh UI kit — Futuristic edition. v0.3
+ *
+ * Dark-first: deep navy space, glass cards, neon glow in the Megh logo
+ * blues (#016AD3 → #3AB3F4) with the red (#E40205) as the hot accent.
+ * Buttons keep softly rounded 6px corners, not pills.
+ *
+ * Every class starts with m- (.m-btn, .m-card, .m-grid-12) so the kit never
+ * clashes with app CSS or another framework. State classes (is-active,
+ * is-open, has-value) are only used next to a kit class and keep their names.
+ *
+ * Themes: dark by default. <html data-theme="light"> gives a frosted light
+ * version; with no data-theme the OS setting decides. Components only use
+ * the semantic tokens below (--accent, --tint, --overlay, --success, ...),
+ * never fixed dark colours, so both themes stay readable. The header bar
+ * follows the theme (.m-app-header-dark / .m-app-header-light pin it);
+ * .m-card-dark / .m-btn-dark, tooltips and code blocks stay dark on purpose.
+ *
+ * Optional behaviour (theme toggle, dialogs, toasts, tabs, copy):
+ * megh-ui-future.js. The CSS works without it.
+ */
+
+// Partials in cascade order. Build: npm run build:css (writes megh-ui-future.css).
+@use "components/tokens-dark";
+@use "components/tokens-light";
+@use "components/base-space-grid-glow";
+@use "components/utilities";
+@use "components/scrollbars-scroll-areas";
+@use "components/layout";
+@use "components/layout-page-shells";
+@use "components/layout-utilities";
+@use "components/buttons";
+@use "components/cards";
+@use "components/badges-chips";
+@use "components/alerts";
+@use "components/forms";
+@use "components/checkbox-radio";
+@use "components/searchable-select";
+@use "components/tables";
+@use "components/table-loading-states";
+@use "components/data-table";
+@use "components/avatars-ringed";
+@use "components/navigation";
+@use "components/progress-meters";
+@use "components/code";
+@use "components/overlays";
+@use "components/empty-state-list";
+@use "components/date-time-pickers";
+@use "components/auth-helpers";
+@use "components/content-cards";
+@use "components/page-patterns";
+@use "components/charts";
+@use "components/motion-preference";
+@use "components/print";
+@use "components/small-screens";
+@use "components/event-calendar";
+@use "components/motion";
+@use "components/uploads";
+@use "components/spinners";
+@use "components/responsive";

@@ -1,0 +1,64 @@
+/* ---------- layout: page shells ----------
+   The page is a column: header, the app row, footer. <body> already is one;
+   put .m-shell on the root element when it isn't <body> (Inertia's #app,
+   a framework layout component) so the same markup works there.
+
+   Admin (sidebar + header):
+     <div class="m-shell">
+       <header class="m-app-header">..</header>
+       <div class="m-app"><aside class="m-sidebar">..</aside><main class="m-page">..</main></div>
+       <footer class="m-app-footer">..</footer>
+     </div>
+   Top nav only:   header + <main class="m-page m-page-contained">
+   With a panel:   .m-app > .m-sidebar + .m-page + <aside class="m-app-aside">
+   Fixed viewport: .m-shell.m-shell-fixed: header and footer stay put, the
+                   sidebar, page and panel scroll on their own (dashboards, mail)
+   Master-detail:  .m-split > .m-split-list + .m-split-detail (.is-detail on
+                   .m-split shows the detail on phones)
+   Sign-in:        .m-auth (centered card) or .m-auth.m-auth-split (brand panel
+                   + form) */
+.m-shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.m-shell > .m-app, .m-shell > .m-auth, .m-shell > .m-page { flex: 1; }
+.m-shell-fixed { height: 100vh; height: 100dvh; overflow: hidden; }
+body.m-shell-fixed { min-height: 0; }
+.m-shell-fixed > .m-app { min-height: 0; overflow: hidden; }
+.m-shell-fixed > .m-app > .m-page, .m-shell-fixed > .m-app > .m-app-aside, .m-shell-fixed > .m-app > .m-split { overflow-y: auto; overscroll-behavior: contain; }
+.m-shell-fixed > .m-app > .m-sidebar { position: relative; top: 0; align-self: stretch; max-height: none; }
+.m-page-contained { width: 100%; max-width: var(--container, 1200px); margin-left: auto; margin-right: auto; }
+.m-page-wide { width: 100%; max-width: 1440px; margin-left: auto; margin-right: auto; }
+
+/* Right-hand panel: details, activity, help. Sticky under the header. */
+.m-app-aside {
+  width: var(--aside-w, 300px); flex-shrink: 0; padding: 1.25rem 1rem;
+  background: var(--surface); border-left: 1px solid var(--border);
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  position: sticky; top: 60px; align-self: flex-start; max-height: calc(100vh - 60px); overflow-y: auto;
+}
+.m-app-aside-title { font-family: var(--mono); font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin: 0 0 .75rem; }
+.m-shell-fixed > .m-app > .m-app-aside { position: relative; top: 0; align-self: stretch; max-height: none; }
+
+/* Master-detail: a list that scrolls next to the selected item. */
+.m-split { flex: 1; min-width: 0; display: grid; grid-template-columns: var(--split-w, 340px) minmax(0, 1fr); min-height: 0; }
+.m-split-list { min-height: 0; overflow-y: auto; border-right: 1px solid var(--border); background: var(--surface); }
+.m-split-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface-2); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
+.m-split-item { display: block; padding: .8rem 1rem; border-bottom: 1px solid var(--border); color: var(--text); }
+button.m-split-item { width: 100%; text-align: left; font: inherit; cursor: pointer; background: none; border: 0; border-bottom: 1px solid var(--border); }
+.m-split-item:hover { background: var(--hover); color: var(--text-strong); text-shadow: none; }
+.m-split-item.is-active { background: linear-gradient(90deg, var(--tint-strong), transparent); box-shadow: inset 3px 0 0 var(--accent); color: var(--text-strong); }
+.m-split-detail { min-width: 0; min-height: 0; overflow-y: auto; padding: 1.5rem 2rem 2.5rem; }
+.m-split .m-split-back { display: none; }
+
+/* Sign-in with a brand panel on the left. */
+.m-auth.m-auth-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; padding: 0; }
+.m-auth-panel {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: .75rem;
+  padding: 2.5rem; color: #fff; background: var(--megh-gradient);
+}
+.m-auth-panel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 32px 32px; pointer-events: none; }
+.m-auth-panel > * { position: relative; z-index: 1; }
+.m-auth-panel .m-auth-logo, .m-auth-panel > img { filter: brightness(0) invert(1); }
+.m-auth-panel .m-auth-logo { margin: 0 0 auto; align-self: flex-start; }
+.m-auth-panel h2, .m-auth-panel h1 { color: #fff; }
+.m-auth-panel p { color: rgba(255, 255, 255, .82); max-width: 36ch; }
+.m-auth-main { display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+.m-auth-main .m-card { width: 100%; max-width: 400px; }

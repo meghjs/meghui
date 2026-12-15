@@ -1,0 +1,51 @@
+/* ---------- navigation ---------- */
+.m-tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--border); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.m-tabs a, .m-tabs button { position: relative; padding: .6rem .95rem; color: var(--muted); font: inherit; font-weight: 500; background: none; border: 0; cursor: pointer; white-space: nowrap; }
+.m-tabs a:hover, .m-tabs button:hover { color: var(--text-strong); text-decoration: none; text-shadow: none; }
+.m-tabs .is-active, .m-tabs [aria-selected="true"] { color: var(--text-strong); }
+.m-tabs .is-active::after, .m-tabs [aria-selected="true"]::after { content: ""; position: absolute; left: .5rem; right: .5rem; bottom: 0; height: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent); border-radius: 2px; }
+.m-tab-panel { padding-top: 1rem; }
+.m-segmented { display: inline-flex; padding: 3px; gap: 2px; border-radius: calc(var(--radius-btn) + 3px); background: var(--surface-2); border: 1px solid var(--border); }
+.m-segmented a, .m-segmented button { padding: .35rem .85rem; border-radius: var(--radius-btn); color: var(--muted); font-family: var(--mono); font-size: 12px; background: none; border: 0; cursor: pointer; }
+.m-segmented a:hover, .m-segmented button:hover { text-decoration: none; text-shadow: none; color: var(--text-strong); }
+.m-segmented .is-active { background: var(--tint-strong); color: var(--accent); box-shadow: inset 0 0 0 1px var(--tint-border); }
+.m-breadcrumb { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.m-breadcrumb .m-sep { color: var(--megh-blue-300); opacity: .8; }
+.m-breadcrumb .m-current { color: var(--text-strong); }
+.m-pagination { display: flex; gap: .3rem; }
+.m-pagination a { min-width: 2rem; height: 2rem; padding: 0 .5rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: var(--radius-btn); color: var(--text); background: var(--surface-2); font-family: var(--mono); font-size: 12px; }
+.m-pagination a:hover { border-color: var(--megh-blue-300); text-decoration: none; text-shadow: none; box-shadow: var(--glow); }
+.m-pagination a.is-current { background: var(--megh-gradient); border-color: rgba(95, 212, 255, .6); color: #fff; box-shadow: var(--glow); }
+.m-pagination a.is-disabled { opacity: .35; pointer-events: none; }
+.m-pagination .m-ellipsis { align-self: center; color: var(--muted); padding: 0 .25rem; }
+
+/* Steps: <ol class="m-steps"><li class="is-done">..</li><li class="is-active">..</li><li>..</li></ol> */
+.m-steps { display: flex; list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.m-steps li { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: .45rem; text-align: center; font-size: 12.5px; color: var(--muted); counter-increment: step; }
+.m-steps li::before { content: counter(step); position: relative; z-index: 1; width: 1.9rem; height: 1.9rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12px; background: var(--surface-solid); border: 1px solid var(--border-strong); color: var(--muted); }
+.m-steps li + li::after { content: ""; position: absolute; top: .95rem; right: 50%; width: 100%; height: 2px; background: var(--border); }
+.m-steps li.is-done::before { content: "✓"; background: var(--tint-strong); border-color: var(--megh-blue-300); color: var(--accent); }
+.m-steps li.is-done + li::after, .m-steps li.is-active::after { background: var(--megh-gradient-hot); box-shadow: 0 0 8px rgba(58, 179, 244, .4); }
+.m-steps li.is-active { color: var(--text-strong); font-weight: 600; }
+.m-steps li.is-active::before { background: var(--megh-gradient); border-color: rgba(95, 212, 255, .6); color: #fff; box-shadow: var(--glow-strong); }
+
+/* Accordion: native <details class="m-accordion"><summary>..</summary><div>..</div></details> */
+.m-accordion { border-bottom: 1px solid var(--border); }
+.m-accordion:last-child { border-bottom: 0; }
+.m-accordion summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 1.3rem; cursor: pointer; list-style: none; color: var(--text-strong); font-weight: 500; transition: background .15s; }
+.m-accordion summary::-webkit-details-marker { display: none; }
+.m-accordion summary::after { content: ""; margin-left: auto; width: .5rem; height: .5rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+.m-accordion[open] summary::after { transform: rotate(-135deg) translateY(-2px); border-color: var(--accent); }
+.m-accordion summary:hover { background: var(--hover); }
+.m-accordion > :not(summary) { padding: 0 1.3rem 1rem; color: var(--text); }
+
+/* Timeline: <ul class="m-timeline"><li><span class="m-timeline-time">..</span>..</li></ul> */
+.m-timeline { list-style: none; margin: 0; padding: 0 0 0 1.25rem; position: relative; }
+.m-timeline::before { content: ""; position: absolute; left: .3rem; top: .4rem; bottom: .4rem; width: 2px; background: linear-gradient(var(--megh-blue-300), var(--border)); border-radius: 2px; }
+.m-timeline li { position: relative; padding: 0 0 1.1rem .75rem; }
+.m-timeline li:last-child { padding-bottom: 0; }
+.m-timeline li::before { content: ""; position: absolute; left: -1.22rem; top: .35rem; width: .7rem; height: .7rem; border-radius: 999px; background: var(--surface-solid); border: 2px solid var(--megh-blue-300); box-shadow: 0 0 8px rgba(58, 179, 244, .5); }
+.m-timeline li.is-success::before { border-color: var(--success); box-shadow: none; }
+.m-timeline li.is-danger::before { border-color: var(--danger); box-shadow: none; }
+.m-timeline li.is-muted::before { border-color: var(--border-strong); box-shadow: none; }
+.m-timeline-time { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: .1rem; }

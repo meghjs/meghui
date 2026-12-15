@@ -1,0 +1,11 @@
+/* ---------- empty state, list ---------- */
+.m-empty { text-align: center; padding: 2.25rem 1rem; }
+.m-empty .m-stat-icon { margin: 0 auto .9rem; width: 3.75rem; height: 3.75rem; font-size: 1.6rem; border-radius: 14px; animation: megh-float 3s ease-in-out infinite; }
+@keyframes megh-float { 50% { transform: translateY(-5px); } }
+.m-list { list-style: none; margin: 0; padding: 0; }
+.m-list li { display: flex; align-items: center; gap: .75rem; padding: .7rem 1.3rem; border-bottom: 1px solid var(--border); }
+.m-list li:last-child { border-bottom: 0; }
+.m-list li.is-unread { background: linear-gradient(90deg, var(--tint), transparent 70%); box-shadow: inset 2px 0 0 var(--accent); }
+.m-list a.m-list-link { display: flex; align-items: center; gap: .75rem; margin: -.7rem -1.3rem; padding: .7rem 1.3rem; flex: 1; color: inherit; }
+.m-list a.m-list-link:hover { background: var(--hover); text-shadow: none; }
+.m-list .m-list-meta { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }

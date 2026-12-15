@@ -1,0 +1,266 @@
+<!--
+  Megh UI: buttons. 6px corners, a light sweep on hover, neon glow.
+  Default look on every Button; variants by key:
+    Megh.Button.Primary  Solid  Danger  Success  Dark  Accent  Light  DangerLight  Outline  Ghost
+  Options: megh:Ui.Icon="plus"  megh:Ui.Size="Small|Large"  megh:Ui.IsLoading="True"
+  No Content and an icon gives a square icon button.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:megh="clr-namespace:MeghUI">
+
+  <!-- Spinner arc, used by buttons (IsLoading) and Megh.Spinner. -->
+  <Style x:Key="Megh.Spinner" TargetType="Control">
+    <Setter Property="Width" Value="16"/>
+    <Setter Property="Height" Value="16"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Accent}"/>
+    <Setter Property="Background" Value="{DynamicResource Megh.TintStrong}"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Control">
+          <Viewbox>
+            <Grid Width="24" Height="24" RenderTransformOrigin="0.5,0.5">
+              <Grid.RenderTransform>
+                <RotateTransform/>
+              </Grid.RenderTransform>
+              <Grid.Triggers>
+                <EventTrigger RoutedEvent="Loaded">
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:0.7" RepeatBehavior="Forever"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </EventTrigger>
+              </Grid.Triggers>
+              <Ellipse Stroke="{TemplateBinding Background}" StrokeThickness="3" Margin="1.5"/>
+              <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                    Data="M 12 1.5 A 10.5 10.5 0 0 1 22.5 12"/>
+            </Grid>
+          </Viewbox>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <ControlTemplate x:Key="Megh.ButtonTemplate" TargetType="ButtonBase">
+    <Grid x:Name="Root" SnapsToDevicePixels="True">
+      <!-- glow: a ring whose shadow is the neon halo -->
+      <Border x:Name="Glow" CornerRadius="{TemplateBinding megh:Ui.CornerRadius}" BorderThickness="1.5"
+              BorderBrush="{TemplateBinding megh:Ui.Glow}" Opacity="{TemplateBinding megh:Ui.GlowOpacity}">
+        <Border.Effect>
+          <DropShadowEffect Opacity="{Binding (megh:Ui.Glow), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static megh:EffectAlpha.Opacity}}" ShadowDepth="0" BlurRadius="{DynamicResource Megh.GlowBlur}"
+                            Color="{Binding (megh:Ui.Glow).Color, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=Transparent}"/>
+        </Border.Effect>
+      </Border>
+      <Border x:Name="Bd" CornerRadius="{TemplateBinding megh:Ui.CornerRadius}" Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+        <Grid>
+          <!-- light sweep -->
+          <Rectangle x:Name="Sweep" RadiusX="5" RadiusY="5" IsHitTestVisible="False">
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0,0.3" EndPoint="1,0.7">
+                <LinearGradientBrush.RelativeTransform>
+                  <TranslateTransform X="-1.2"/>
+                </LinearGradientBrush.RelativeTransform>
+                <GradientStop Offset="0.3" Color="#00FFFFFF"/>
+                <GradientStop Offset="0.5" Color="#38FFFFFF"/>
+                <GradientStop Offset="0.7" Color="#00FFFFFF"/>
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <StackPanel x:Name="Inner" Orientation="Horizontal" Margin="{TemplateBinding Padding}"
+                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+            <megh:Icon x:Name="Icon" Glyph="{TemplateBinding megh:Ui.Icon}" Size="15" Margin="0,0,7,0" VerticalAlignment="Center"/>
+            <ContentPresenter x:Name="Presenter" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+          </StackPanel>
+          <Control x:Name="Spinner" Style="{StaticResource Megh.Spinner}" Width="15" Height="15" Visibility="Collapsed"
+                   Foreground="{TemplateBinding Foreground}" Background="#40FFFFFF"/>
+        </Grid>
+      </Border>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="megh:Ui.Icon" Value="{x:Null}">
+        <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+      <Trigger Property="Content" Value="{x:Null}">
+        <Setter TargetName="Icon" Property="Margin" Value="0"/>
+        <Setter TargetName="Presenter" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Bd" Property="Background" Value="{Binding (megh:Ui.HoverBackground), RelativeSource={RelativeSource TemplatedParent}}"/>
+        <Setter TargetName="Bd" Property="BorderBrush" Value="{Binding (megh:Ui.HoverBorderBrush), RelativeSource={RelativeSource TemplatedParent}}"/>
+        <Setter TargetName="Glow" Property="Opacity" Value="1"/>
+        <Trigger.EnterActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="Sweep" Storyboard.TargetProperty="(Shape.Fill).(Brush.RelativeTransform).(TranslateTransform.X)" From="-1.2" To="1.2" Duration="0:0:0.6">
+                <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+              </DoubleAnimation>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Root" Property="RenderTransform">
+          <Setter.Value><TranslateTransform Y="1"/></Setter.Value>
+        </Setter>
+      </Trigger>
+      <Trigger Property="megh:Ui.IsLoading" Value="True">
+        <Setter TargetName="Inner" Property="Opacity" Value="0"/>
+        <Setter TargetName="Spinner" Property="Visibility" Value="Visible"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
+        <Setter TargetName="Glow" Property="Opacity" Value="0"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <!-- .btn: glass, blue border, glow on hover -->
+  <Style x:Key="Megh.Button" TargetType="ButtonBase">
+    <Setter Property="FontFamily" Value="{DynamicResource Megh.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.TextStrong}"/>
+    <Setter Property="Background" Value="{DynamicResource Megh.Surface2}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Megh.BorderStrong}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="15,8"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <!-- natural height in rows and wrap panels, like an inline button on the web -->
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Megh.FocusVisual}"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.Surface2}"/>
+    <Setter Property="megh:Ui.HoverBorderBrush" Value="{DynamicResource Megh.Blue300}"/>
+    <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Glow}"/>
+    <Setter Property="Template" Value="{StaticResource Megh.ButtonTemplate}"/>
+    <Style.Triggers>
+      <Trigger Property="megh:Ui.Size" Value="Small">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Padding" Value="10,5"/>
+      </Trigger>
+      <Trigger Property="megh:Ui.Size" Value="Large">
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="Padding" Value="21,11"/>
+      </Trigger>
+      <!-- icon-only: square -->
+      <Trigger Property="Content" Value="{x:Null}">
+        <Setter Property="Padding" Value="9"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="Button" BasedOn="{StaticResource Megh.Button}"/>
+  <Style TargetType="RepeatButton" BasedOn="{StaticResource Megh.Button}"/>
+
+  <Style x:Key="Megh.Button.Primary" TargetType="ButtonBase" BasedOn="{StaticResource Megh.Button}">
+    <Setter Property="Background" Value="{DynamicResource Megh.Gradient}"/>
+    <Setter Property="BorderBrush" Value="#995FD4FF"/>
+    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.Gradient}"/>
+    <Setter Property="megh:Ui.HoverBorderBrush" Value="#CC5FD4FF"/>
+    <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Blue500}"/>
+    <Setter Property="megh:Ui.GlowOpacity" Value="0.55"/>
+  </Style>
+  <Style x:Key="Megh.Button.Solid" TargetType="ButtonBase" BasedOn="{StaticResource Megh.Button}">
+    <Setter Property="Background" Value="{DynamicResource Megh.Blue700}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Megh.Blue500}"/>
+    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.Blue500}"/>
+    <Setter Property="megh:Ui.HoverBorderBrush" Value="{DynamicResource Megh.Blue300}"/>
+  </Style>
+  <Style x:Key="Megh.Button.Danger" TargetType="ButtonBase" BasedOn="{StaticResource Megh.Button}">
+    <Setter Property="Background" Value="{DynamicResource Megh.GradientDanger}"/>
+    <Setter Property="BorderBrush" Value="#B3FF2D4A"/>
+    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.GradientDanger}"/>
+    <Setter Property="megh:Ui.HoverBorderBrush" Value="#FFFF6B80"/>
+    <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.RedGlow}"/>
+    <Setter Property="megh:Ui.GlowOpacity" Value="0.45"/>
+  </Style>
+  <Style x:Key="Megh.Button.Success" TargetType="ButtonBase" BasedOn="{StaticResource Megh.Button}">
+    <Setter Property="Background" Value="{DynamicResource Megh.GradientSuccess}"/>
+    <Setter Property="BorderBrush" Value="#9919E3A6"/>
+    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.GradientSuccess}"/>
+    <Setter Property="megh:Ui.HoverBorderBrush" Value="{DynamicResource Megh.Green}"/>
+    <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.Green}"/>
+  </Style>
+  <!-- stays dark in both themes -->
+  <Style x:Key="Megh.Button.Dark" TargetType="ButtonBase" BasedOn="{StaticResource Megh.Button}">
+    <Setter Property="Background" Value="{DynamicResource Megh.Ink}"/>
+    <Setter Property="BorderBrush" Value="#405FD4FF"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.InkText}"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.Ink}"/>
+  </Style>
+  <Style x:Key="Megh.Button.Accent" TargetType="ButtonBase" BasedOn="{StaticResource Megh.Button}">
+    <Setter Property="Background" Value="{DynamicResource Megh.Tint}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Megh.Accent}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Accent}"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.TintStrong}"/>
+    <Setter Property="megh:Ui.HoverBorderBrush" Value="{DynamicResource Megh.Accent}"/>
+  </Style>
+  <Style x:Key="Megh.Button.Light" TargetType="ButtonBase" BasedOn="{StaticResource Megh.Button}">
+    <Setter Property="Background" Value="{DynamicResource Megh.Tint}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Link}"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.TintStrong}"/>
+    <Setter Property="megh:Ui.HoverBorderBrush" Value="Transparent"/>
+    <Setter Property="megh:Ui.Glow" Value="{x:Null}"/>
+  </Style>
+  <Style x:Key="Megh.Button.DangerLight" TargetType="ButtonBase" BasedOn="{StaticResource Megh.Button}">
+    <Setter Property="Background" Value="{DynamicResource Megh.DangerTint}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Megh.DangerBorder}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Danger}"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.DangerTint}"/>
+    <Setter Property="megh:Ui.HoverBorderBrush" Value="{DynamicResource Megh.Danger}"/>
+    <Setter Property="megh:Ui.Glow" Value="{DynamicResource Megh.DangerBorder}"/>
+  </Style>
+  <Style x:Key="Megh.Button.Outline" TargetType="ButtonBase" BasedOn="{StaticResource Megh.Button}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Megh.Blue300}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Link}"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.Hover}"/>
+  </Style>
+  <Style x:Key="Megh.Button.Ghost" TargetType="ButtonBase" BasedOn="{StaticResource Megh.Button}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.Link}"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.Hover}"/>
+    <Setter Property="megh:Ui.HoverBorderBrush" Value="Transparent"/>
+    <Setter Property="megh:Ui.Glow" Value="{x:Null}"/>
+  </Style>
+
+  <!--
+    Toggle button: like a button; checked = active (gradient), as in .btn-group .is-active.
+  -->
+  <Style TargetType="ToggleButton" BasedOn="{StaticResource Megh.Button}">
+    <Style.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Megh.Gradient}"/>
+        <Setter Property="BorderBrush" Value="#805FD4FF"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.Gradient}"/>
+        <Setter Property="megh:Ui.GlowOpacity" Value="0.6"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Header bar box: transparent until hover (.header-box) -->
+  <Style x:Key="Megh.HeaderBox" TargetType="ButtonBase" BasedOn="{StaticResource Megh.Button}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Megh.HeaderText}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Padding" Value="8,5"/>
+    <Setter Property="megh:Ui.HoverBackground" Value="{DynamicResource Megh.HeaderHover}"/>
+    <Setter Property="megh:Ui.HoverBorderBrush" Value="{DynamicResource Megh.HeaderHoverBorder}"/>
+  </Style>
+
+</ResourceDictionary>

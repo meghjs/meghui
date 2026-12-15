@@ -1,0 +1,70 @@
+/* ---------- scrollbars & scroll areas ----------
+ * Every scrollbar in the kit: a thin rail with a Megh gradient thumb that
+ * glows on hover. Chromium and Safari get the gradient; Firefox gets flat
+ * colours (scrollbar-color). .m-scroll-area adds fading edges, smooth scrolling
+ * and contained overscroll; .m-scroll-auto hides the thumb until hover. */
+:root {
+  --scrollbar-size: 10px;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: linear-gradient(180deg, rgba(1, 106, 211, .75), rgba(58, 179, 244, .75));
+  --scrollbar-thumb-hover: linear-gradient(180deg, #0183ef, #5fd4ff);
+  --scrollbar-thumb-flat: rgba(58, 179, 244, .45);
+  --scrollbar-glow: 0 0 8px rgba(58, 179, 244, .7);
+  --fade-size: 28px;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --scrollbar-thumb: linear-gradient(180deg, rgba(1, 106, 211, .45), rgba(58, 179, 244, .55));
+    --scrollbar-thumb-hover: linear-gradient(180deg, #016ad3, #3ab3f4);
+    --scrollbar-thumb-flat: rgba(1, 106, 211, .35); --scrollbar-glow: none;
+  }
+}
+:root[data-theme="light"] {
+  --scrollbar-thumb: linear-gradient(180deg, rgba(1, 106, 211, .45), rgba(58, 179, 244, .55));
+  --scrollbar-thumb-hover: linear-gradient(180deg, #016ad3, #3ab3f4);
+  --scrollbar-thumb-flat: rgba(1, 106, 211, .35); --scrollbar-glow: none;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 99px; border: 3px solid transparent; background-clip: padding-box; min-height: 40px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); background-clip: padding-box; border-width: 2px; box-shadow: var(--scrollbar-glow); }
+::-webkit-scrollbar-thumb:active { background: var(--megh-gradient-hot); background-clip: padding-box; border-width: 2px; }
+::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb-flat) transparent; }
+}
+
+/* <div class="m-scroll-area" style="max-height: 320px">..</div> */
+.m-scroll-area { overflow: auto; overscroll-behavior: contain; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; }
+.m-scroll-area:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-btn); }
+/* The second mask layer keeps the scrollbar strip itself unfaded. */
+.m-scroll-fade { --fade-v: linear-gradient(to bottom, transparent, #000 var(--fade-size), #000 calc(100% - var(--fade-size)), transparent);
+  -webkit-mask: var(--fade-v), linear-gradient(#000, #000) right / var(--scrollbar-size) 100% no-repeat; mask: var(--fade-v), linear-gradient(#000, #000) right / var(--scrollbar-size) 100% no-repeat; }
+.m-scroll-x { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-behavior: smooth; display: flex; gap: .75rem; padding-bottom: .5rem; }
+.m-scroll-x.m-scroll-fade { --fade-h: linear-gradient(to right, transparent, #000 var(--fade-size), #000 calc(100% - var(--fade-size)), transparent);
+  -webkit-mask: var(--fade-h), linear-gradient(#000, #000) bottom / 100% var(--scrollbar-size) no-repeat; mask: var(--fade-h), linear-gradient(#000, #000) bottom / 100% var(--scrollbar-size) no-repeat; }
+.m-scroll-x > * { flex-shrink: 0; }
+.m-scroll-snap { scroll-snap-type: x mandatory; }
+.m-scroll-snap > * { scroll-snap-align: start; }
+.m-scroll-area.m-scroll-snap { scroll-snap-type: y proximity; }
+.m-scroll-auto::-webkit-scrollbar-thumb { background: transparent; background-clip: padding-box; }
+.m-scroll-auto:hover::-webkit-scrollbar-thumb, .m-scroll-auto:focus-within::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); background-clip: padding-box; }
+.m-scroll-auto:hover::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); background-clip: padding-box; }
+@supports not selector(::-webkit-scrollbar) {
+  .m-scroll-auto { scrollbar-color: transparent transparent; }
+  .m-scroll-auto:hover, .m-scroll-auto:focus-within { scrollbar-color: var(--scrollbar-thumb-flat) transparent; }
+}
+.m-scroll-thin { --scrollbar-size: 6px; }
+.m-scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.m-scroll-thin::-webkit-scrollbar-thumb { border-width: 1px; }
+.m-scroll-none { scrollbar-width: none; }
+.m-scroll-none::-webkit-scrollbar { display: none; }
+
+/* Page scroll progress: a beam that fills as you scroll (no JS; browsers
+   without scroll-driven animations simply don't show it). Put it in the header. */
+.m-scroll-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; z-index: 1; pointer-events: none; background: var(--megh-gradient-hot); box-shadow: 0 0 10px var(--megh-blue-300); transform-origin: 0 50%; transform: scaleX(0); }
+@supports (animation-timeline: scroll()) {
+  .m-scroll-progress { animation: megh-progress linear both; animation-timeline: scroll(root block); }
+}
+@keyframes megh-progress { to { transform: scaleX(1); } }

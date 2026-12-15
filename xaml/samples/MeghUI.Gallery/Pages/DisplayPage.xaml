@@ -1,0 +1,108 @@
+<UserControl x:Class="MeghUI.Gallery.Pages.DisplayPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:megh="clr-namespace:MeghUI;assembly=MeghUI">
+  <UserControl.Resources>
+    <Style TargetType="ContentControl" x:Key="Gap"><Setter Property="Margin" Value="0,0,8,8"/></Style>
+  </UserControl.Resources>
+  <StackPanel>
+    <TextBlock Style="{StaticResource Megh.H1}" Text="Cards &amp; alerts"/>
+    <TextBlock Style="{StaticResource Megh.MutedText}" Margin="0,4,0,24" Text="Glass cards with a gradient edge, neon-edged alerts, mono badges."/>
+
+    <!-- alerts -->
+    <UniformGrid Columns="2" Margin="-8,-8,-8,8">
+      <HeaderedContentControl Style="{StaticResource Megh.Alert.Info}" Header="Heads up" Margin="8">A new worker version is rolling out to every region.</HeaderedContentControl>
+      <HeaderedContentControl Style="{StaticResource Megh.Alert.Success}" Header="Deployed" Margin="8">shop-events is live on 3 processes.</HeaderedContentControl>
+      <HeaderedContentControl Style="{StaticResource Megh.Alert.Warning}" Header="Rate limited" Margin="8">ExportOrdersCsv retries in 30 seconds.</HeaderedContentControl>
+      <HeaderedContentControl Style="{StaticResource Megh.Alert.Danger}" Header="Payment failed" Margin="8">The card ending 4242 was declined.</HeaderedContentControl>
+    </UniformGrid>
+    <ContentControl Style="{StaticResource Megh.Banner}" megh:Ui.Icon="wrench" Content="Maintenance tonight 01:00–02:00 UTC. Jobs queue and run after." Margin="0,0,0,16"/>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition/>
+        <ColumnDefinition Width="16"/>
+        <ColumnDefinition/>
+      </Grid.ColumnDefinitions>
+
+      <HeaderedContentControl Style="{StaticResource Megh.Card}" Header="Badges, dots, chips, avatars">
+        <StackPanel>
+          <WrapPanel>
+            <ContentControl Style="{StaticResource Megh.Badge}" Content="DRAFT" Margin="0,0,8,8"/>
+            <ContentControl Style="{StaticResource Megh.Badge.Brand}" Content="BETA" Margin="0,0,8,8"/>
+            <ContentControl Style="{StaticResource Megh.Badge.Success}" Content="DONE" megh:Ui.Icon="check" Margin="0,0,8,8"/>
+            <ContentControl Style="{StaticResource Megh.Badge.Warning}" Content="RETRYING" Margin="0,0,8,8"/>
+            <ContentControl Style="{StaticResource Megh.Badge.Danger}" Content="FAILED" Margin="0,0,8,8"/>
+            <ContentControl Style="{StaticResource Megh.Badge.Solid}" Content="NEW" Margin="0,0,8,8"/>
+            <ContentControl Style="{StaticResource Megh.Badge.Accent}" Content="HOT" Margin="0,0,8,8"/>
+            <ContentControl Style="{StaticResource Megh.Badge.Count}" Content="12" Margin="0,0,8,8"/>
+          </WrapPanel>
+          <WrapPanel Margin="0,6,0,0">
+            <StackPanel Orientation="Horizontal" Margin="0,0,18,8" TextElement.Foreground="{DynamicResource Megh.Success}">
+              <Ellipse Style="{StaticResource Megh.Dot}" Margin="0,0,7,0"/><TextBlock Text="Online"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,18,8" TextElement.Foreground="{DynamicResource Megh.Warning}">
+              <Ellipse Style="{StaticResource Megh.Dot}" Margin="0,0,7,0"/><TextBlock Text="Degraded"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,18,8" TextElement.Foreground="{DynamicResource Megh.Danger}">
+              <Ellipse Style="{StaticResource Megh.Dot}" Margin="0,0,7,0"/><TextBlock Text="Down"/>
+            </StackPanel>
+          </WrapPanel>
+          <WrapPanel Margin="0,6,0,0">
+            <ContentControl Style="{StaticResource Megh.Chip}" Content="queue:mail" megh:Ui.Icon="tag" Margin="0,0,8,8"/>
+            <ContentControl Style="{StaticResource Megh.Chip}" Content="region:eu" megh:Ui.Icon="globe" Margin="0,0,8,8"/>
+            <ContentControl Style="{StaticResource Megh.Chip}" Content="state:failed" Margin="0,0,8,8"/>
+          </WrapPanel>
+          <StackPanel Orientation="Horizontal" Margin="4,10,0,0">
+            <ContentControl Style="{StaticResource Megh.Avatar}" Content="AL" Margin="0,0,12,0"/>
+            <ContentControl Style="{StaticResource Megh.Avatar}" Content="GH" Margin="0,0,12,0" Background="{DynamicResource Megh.GradientDanger}"/>
+            <ContentControl Style="{StaticResource Megh.Avatar}" Content="KJ" Margin="0,0,12,0" Background="{DynamicResource Megh.GradientSuccess}"/>
+            <ContentControl Style="{StaticResource Megh.Avatar.Large}" Content="MG"/>
+          </StackPanel>
+        </StackPanel>
+      </HeaderedContentControl>
+
+      <HeaderedContentControl Grid.Column="2" Style="{StaticResource Megh.Card}" Header="Progress &amp; loading">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Megh.Label}" Text="PROGRESSBAR"/>
+          <ProgressBar Value="64" Margin="0,4,0,16"/>
+          <ProgressBar Value="88" Style="{StaticResource Megh.Progress.Green}" Margin="0,0,0,16"/>
+          <ProgressBar Value="23" Style="{StaticResource Megh.Progress.Red}" Margin="0,0,0,16"/>
+          <ProgressBar IsIndeterminate="True" Margin="0,0,0,20"/>
+          <TextBlock Style="{StaticResource Megh.Label}" Text="SPINNER · Megh.Spinner"/>
+          <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+            <Control Style="{StaticResource Megh.Spinner}" Margin="0,0,16,0"/>
+            <Control Style="{StaticResource Megh.Spinner}" Width="24" Height="24" Margin="0,0,16,0"/>
+            <Control Style="{StaticResource Megh.Spinner}" Width="36" Height="36"/>
+          </StackPanel>
+          <TextBlock Style="{StaticResource Megh.Label}" Text="TOOLTIP · hover me" Margin="0,18,0,6"/>
+          <Button Content="Hover for a tooltip" megh:Ui.Icon="info" HorizontalAlignment="Left" ToolTip="Tooltips stay dark in both themes"/>
+        </StackPanel>
+      </HeaderedContentControl>
+    </Grid>
+
+    <UniformGrid Columns="3" Margin="-8,8,-8,0">
+      <HeaderedContentControl Style="{StaticResource Megh.Card.Hoverable}" Margin="8">
+        <StackPanel>
+          <ContentControl Style="{StaticResource Megh.StatIcon}" megh:Ui.Icon="database" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+          <TextBlock Style="{StaticResource Megh.H3}" Text="Hoverable card"/>
+          <TextBlock Style="{StaticResource Megh.MutedText}" Margin="0,4,0,0" Text="Megh.Card.Hoverable lifts and glows under the mouse."/>
+        </StackPanel>
+      </HeaderedContentControl>
+      <HeaderedContentControl Style="{StaticResource Megh.Card.Hoverable}" Tag="Selected" Margin="8">
+        <StackPanel>
+          <ContentControl Style="{StaticResource Megh.StatIcon.Green}" megh:Ui.Icon="cloud" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+          <TextBlock Style="{StaticResource Megh.H3}" Text="Selected card"/>
+          <TextBlock Style="{StaticResource Megh.MutedText}" Margin="0,4,0,0" Text="Tag=&quot;Selected&quot; keeps the glow on."/>
+        </StackPanel>
+      </HeaderedContentControl>
+      <HeaderedContentControl Style="{StaticResource Megh.Card.Dark}" Header="$ megh doctor" Margin="8">
+        <TextBlock TextWrapping="Wrap" LineHeight="20">
+          <Run Foreground="#19E3A6" Text="✓"/> node 24.14 <LineBreak/>
+          <Run Foreground="#19E3A6" Text="✓"/> redis reachable <LineBreak/>
+          <Run Foreground="#FFB547" Text="!"/> 2 migrations pending
+        </TextBlock>
+      </HeaderedContentControl>
+    </UniformGrid>
+  </StackPanel>
+</UserControl>
