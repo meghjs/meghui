@@ -1,0 +1,188 @@
+---
+title: Search select
+icon: filter
+group: Forms
+order: 20
+---
+
+# Search select
+
+A select with a search box, groups, hints and a clear button. Use it when a plain select has too
+many options to scroll, or when people pick several values. The real `<select>` stays in the form, so
+it posts and `required` works.
+
+## Single
+
+:::preview
+<div class="m-field">
+  <label class="m-label" for="ss-region">Region <span class="m-req">*</span></label>
+  <select class="m-select" id="ss-region" name="region" data-select data-clearable required>
+    <option value="">Pick a region</option>
+    <optgroup label="Asia Pacific">
+      <option value="ap-southeast-1" data-hint="Singapore">ap-southeast-1</option>
+      <option value="ap-southeast-5" data-hint="Kuala Lumpur" data-keywords="malaysia">ap-southeast-5</option>
+      <option value="ap-northeast-1" data-hint="Tokyo">ap-northeast-1</option>
+    </optgroup>
+    <optgroup label="Europe">
+      <option value="eu-west-1" data-hint="Ireland">eu-west-1</option>
+      <option value="eu-central-1" data-hint="Frankfurt" data-keywords="germany">eu-central-1</option>
+      <option value="eu-north-1" data-hint="Stockholm" disabled>eu-north-1</option>
+    </optgroup>
+    <optgroup label="Americas">
+      <option value="us-east-1" data-hint="N. Virginia">us-east-1</option>
+      <option value="us-west-2" data-hint="Oregon">us-west-2</option>
+    </optgroup>
+  </select>
+  <p class="m-help">Type a code, a city or a country.</p>
+</div>
+:::
+
+```html tab=html
+<label class="m-label" for="region">Region</label>
+<select class="m-select" id="region" name="region" data-select data-clearable required>
+  <option value="">Pick a region</option>
+  <optgroup label="Asia Pacific">
+    <option value="ap-southeast-1" data-hint="Singapore">ap-southeast-1</option>
+    <option value="ap-southeast-5" data-hint="Kuala Lumpur" data-keywords="malaysia">ap-southeast-5</option>
+  </optgroup>
+  <optgroup label="Europe">
+    <option value="eu-west-1" data-hint="Ireland">eu-west-1</option>
+    <option value="eu-north-1" data-hint="Stockholm" disabled>eu-north-1</option>
+  </optgroup>
+</select>
+```
+
+```tsx tab=react
+import { MField, MSearchSelect } from '@meghjs/meghui-react';
+
+const regions = [
+  { value: 'ap-southeast-1', label: 'ap-southeast-1', hint: 'Singapore', group: 'Asia Pacific' },
+  { value: 'ap-southeast-5', label: 'ap-southeast-5', hint: 'Kuala Lumpur', keywords: 'malaysia', group: 'Asia Pacific' },
+  { value: 'eu-west-1', label: 'eu-west-1', hint: 'Ireland', group: 'Europe' },
+  { value: 'eu-north-1', label: 'eu-north-1', hint: 'Stockholm', group: 'Europe', disabled: true },
+];
+
+<MField label="Region" required>
+  <MSearchSelect name="region" options={regions} value={region} onChange={setRegion} clearable placeholder="Pick a region" />
+</MField>
+```
+
+```html tab=angular
+<!-- regions = [{ value: 'ap-southeast-1', label: 'ap-southeast-1', hint: 'Singapore', group: 'Asia Pacific' }, …] -->
+<m-field label="Region" for="region" required>
+  <m-search-select id="region" name="region" [options]="regions" [(ngModel)]="region" clearable required placeholder="Pick a region" />
+</m-field>
+```
+
+```vue tab=vue
+<!-- Wrap the select in .m-ms so the script never moves a node Vue owns. -->
+<template>
+  <label class="m-label" for="region">Region</label>
+  <div class="m-ms">
+    <select ref="sel" class="m-select" id="region" name="region" data-select data-clearable v-model="region">
+      <option value="">Pick a region</option>
+      <option v-for="r in regions" :key="r.value" :value="r.value" :data-hint="r.hint">{{ r.value }}</option>
+    </select>
+  </div>
+</template>
+
+<script setup lang="ts">
+// After the options change, tell the widget to read them again:
+watch(regions, () => nextTick(() => meghSelect(sel.value).refresh()));
+</script>
+```
+
+```xml tab=wpf
+<megh:MeghSelect Placeholder="Pick a region" IsClearable="True" SelectedValue="{Binding Region}">
+  <megh:SelectOption Group="Asia Pacific" Text="ap-southeast-1" Hint="Singapore"/>
+  <megh:SelectOption Group="Asia Pacific" Text="ap-southeast-5" Hint="Kuala Lumpur" Keywords="malaysia"/>
+  <megh:SelectOption Group="Europe" Text="eu-west-1" Hint="Ireland"/>
+  <megh:SelectOption Group="Europe" Text="eu-north-1" Hint="Stockholm" IsDisabled="True"/>
+</megh:MeghSelect>
+```
+
+The search matches the label, the hint and the keywords. `data-search="false"` (React and Angular
+`searchable={false}`, WPF `IsSearchable="False"`) turns the search box off for short lists.
+
+## Multiple
+
+:::preview
+<div class="m-field">
+  <label class="m-label" for="ss-queues">Queues to watch</label>
+  <select class="m-select" id="ss-queues" name="queues" multiple data-select data-clearable data-placeholder="All queues">
+    <option value="email" selected>email</option>
+    <option value="reports" selected>reports</option>
+    <option value="default">default</option>
+    <option value="webhooks">webhooks</option>
+    <option value="billing">billing</option>
+    <option value="exports" disabled>exports (paused)</option>
+  </select>
+</div>
+<div class="m-field">
+  <label class="m-label" for="ss-reviewers">Reviewers <span class="m-muted m-text-xs">(at most 2)</span></label>
+  <select class="m-select" id="ss-reviewers" name="reviewers" multiple data-select data-max="2" data-placeholder="Pick up to two">
+    <option value="humasha" data-hint="@humasha">Humasha Iqra</option>
+    <option value="ben" data-hint="@ben">Ben Okafor</option>
+    <option value="chen" data-hint="@chen">Chen Wei</option>
+  </select>
+</div>
+:::
+
+```html tab=html
+<select class="m-select" name="queues" multiple data-select data-clearable data-placeholder="All queues">
+  <option value="email" selected>email</option>
+  <option value="reports" selected>reports</option>
+  <option value="webhooks">webhooks</option>
+</select>
+
+<select class="m-select" name="reviewers" multiple data-select data-max="2" data-chips="2">
+  <option value="humasha" data-hint="@humasha">Humasha Iqra</option>
+  <option value="ben" data-hint="@ben">Ben Okafor</option>
+</select>
+```
+
+```tsx tab=react
+<MSearchSelect multiple options={queues} value={watched} onChange={setWatched} clearable placeholder="All queues" />
+<MSearchSelect multiple options={people} max={2} chips={2} placeholder="Pick up to two" aria-label="Reviewers" />
+```
+
+```html tab=angular
+<m-search-select multiple [options]="queues" [(ngModel)]="watched" clearable placeholder="All queues" />
+<m-search-select multiple [options]="people" [max]="2" [chips]="2" placeholder="Pick up to two" ariaLabel="Reviewers" />
+```
+
+```vue tab=vue
+<template>
+  <div class="m-ms">
+    <select class="m-select" name="queues" multiple data-select data-clearable data-placeholder="All queues" v-model="watched">
+      <option v-for="q in queues" :key="q" :value="q">{{ q }}</option>
+    </select>
+  </div>
+</template>
+```
+
+```xml tab=wpf
+<megh:MeghSelect IsMultiple="True" IsClearable="True" Placeholder="All queues" SelectedValues="{Binding Watched}">
+  <megh:SelectOption Text="email"/>
+  <megh:SelectOption Text="reports"/>
+  <megh:SelectOption Text="exports (paused)" Value="exports" IsDisabled="True"/>
+</megh:MeghSelect>
+<megh:MeghSelect IsMultiple="True" MaxSelected="2" MaxChips="2" Placeholder="Pick up to two" ItemsSource="{Binding People}"/>
+```
+
+Picked values show as chips, and Backspace removes the last one. After the chip limit the field shows
+"+N more". The menu has **Select all** and **Clear**.
+
+## Changing options in code
+
+In plain HTML, call `meghSelect(selectEl).refresh()` after you add or remove `<option>`s.
+`meghSelect(el).open()` and `.close()` open and close the menu.
+
+## API
+
+| Platform | Props / attributes |
+|---|---|
+| HTML | `select[data-select]` (+ `multiple`), `data-search="false"`, `data-clearable`, `data-placeholder`, `data-max`, `data-chips`, `data-empty`; per option `data-hint`, `data-keywords`; `meghSelect(el)` → `.refresh()`, `.open()`, `.close()` |
+| React | `MSearchSelect`: `options` (`value`, `label`, `hint`, `keywords`, `group`, `disabled`, `groupDisabled`), `multiple`, `value`, `defaultValue`, `onChange`, `searchable`, `clearable`, `placeholder`, `searchPlaceholder`, `emptyText`, `max`, `chips`, `name`, `id`, `required`, `disabled`, `invalid`, `size="sm"`, `onOpenChange` |
+| Angular | `<m-search-select>`: `options` (`value`, `label`, `hint`, `keywords`, `group`, `disabled`), `multiple`, `[(value)]` or `ngModel` / forms, `searchable`, `clearable`, `placeholder`, `searchPlaceholder`, `emptyText`, `max`, `chips`, `id`, `name`, `required`, `disabled`, `invalid`, `size="sm"`, `ariaLabel` |
+| WPF | `megh:MeghSelect`: `IsMultiple`, `IsSearchable`, `IsClearable`, `Placeholder`, `SearchPlaceholder`, `EmptyText`, `MaxSelected`, `MaxChips`, `ItemsSource`, `SelectedValue` / `SelectedValues`; options are `megh:SelectOption` with `Text`, `Value`, `Hint`, `Keywords`, `Group`, `IsDisabled` |

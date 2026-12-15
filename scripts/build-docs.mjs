@@ -2,7 +2,7 @@
 // The pages use Megh UI itself: the kit's CSS, its header and sidebar, its code blocks (highlighting and
 // copy come from megh-ui-future.js), and its command palette as the search (Ctrl/⌘+K).
 //   node scripts/build-docs.mjs          (npm run docs)
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
@@ -10,16 +10,37 @@ import { Marked } from "marked";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const docs = join(root, "docs");
 const html = join(root, "html");
-const out = join(root, "_site");
+const out = process.env.DOCS_OUT || join(root, "_site");
 const version = JSON.parse(readFileSync(join(root, "lerna.json"), "utf8")).version;
 
 // Navigation: [group, [file, ...]]. Titles and icons come from each page's front matter.
+// Component pages (docs/components/*.md) are added by their `group` and `order` front matter.
+const COMPONENT_GROUPS = ["Layout", "Actions", "Containers", "Forms", "Feedback", "Navigation", "Overlays", "Data display", "Widgets", "Motion"];
 const NAV = [
   ["Introduction", ["index", "getting-started"]],
   ["Foundations", ["theming", "icons", "components"]],
   ["Platforms", ["html", "react", "angular", "vue", "xaml"]],
-  ["Project", ["contributing"]],
 ];
+{
+  const dir = join(docs, "components");
+  const found = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).map((f) => {
+    const src = readFileSync(join(dir, f), "utf8");
+    const get = (k) => src.match(new RegExp(`^${k}:\\s*(.+)$`, "m"))?.[1].trim();
+    return { file: `components/${f.slice(0, -3)}`, group: get("group") || "Components", order: Number(get("order") || 50), title: get("title") || f };
+  }) : [];
+  const groups = [...COMPONENT_GROUPS, ...new Set(found.map((c) => c.group).filter((g) => !COMPONENT_GROUPS.includes(g)))];
+  for (const g of groups) {
+    const items = found.filter((c) => c.group === g).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
+    if (items.length) NAV.push([g, items.map((c) => c.file)]);
+  }
+  NAV.push(["Project", ["contributing"]]);
+}
+// Output name: flat, so every page shares the same relative paths (components/button.md → button.html).
+const outName = (file) => file.split("/").pop();
+
+// Platform tabs. A run of code fences with tab=… becomes one tabbed block; the chosen platform is shared by
+// every block on the site (docs.js). Vue is generated from the HTML tab until @meghjs/meghui-vue ships.
+const PLATFORMS = [["html", "HTML"], ["react", "React"], ["angular", "Angular"], ["vue", "Vue"], ["wpf", "WPF"]];
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const slug = (s) => s.replace(/<[^>]+>/g, "").toLowerCase().replace(/&[a-z]+;/g, "").replace(/[^a-z0-9 -]/g, "").trim().replace(/\s+/g, "-");
@@ -41,8 +62,46 @@ function parse(file) {
   return { file, meta, body: m ? src.slice(m[0].length) : src };
 }
 
+function tabGroup(blocks) {
+  const by = Object.fromEntries(blocks.map((b) => [b.tab, b]));
+  if (by.html && !by.vue) by.vue = { tab: "vue", lang: "vue", code: `<!-- Until @meghjs/meghui-vue ships, use the kit's classes in your template. -->\n<template>\n${by.html.code.replace(/^/gm, "  ")}\n</template>` };
+  const tabs = PLATFORMS.map(([key, label]) => ({ key, label, b: by[key] }));
+  const head = `<div class="m-code-head"><nav class="m-code-tabs" role="tablist" aria-label="Platform">`
+    + tabs.map((t, i) => `<button type="button" role="tab" data-code-file="${t.key}" aria-selected="${i === 0}">${t.label}</button>`).join("")
+    + `</nav><span class="m-code-lang">${esc(tabs[0].b?.lang || "")}</span>`
+    + `<button class="m-btn m-btn-sm m-btn-icon m-code-copy" data-copy aria-label="Copy code">${icon("copy")}</button></div>`;
+  const panels = tabs.map((t, i) => {
+    const hidden = i === 0 ? "" : " hidden";
+    if (!t.b) {
+      const msg = t.key === "wpf" ? "Not in the WPF kit yet. See WPF / XAML for what's ported." : `No ${t.label} example yet.`;
+      return `<pre class="m-code docs-missing" data-label="" data-code-panel="${t.key}"${hidden}><code>// ${esc(msg)}</code></pre>`;
+    }
+    const hl = LANG[t.b.lang] ?? "";
+    return `<pre class="m-code"${hl ? ` data-lang="${hl}"` : ""} data-label="${esc(t.b.lang)}" data-code-panel="${t.key}"${hidden}><code>${esc(t.b.code)}</code></pre>`;
+  }).join("\n");
+  return `<div class="m-code-block docs-tabs">${head}\n${panels}</div>`;
+}
+
+// Pulls :::preview blocks and tab groups out of the markdown before marked sees it.
+function extract(body) {
+  const slots = [];
+  const put = (html) => `\n<!--SLOT${slots.push(html) - 1}-->\n`;
+  body = body.replace(/^:::preview\n([\s\S]*?)\n:::\s*$/gm, (_, inner) => put(`<div class="docs-preview">\n${inner}\n</div>`));
+  const fence = /^```(\w+)[ \t]+tab=(\w+)[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm;
+  const runs = [];
+  let m;
+  while ((m = fence.exec(body))) {
+    const b = { start: m.index, end: m.index + m[0].length, lang: m[1].toLowerCase(), tab: m[2].toLowerCase(), code: m[3] };
+    const last = runs.at(-1);
+    if (last && /^\s*$/.test(body.slice(last.at(-1).end, b.start))) last.push(b); else runs.push([b]);
+  }
+  for (const run of runs.reverse()) body = body.slice(0, run[0].start) + put(tabGroup(run)) + body.slice(run.at(-1).end);
+  return { body, slots };
+}
+
 function render(page) {
   const toc = [];
+  const { body, slots } = extract(page.body);
   const marked = new Marked({
     gfm: true,
     renderer: {
@@ -76,36 +135,57 @@ function render(page) {
       },
     },
   });
-  return { content: marked.parse(page.body), toc };
+  const content = marked.parse(body).replace(/<!--SLOT(\d+)-->/g, (_, i) => slots[+i]);
+  return { content, toc };
 }
 
 // ---------------------------------------------------------------- build
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "assets"), { recursive: true });
-for (const f of ["megh-ui-future.css", "megh-ui-future.js", "megh-logo.svg"]) cpSync(join(html, f), join(out, "assets", f));
+for (const f of ["megh-ui-future.css", "megh-ui-future.js", "megh-logo.svg", "megh-ui-charts.js", "megh-ui-pickers.js", "megh-ui-calendar.js", "megh-ui-datatable.js", "megh-ui-files.js"]) cpSync(join(html, f), join(out, "assets", f));
 cpSync(join(docs, "docs.css"), join(out, "assets", "docs.css"));
+cpSync(join(docs, "docs.js"), join(out, "assets", "docs.js"));
 writeFileSync(join(out, ".nojekyll"), "");
 
 const sprite = readFileSync(join(html, "megh-icons.svg"), "utf8").replace(/<!--[\s\S]*?-->\n?/, "");
 const pages = NAV.flatMap(([group, files]) => files.map((f) => ({ group, ...parse(f) })));
 for (const p of pages) Object.assign(p, render(p));
 
-const sidebar = (current) => NAV.map(([group, files]) =>
-  `<p class="m-sidebar-label">${esc(group)}</p>\n` + files.map((f) => {
+const GROUP_ICON = { Layout: "columns", Actions: "zap", Containers: "square", Forms: "edit", Feedback: "bell", Navigation: "compass",
+  Overlays: "maximize", "Data display": "table", Widgets: "bar-chart", Motion: "sparkles" };
+let componentLabel = false;
+const sidebar = (current) => { componentLabel = false; return NAV.map(([group, files]) => {
+  if (files[0].startsWith("components/")) {
+    // Component groups fold; the one holding the current page starts open.
+    const label = componentLabel ? "" : `<p class="m-sidebar-label">Components</p>\n`;
+    componentLabel = true;
+    const open = files.includes(current) ? " open" : "";
+    return `${label}<details class="m-sidebar-group"${open}>
+  <summary class="m-sidebar-link">${icon(GROUP_ICON[group] || "layers")} <span class="m-sidebar-text">${esc(group)}</span></summary>
+  <div class="m-sidebar-sub">
+${files.map((f) => {
+      const p = pages.find((x) => x.file === f);
+      return `    <a href="${outName(f)}.html"${f === current ? ' class="is-active" aria-current="page"' : ""}>${esc(p.meta.title)}</a>`;
+    }).join("\n")}
+  </div>
+</details>`;
+  }
+  return `<p class="m-sidebar-label">${esc(group)}</p>\n` + files.map((f) => {
     const p = pages.find((x) => x.file === f);
     const badge = p.meta.badge ? ` <span class="m-badge m-badge-brand">${esc(p.meta.badge)}</span>` : "";
-    return `<a href="${f}.html" class="m-sidebar-link${f === current ? " is-active" : ""}"${f === current ? ' aria-current="page"' : ""}>`
+    return `<a href="${outName(f)}.html" class="m-sidebar-link${f === current ? " is-active" : ""}"${f === current ? ' aria-current="page"' : ""}>`
       + `${icon(p.meta.icon || "file-text")} <span class="m-sidebar-text">${esc(p.meta.title)}</span>${badge}</a>`;
-  }).join("\n")).join("\n");
+  }).join("\n");
+}).join("\n"); };
 
 // Search = the kit's command palette, one item per page and per section.
 const palette = `<dialog class="m-command" id="docs-search" data-command data-hotkey="k" aria-label="Search the docs">
   <div class="m-command-input">${icon("search")}<input type="text" placeholder="Search the docs…" aria-label="Search the docs" role="combobox" aria-expanded="true" aria-controls="docs-search-list" autocomplete="off"><kbd>Esc</kbd></div>
   <ul class="m-command-list" id="docs-search-list" role="listbox">
 ${pages.map((p) => `    <li class="m-command-group" role="presentation">${esc(p.meta.title)}</li>
-    <li class="m-command-item" role="option" data-keywords="${esc(p.group)} ${esc(p.file)}"><a href="${p.file}.html">${icon(p.meta.icon || "file-text")} ${esc(p.meta.title)}</a></li>
-${p.toc.filter((t) => t.depth === 2).map((t) => `    <li class="m-command-item" role="option" data-keywords="${esc(p.meta.title)}"><a href="${p.file}.html#${t.id}">${icon("hash")} ${esc(t.text)}</a></li>`).join("\n")}`).join("\n")}
+    <li class="m-command-item" role="option" data-keywords="${esc(p.group)} ${esc(outName(p.file))}"><a href="${outName(p.file)}.html">${icon(p.meta.icon || "file-text")} ${esc(p.meta.title)}</a></li>
+${p.toc.filter((t) => t.depth === 2).map((t) => `    <li class="m-command-item" role="option" data-keywords="${esc(p.meta.title)}"><a href="${outName(p.file)}.html#${t.id}">${icon("hash")} ${esc(t.text)}</a></li>`).join("\n")}`).join("\n")}
   </ul>
   <div class="m-command-empty" hidden>Nothing matches.</div>
   <div class="m-command-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
@@ -168,8 +248,8 @@ ${sidebar(p.file)}
       <article class="docs">
 ${p.content}
         <nav class="docs-pager" aria-label="Previous and next page">
-          ${prev ? `<a class="m-card is-hoverable" href="${prev.file}.html"><span class="m-muted m-text-sm">${icon("arrow-left")} Previous</span><strong>${esc(prev.meta.title)}</strong></a>` : "<span></span>"}
-          ${next ? `<a class="m-card is-hoverable docs-next" href="${next.file}.html"><span class="m-muted m-text-sm">Next ${icon("arrow-right")}</span><strong>${esc(next.meta.title)}</strong></a>` : "<span></span>"}
+          ${prev ? `<a class="m-card is-hoverable" href="${outName(prev.file)}.html"><span class="m-muted m-text-sm">${icon("arrow-left")} Previous</span><strong>${esc(prev.meta.title)}</strong></a>` : "<span></span>"}
+          ${next ? `<a class="m-card is-hoverable docs-next" href="${outName(next.file)}.html"><span class="m-muted m-text-sm">Next ${icon("arrow-right")}</span><strong>${esc(next.meta.title)}</strong></a>` : "<span></span>"}
         </nav>
         <footer class="docs-footer m-muted m-text-sm">
           Megh UI v${esc(version)} · MIT ·
@@ -185,10 +265,11 @@ ${toc.map((t) => `        <a href="#${t.id}">${esc(t.text)}</a>`).join("\n")}
 </div>
 ${palette}
 <script src="assets/megh-ui-future.js" defer></script>
+<script src="assets/docs.js" defer></script>
 </body>
 </html>
 `;
-  writeFileSync(join(out, `${p.file}.html`), page);
+  writeFileSync(join(out, `${outName(p.file)}.html`), page);
 });
 
 // Old demo URLs (/react/, /angular/) now point at the guides.

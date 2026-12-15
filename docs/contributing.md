@@ -70,4 +70,27 @@ icon: sun-moon        # any kit icon name
 ---
 ```
 
-Add a page by creating the file and adding it to the navigation list in `scripts/build-docs.mjs`.
+Add a guide by creating the file and adding it to the navigation list in `scripts/build-docs.mjs`.
+
+Component pages live in `docs/components/` and join the sidebar on their own, through two more front
+matter keys: `group` (Layout, Actions, Containers, Forms, Feedback, Navigation, Overlays, Data display,
+Widgets, Motion) and `order`. They use two extras:
+
+````md
+:::preview
+<button class="m-btn m-btn-primary">Save</button>
+:::
+
+```html tab=html
+<button class="m-btn m-btn-primary">Save</button>
+```
+
+```tsx tab=react
+<MButton variant="primary">Save</MButton>
+```
+````
+
+The `:::preview` block is rendered as live HTML with the kit's CSS and script. Back-to-back
+fences tagged `tab=html|react|angular|vue|wpf` become one tabbed block. A missing `vue` tab is
+generated from the HTML one; a missing `wpf` tab says the component isn't in the WPF kit yet.
+The chosen platform carries across every page.

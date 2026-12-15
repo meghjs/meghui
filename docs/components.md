@@ -9,6 +9,9 @@ Every class in `megh-ui-future.css`, by area. The React and Angular components r
 this markup, so this page is also what you'll see in the DOM there. All classes start with `m-`;
 state classes (`is-*`, `has-*`) don't.
 
+> For examples of each component in HTML, React, Angular, Vue and WPF, open it under
+> **Components** in the sidebar, starting with [Button](button.html).
+
 ## Page shells
 
 | Classes | What |
