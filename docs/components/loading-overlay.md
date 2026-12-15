@@ -99,5 +99,5 @@ spinner is the comet; pass another with `spinner` (a node in React, a name such 
 |---|---|
 | HTML | `m-loading-overlay` with `role="status"`, a spinner and text spans; `hidden` hides it |
 | React | `title`, `description`, `spinner` (node), plus every `<div>` prop |
-| Angular | `show`, `title` (default "Loading"), `text`, `spinner` (`ring`, `comet`, `dual`, `pulse`, `orbit`, `radar`) |
+| Angular | `show`, `title`, `text`, `spinner` (`ring`, `comet`, `dual`, `pulse`, `orbit`, `radar`) |
 | Vue | `title`, `description`; slots `#spinner`, `#title`, `#description` |

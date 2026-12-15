@@ -105,7 +105,7 @@ export class MCard {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-card-header{display:block}'],
-  host: { class: 'm-card-header' },
+  host: { '[attr.title]': 'null', class: 'm-card-header' },
   template: `@if (title()) { <h3>{{ title() }}</h3> }<ng-content />`,
 })
 export class MCardHeader {
@@ -168,7 +168,7 @@ export class MStat {
   encapsulation: ViewEncapsulation.None,
   styles: ['m-empty{display:block}'],
   imports: [MIcon],
-  host: { class: 'm-empty', '[class.m-card]': 'card()' },
+  host: { '[attr.title]': 'null', class: 'm-empty', '[class.m-card]': 'card()' },
   template: `@if (icon()) { <span class="m-stat-icon"><m-icon [name]="icon()!" /></span> }
   @if (title()) { <h3>{{ title() }}</h3> }
   @if (text()) { <p class="m-muted">{{ text() }}</p> }
@@ -222,11 +222,12 @@ export class MBadge {
   protected readonly cls = computed(() => cx('m-badge', this.variant() && `m-badge-${this.variant()}`, this.solid() && 'm-badge-solid', this.count() && 'm-badge-count'));
 }
 
-const ALERT_ICONS = { info: 'info', success: 'check-circle', warning: 'alert', danger: 'alert' } as const;
+const ALERT_ICONS = { info: 'info', success: 'check-circle', warning: 'alert', danger: 'x-circle' } as const;
 
 /** <m-alert variant="success" [dismissible] (dismiss)="…">User saved.</m-alert>. */
 @Component({
   selector: 'm-alert',
+  host: { '[attr.title]': 'null' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-alert{display:contents}'],
@@ -274,7 +275,7 @@ export class MProgress {
   protected readonly clamped = computed(() => Math.max(0, Math.min(100, this.value())));
 }
 
-/** <m-skeleton variant="text|title|circle" width="40%" />. */
+/** <m-skeleton variant="text|title|circle|block" width="40%" />: a text line by default, as in React and Vue. */
 @Component({
   selector: 'm-skeleton',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -282,9 +283,10 @@ export class MProgress {
   template: '',
 })
 export class MSkeleton {
-  readonly variant = input<'text' | 'title' | 'circle' | undefined>();
+  /** block: the plain .m-skeleton box (set its size yourself). */
+  readonly variant = input<'text' | 'title' | 'circle' | 'block'>('text');
   readonly width = input<string>();
-  protected readonly cls = computed(() => cx('m-skeleton', this.variant() && `m-skeleton-${this.variant()}`));
+  protected readonly cls = computed(() => cx('m-skeleton', this.variant() !== 'block' && `m-skeleton-${this.variant()}`));
 }
 
 /** <m-avatar initials="HI" status="online" size="sm" /> or [src]. */

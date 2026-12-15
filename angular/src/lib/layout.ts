@@ -114,7 +114,7 @@ export class MPage {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-page-header{display:block}'],
-  host: { class: 'm-page-header' },
+  host: { '[attr.title]': 'null', class: 'm-page-header' },
   template: `<div>
     <ng-content select="[mPageCrumb]" />
     <h1 class="m-page-title">{{ title() }}</h1>
@@ -322,7 +322,7 @@ export class MSidebarSearch {
   selector: 'button[mSidebarAccount]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MIcon],
-  host: { class: 'm-sidebar-account', type: 'button' },
+  host: { '[attr.title]': 'null', class: 'm-sidebar-account', type: 'button' },
   template: `<ng-content /><span class="m-sidebar-text"><strong>{{ title() }}</strong>@if (subtitle()) {<small>{{ subtitle() }}</small>}</span>@if (icon()) { <m-icon [name]="icon()!" /> }`,
 })
 export class MSidebarAccount {
@@ -384,7 +384,7 @@ export class MSidebarGroup {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-app-aside{display:block}'],
-  host: { class: 'm-app-aside', '[class.is-open]': 'open()', '(document:keydown.escape)': 'open() && open.set(false)' },
+  host: { '[attr.title]': 'null', class: 'm-app-aside', '[class.is-open]': 'open()', '(document:keydown.escape)': 'open() && open.set(false)' },
   template: `@if (title()) { <p class="m-app-aside-title">{{ title() }}</p> }<ng-content />`,
 })
 export class MAppAside {

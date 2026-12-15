@@ -76,7 +76,7 @@ type Transport = 'redis' | 'rabbitmq' | 'memory' | 'kafka';
         <m-radio name="transport" value="redis" label="Redis" [(ngModel)]="transport" />
         <m-radio name="transport" value="rabbitmq" label="RabbitMQ" [(ngModel)]="transport" />
         <m-radio name="transport" value="memory" label="In memory" [(ngModel)]="transport" />
-        <m-radio name="transport" value="kafka" label="Kafka" [disabled]="true" />
+        <m-radio name="transport" value="kafka" label="Kafka" disabled />
       </div>
     </m-field>
   `,

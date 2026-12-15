@@ -132,7 +132,7 @@ export const MDataTable = defineComponent({
     options: { type: Object as PropType<DataTableOptions<any>>, required: true },
   },
   /**
-   * change: { page, pageSize, sort?, dir?, search, filters, total }; bulk: { action, rows, ids };
+   * change: { page, pageSize, sort?, dir?, search, filters, total }; bulk: { action, rows, ids, allMatching } (rows and ids are null when allMatching);
    * action: { action }; rowClick: { row }. Each also gets the CustomEvent as a second argument.
    */
   emits: ['change', 'bulk', 'action', 'rowClick', 'ready'],
@@ -265,7 +265,7 @@ export const MCalendar = defineComponent({
     events: Array as PropType<CalendarEvent[]>,
   },
   /**
-   * eventClick: { event }; slotClick: { start, end, allDay, date }; action: { action, event };
+   * eventClick: { event }; slotClick: { start: Date, end: Date, allDay, date }; action: { action, event };
    * change: { view, date, from, to }. Each also gets the CustomEvent as a second argument.
    */
   emits: ['eventClick', 'slotClick', 'action', 'change', 'ready'],
@@ -372,7 +372,7 @@ export const MImporter = defineComponent({
     templateRow: Object as PropType<Record<string, unknown>>,
     previewRows: Number,
   },
-  /** done: all rows imported, { rows, result } (plus the CustomEvent). */
+  /** done: all rows imported, { rows, result, skipped } (plus the CustomEvent). */
   emits: ['done', 'ready'],
   setup(props, { emit, expose }) {
     const w = useWidget<ImporterInstance>(

@@ -117,8 +117,8 @@ import { MSwitch } from '@meghjs/meghui-angular';
   selector: 'app-locked-switches',
   imports: [MSwitch],
   template: `
-    <m-switch label="Locked on" [checked]="true" [disabled]="true" />
-    <m-switch label="Locked off" [disabled]="true" />
+    <m-switch label="Locked on" [checked]="true" disabled />
+    <m-switch label="Locked off" disabled />
   `,
 })
 export class LockedSwitches {}

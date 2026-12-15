@@ -463,6 +463,7 @@ export function DataTablesSection() {
         id="dt-users"
         options={usersOpts}
         onBulk={({ action, ids }) => {
+          if (!ids) return; // "all matching": the demo has no server query to act on
           if (action === 'delete') { const gone = new Set(ids); setUsers((u) => u.filter((x) => !gone.has(x.id))); toast.success(`Deleted ${ids.length} users`); }
           else toast(`${action}: ${ids.length} users`);
         }}

@@ -57,7 +57,7 @@ export class MFieldset {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-form-section{display:grid}'],
-  host: { class: 'm-form-section', '[class.is-danger]': 'danger()' },
+  host: { '[attr.title]': 'null', class: 'm-form-section', '[class.is-danger]': 'danger()' },
   template: `<div><h3>{{ title() }}</h3>@if (description()) {<p>{{ description() }}</p>}</div><div [class]="stack() ? 'm-stack' : ''"><ng-content /></div>`,
 })
 export class MFormSection {
@@ -180,6 +180,7 @@ export class MDelta {
 /** <m-loading-overlay [show]="busy" title="Refreshing" text="Fetching the latest numbers" />: inside a position:relative card. */
 @Component({
   selector: 'm-loading-overlay',
+  host: { '[attr.title]': 'null' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-loading-overlay{display:contents}'],
@@ -187,7 +188,8 @@ export class MDelta {
 })
 export class MLoadingOverlay {
   readonly show = input(false, { transform: booleanAttribute });
-  readonly title = input<string>('Loading');
+  /** Bold line under the spinner (none by default, as in React and Vue). */
+  readonly title = input<string>();
   readonly text = input<string>();
   readonly spinner = input<'ring' | 'comet' | 'dual' | 'pulse' | 'orbit' | 'radar'>('comet');
   protected readonly spinnerCls = computed(() => cx(this.spinner() === 'ring' ? 'm-spinner' : `m-spinner-${this.spinner()}`, 'm-spinner-lg'));
@@ -232,7 +234,7 @@ export class MChecklist {}
 @Component({
   selector: 'li[mChecklistItem]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.is-done]': 'state() === "done"', '[class.is-active]': 'state() === "active"' },
+  host: { '[attr.title]': 'null', '[class.is-done]': 'state() === "done"', '[class.is-active]': 'state() === "active"' },
   template: `<div><strong>{{ title() }}</strong><p>{{ text() }}<ng-content select="[mChecklistText]" /></p></div><ng-content />`,
 })
 export class MChecklistItem {
@@ -403,7 +405,7 @@ export interface RecordMeta { icon?: string; text: string }
   encapsulation: ViewEncapsulation.None,
   styles: ['m-record-header{display:grid}'],
   imports: [MIcon],
-  host: { class: 'm-record-head' },
+  host: { '[attr.title]': 'null', class: 'm-record-head' },
   template: `@if (icon()) {<span class="m-stat-icon" style="width:3.25rem;height:3.25rem;font-size:1.4rem"><m-icon [name]="icon()!" /></span>}<ng-content select="[mRecordIcon]" />
   <div>
     <h3 class="m-record-title">{{ title() }} <ng-content select="[mRecordBadge]" /></h3>
@@ -420,6 +422,7 @@ export class MRecordHeader {
 /** <m-error-page code="404" title="This page drifted off" text="…" detail="GET /x · request id …">actions</m-error-page>. */
 @Component({
   selector: 'm-error-page',
+  host: { '[attr.title]': 'null' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-error-page{display:contents}'],

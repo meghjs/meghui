@@ -352,5 +352,5 @@ async function copyCsv() {
 |---|---|
 | HTML | `meghImport(el, options)`: `fields` (`key`, `label`, `required`, `type`: `text` / `email` / `number` / `date` / `enum`, `options`, `aliases`), `onImport`, `entity`, `maxRows`, `templateName`, `templateRow`, `previewRows`. Event `megh:import-done` (`rows`, `result`, `skipped`). API `reset()`, `loadText()`, `step`. Helpers `meghCsv.parse(text, { delimiter, header })`, `meghCsv.stringify(rows, columns, delimiter)`, `meghDownload(data, filename, { type, columns })` |
 | React | `MImporter`: the options above as props, plus `className`, `onDone`; ref has `reset`, `loadText`, `step`. `parseCsv()`, `stringifyCsv()`, `download()` |
-| Angular | `m-importer`: `options` (required); output `done`; `instance()` signal. `parseCsv()`, `stringifyCsv()`, `meghDownload()` |
+| Angular | `m-importer`: `options` (required; a new object starts the wizard again); output `done` (`{ rows, result, skipped }`); `instance()` signal. `parseCsv()`, `stringifyCsv()`, `meghDownload()` |
 | Vue | `MImporter`: `fields` and `on-import` (required), `entity`, `max-rows`, `template-name`, `template-row`, `preview-rows`; `@done` (`{ rows, result }`), `@ready` (the importer instance); template ref `instance()`. `parseCsv()`, `stringifyCsv()`, `download()` |

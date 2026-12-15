@@ -8,6 +8,7 @@ import {
   STRENGTH_LABELS, checkPasswordRule, cx, fold, nextId, passwordStrength, stepValue, type PasswordRule,
 } from './core/core';
 import { MIcon } from './icon';
+import { M_FIELD } from './forms';
 
 const provideCva = (type: () => unknown) => ({ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(type), multi: true });
 
@@ -71,7 +72,7 @@ interface MsRow {
   encapsulation: ViewEncapsulation.None,
   styles: ['m-search-select{display:block}'],
   providers: [provideCva(() => MSearchSelect)],
-  host: {
+  host: { '[attr.id]': 'null',
     '[class]': 'hostCls()',
     '(focusout)': 'onFocusOut($event)',
     '(document:click)': 'onDocClick($event)',
@@ -391,11 +392,12 @@ export class MSearchSelect extends ValueControl<string | string[] | null> {
   styles: ['m-chip-input{display:flex}'],
   imports: [MIcon],
   providers: [provideCva(() => MChipInput)],
-  host: { class: 'm-chip-input', '[class.is-disabled]': 'isDisabled()', '(click)': 'focusField($event)' },
+  host: { '[attr.id]': 'null', class: 'm-chip-input', '[class.is-disabled]': 'isDisabled()', '(click)': 'focusField($event)' },
   template: `@for (t of value(); track $index) {
       <span class="m-chip">{{ t }} @if (!isDisabled()) {<button type="button" class="m-chip-remove" [attr.aria-label]="'Remove ' + t" (click)="remove($index)"><m-icon name="x" /></button>}</span>
     }
-    <input #field [attr.id]="inputId() ?? null" [placeholder]="placeholder()" [disabled]="isDisabled()" [attr.aria-label]="ariaLabel() ?? null"
+    <input #field [attr.id]="fieldId()" [placeholder]="placeholder()" [disabled]="isDisabled()" [attr.aria-label]="ariaLabel() ?? null"
+      [attr.aria-describedby]="mField?.describedBy() ?? null" [attr.aria-invalid]="mField?.invalid() ? 'true' : null"
       (keydown)="onKey($event)" (blur)="onBlur()" />
     @if (name()) { <input type="hidden" [attr.name]="name()" [value]="value().join(',')" /> }`,
 })
@@ -408,6 +410,11 @@ export class MChipInput extends ValueControl<string[]> {
   /** Refuse duplicates (default true). */
   readonly unique = input(true, { transform: booleanAttribute });
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
+  /** The surrounding m-field: its label points at the text box. */
+  protected readonly mField = inject(M_FIELD, { optional: true });
+  private readonly autoId = nextId('m-chips');
+  protected readonly fieldId = computed(() => this.inputId() ?? (this.mField ? this.autoId : null));
+  constructor() { super(); this.mField?.register(this.fieldId); }
 
   writeValue(v: string[] | null): void { this.value.set(v ?? []); }
   private set(next: string[]): void { this.value.set(next); this.onChange(next); }
@@ -484,13 +491,14 @@ export class MReqList {
  */
 @Component({
   selector: 'm-password-input',
+  host: { '[attr.id]': 'null' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-password-input{display:contents}'],
   imports: [MIcon, MStrength, MReqList],
   providers: [provideCva(() => MPasswordInput)],
   template: `<div class="m-input-action">
-      <input class="m-input" [class.is-danger]="invalid()" [id]="fieldId()" [attr.name]="name() ?? null" [type]="shown() ? 'text' : 'password'"
+      <input class="m-input" [class.is-danger]="bad()" [attr.aria-invalid]="bad() ? 'true' : null" [attr.aria-describedby]="mField?.describedBy() ?? null" [id]="fieldId()" [attr.name]="name() ?? null" [type]="shown() ? 'text' : 'password'"
         [attr.autocomplete]="autocomplete()" [placeholder]="placeholder()" [required]="required()" [attr.minlength]="minlength() ?? null"
         [disabled]="isDisabled()" [value]="value()" (input)="onInput($event)" (blur)="onTouched()" />
       <button type="button" class="m-input-action-btn" [attr.aria-pressed]="shown()" [attr.aria-label]="shown() ? 'Hide password' : 'Show password'" [attr.aria-controls]="fieldId()" (click)="shown.set(!shown())"><m-icon name="eye" svgClass="m-icon-on" /><m-icon name="eye-off" svgClass="m-icon-off" /></button>
@@ -518,6 +526,10 @@ export class MPasswordInput extends ValueControl<string> {
   protected readonly shown = signal(false);
   private readonly autoId = nextId('m-pw');
   protected readonly fieldId = computed(() => this.inputId() ?? this.autoId);
+  /** The surrounding m-field: its label points at the input, and its error marks it invalid. */
+  protected readonly mField = inject(M_FIELD, { optional: true });
+  protected readonly bad = computed(() => this.invalid() || !!this.mField?.invalid());
+  constructor() { super(); this.mField?.register(this.fieldId); }
   writeValue(v: string | null): void { this.value.set(v ?? ''); }
   protected onInput(e: Event): void { const v = (e.target as HTMLInputElement).value; this.value.set(v); this.onChange(v); }
 }
@@ -571,7 +583,12 @@ export class MOtp extends ValueControl<string> {
     this.value.set(code);
     this.edited.set(true);
     this.onChange(code);
-    if (code.length === this.length()) this.complete.emit(code);
+    if (code.length === this.length()) {
+      // A finished code is checked again: show [invalid] once more, even when it stayed true
+      // (a second wrong code). Typing after that hides it until the next finished code.
+      this.edited.set(false);
+      this.complete.emit(code);
+    }
   }
   private fill(from: number, text: string): void {
     const boxes = this.els();
@@ -597,7 +614,7 @@ export class MOtp extends ValueControl<string> {
   }
   protected select(e: Event): void { (e.target as HTMLInputElement).select(); }
   /** Clears the boxes and focuses the first. */
-  reset(): void { this.value.set(''); this.onChange(''); queueMicrotask(() => this.els()[0]?.focus()); }
+  reset(): void { this.value.set(''); this.edited.set(false); this.onChange(''); queueMicrotask(() => this.els()[0]?.focus()); }
 }
 
 // =====================================================================
@@ -757,6 +774,7 @@ export class MCheckList {
  */
 @Component({
   selector: 'm-check-card',
+  host: { '[attr.title]': 'null' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-check-card{display:contents}'],
@@ -794,11 +812,12 @@ export class MCheckCard extends ValueControl<unknown> {
  */
 @Component({
   selector: 'm-dropzone',
+  host: { '[attr.title]': 'null' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-dropzone{display:contents}'],
   imports: [MIcon],
-  template: `<label class="m-dropzone" [class.is-dragover]="over()" (dragenter)="drag($event, true)" (dragover)="drag($event, true)" (dragleave)="over.set(false)" (drop)="drop($event)">
+  template: `<label class="m-dropzone" [class.is-compact]="compact()" [class.is-dragover]="over()" (dragenter)="drag($event, true)" (dragover)="drag($event, true)" (dragleave)="over.set(false)" (drop)="drop($event)">
     <m-icon [name]="icon()" />
     <span><strong>{{ title() }}</strong> {{ text() }}</span>
     @if (hint()) { <span class="m-text-xs m-mono">{{ hint() }}</span> }
@@ -814,6 +833,8 @@ export class MDropzone {
   readonly accept = input<string>();
   readonly multiple = input(false, { transform: booleanAttribute });
   readonly name = input<string>();
+  /** The one-line zone (.is-compact), e.g. for attachments in a form. */
+  readonly compact = input(false, { transform: booleanAttribute });
   readonly files = output<File[]>();
   protected readonly over = signal(false);
   private readonly file = viewChild.required<ElementRef<HTMLInputElement>>('file');

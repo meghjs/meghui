@@ -53,8 +53,8 @@ import { MField, MInput } from '@meghjs/meghui-angular';
   imports: [ReactiveFormsModule, MField, MInput],
   template: `
     <form [formGroup]="form">
-      <m-field label="Work email" for="email" help="We send invoices and receipts here." required>
-        <input mInput id="email" type="email" placeholder="jane@example.com" formControlName="email" />
+      <m-field label="Work email" help="We send invoices and receipts here." required>
+        <input mInput type="email" placeholder="jane@example.com" formControlName="email" />
       </m-field>
     </form>
   `,
@@ -89,8 +89,10 @@ const email = ref('');
 </StackPanel>
 ```
 
-In React and Vue, `MField` gives the control its `id`, `required` and `aria-describedby`. In Angular,
-set the same `id` on the control as `for` on the field.
+`MField` / `m-field` gives the control an `id` (or keeps the one you set), points the label at it,
+and links the help or error text with `aria-describedby`; an error also sets `aria-invalid`. In Angular
+this works for `mInput`, `mTextarea`, `mSelect`, `m-password-input`, `m-chip-input` and `m-date-picker`;
+for any other control, set the same `id` on it as `for` on the field.
 
 ## Error and success
 
@@ -156,11 +158,11 @@ const taken: string[] = ['admin', 'shop'];
   selector: 'app-workspace-fields',
   imports: [FormsModule, ReactiveFormsModule, MField, MInput],
   template: `
-    <m-field label="Billing email" for="billing" [error]="billing.invalid ? 'Enter a valid email address' : null">
-      <input mInput id="billing" type="email" [formControl]="billing" [invalid]="billing.invalid" />
+    <m-field label="Billing email" [error]="billing.invalid ? 'Enter a valid email address' : null">
+      <input mInput type="email" [formControl]="billing" />
     </m-field>
-    <m-field label="Workspace name" for="workspace" [success]="available() ? 'Name is available' : null">
-      <input mInput id="workspace" [(ngModel)]="name" [valid]="available()" />
+    <m-field label="Workspace name" [success]="available() ? 'Name is available' : null">
+      <input mInput [(ngModel)]="name" [valid]="available()" />
     </m-field>
   `,
 })
@@ -447,6 +449,6 @@ The title and description sit on the left, the fields on the right.
 |---|---|
 | HTML | `m-field`, `m-label`, `m-req`, `m-help` + `is-danger` / `is-success`, `m-field-row`, `m-fieldset` + `<legend>`, `m-form-section` (+ `is-danger`) |
 | React | `MField`: `label`, `help`, `error`, `success`, `required`, `htmlFor`, `group`, `helpAs`. `MFieldRow`. `MFieldset`: `legend`. `MFormSection`: `title`, `description`, `danger`, `bodyClassName` |
-| Angular | `m-field`: `label`, `for`, `help`, `error`, `success`, `required`, `group`; extra label content with `[mLabelExtra]`. `[mFieldRow]`. `fieldset[mFieldset]`: `legend`. `m-form-section`: `title`, `description`, `danger`, `stack` |
+| Angular | `m-field`: `label`, `for` (only to point the label at another control), `help`, `error`, `success`, `required`, `group`; extra label content with `[mLabelExtra]`. `[mFieldRow]`. `fieldset[mFieldset]`: `legend`. `m-form-section`: `title`, `description`, `danger`, `stack` |
 | Vue | `MField`: `label`, `help`, `error`, `success`, `required`, `html-for`, `group`, `help-as`; slots `label`, `help`, `error`, `success`. `MFieldRow`. `MFieldset`: `legend` (prop or slot). `MFormSection`: `title`, `description`, `danger`, `body-class-name`; slots `title`, `description` |
 | WPF | `Megh.Label`, `Megh.Help`, `Megh.Help.Danger`, `Megh.Help.Success` (TextBlock styles), `megh:Ui.State` on the control |

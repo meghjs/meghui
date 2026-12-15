@@ -310,7 +310,7 @@ const queues: string[] = ['emails', 'billing', 'reports'];
   template: `
     <m-checkbox label="All queues" [indeterminate]="picked().length > 0 && !all()" [checked]="all()" (checkedChange)="toggleAll($event)" />
     <m-checkbox label="I accept the terms" [invalid]="terms.invalid && terms.touched" [formControl]="terms" />
-    <m-checkbox label="Locked on" [checked]="true" [disabled]="true" />
+    <m-checkbox label="Locked on" [checked]="true" disabled />
   `,
 })
 export class QueueConsent {

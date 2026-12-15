@@ -5,10 +5,11 @@ import {
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import {
-  buildPickerInputs, buildUploaderMarkup, loadWidget,
+  buildPickerInputs, buildUploaderMarkup, loadWidget, nextId,
   type CalendarConfig, type CalendarEvent, type CalendarInstance, type ChartConfig, type ChartInstance,
   type CsvParseResult, type DataTableInstance, type DataTableOptions, type ImporterInstance, type ImporterOptions, type PickerOptions, type UploaderInstance, type UploaderOptions,
 } from './core/core';
+import { M_FIELD } from './forms';
 
 /**
  * Shared plumbing: the widget lives in a host element Angular renders empty
@@ -48,7 +49,7 @@ export class MChartActions {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-chart{display:block}'],
-  host: { class: 'm-chart', role: 'figure', '[attr.aria-label]': 'title() ?? null' },
+  host: { '[attr.title]': 'null', class: 'm-chart', role: 'figure', '[attr.aria-label]': 'title() ?? null' },
   template: `<ng-template #heading>@if (title()) {<h3 class="m-chart-title">{{ title() }}</h3>}@if (subtitle()) {<p class="m-chart-subtitle">{{ subtitle() }}</p>}</ng-template>
   @if (title() || subtitle() || hasActions()) {
     <figcaption class="m-chart-head">@if (hasActions()) {<div><ng-container [ngTemplateOutlet]="heading" /></div><div class="m-chart-actions"><ng-content select="[mChartActions]" /></div>} @else {<ng-container [ngTemplateOutlet]="heading" />}</figcaption>
@@ -98,7 +99,8 @@ export class MDataTable<R = any> {
   readonly options = input.required<DataTableOptions<R>>();
   readonly rows = input<R[] | undefined>();
   readonly stateChange = output<{ page: number; pageSize: number; sort?: string; dir?: string; search: string; filters: Record<string, string>; total: number }>();
-  readonly bulk = output<{ action: string; ids: unknown[] | null; rows: R[]; allMatching: boolean }>();
+  /** With "select all matching" (allMatching), ids and rows are null: act on the current query instead. */
+  readonly bulk = output<{ action: string; ids: unknown[] | null; rows: R[] | null; allMatching: boolean }>();
   readonly action = output<{ action: string }>();
   readonly rowClick = output<{ row: R; id: string }>();
   readonly instance = signal<DataTableInstance | null>(null);
@@ -147,6 +149,7 @@ type PickerApi = { refresh?(): void; open?(): void; close?(): void };
  */
 @Component({
   selector: 'm-date-picker',
+  host: { '[attr.id]': 'null' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-date-picker{display:block}'],
@@ -174,6 +177,8 @@ export class MDatePicker implements ControlValueAccessor {
   readonly inputId = input<string | undefined>(undefined, { alias: 'id' });
   /** aria-label for the native input (inline pickers have no visible label). */
   readonly ariaLabel = input<string>();
+  /** Disables the picker (the form's disabled state also applies). */
+  readonly disabledInput = input(false, { alias: 'disabled', transform: booleanAttribute });
   /** Fires with the new value (also without forms). */
   readonly valueChange = output<PickerValue>();
 
@@ -182,36 +187,79 @@ export class MDatePicker implements ControlValueAccessor {
   private end: HTMLInputElement | null = null;
   private api: PickerApi | null = null;
   private pending: PickerValue | null = null;
-  private disabled = false;
+  private readonly formDisabled = signal(false);
+  private readonly isDisabled = computed(() => this.disabledInput() || this.formDisabled());
   private onChange: (v: PickerValue) => void = () => {};
   private onTouched: () => void = () => {};
+  /** The surrounding m-field: its label points at the input, and its help / error describe it. */
+  private readonly mField = inject(M_FIELD, { optional: true });
+  private readonly autoId = nextId('m-date');
+  private readonly fieldId = computed(() => this.inputId() ?? (this.mField ? this.autoId : undefined));
+
+  /** Every option the widget is built from: a change rebuilds it, keeping the value. */
+  private readonly options = computed<PickerOptions & { id?: string; name?: string; endName?: string; required?: boolean }>(() => ({
+    kind: this.kind(), inline: this.inline(), placeholder: this.placeholder(), clearable: this.clearable(),
+    weekStart: this.weekStart(), locale: this.locale(), hour12: this.hour12(), disable: this.disable(),
+    presets: this.presets(), rangeUnit: this.rangeUnit(), oneMonth: this.oneMonth(), min: this.min(), max: this.max(),
+    step: this.step(), required: this.required(), name: this.name(), endName: this.endName(), id: this.fieldId(),
+  }));
 
   constructor() {
     const w = widgetHost();
-    afterNextRender(() => {
+    this.mField?.register(computed(() => this.fieldId() ?? null));
+    let version = 0;
+    afterRenderEffect(() => {
+      const opts = this.options();
+      const ariaLabel = this.ariaLabel();
+      if (!w.browser) return;
+      const build = ++version;
       void loadWidget.picker().then((meghPicker) => {
-        if (w.isDestroyed()) return;
-        const { input, end } = buildPickerInputs(this.host().nativeElement, {
-          kind: this.kind(), inline: this.inline(), placeholder: this.placeholder(), clearable: this.clearable(),
-          weekStart: this.weekStart(), locale: this.locale(), hour12: this.hour12(), disable: this.disable(),
-          presets: this.presets(), rangeUnit: this.rangeUnit(), oneMonth: this.oneMonth(), min: this.min(), max: this.max(),
-          step: this.step(), required: this.required(), name: this.name(), endName: this.endName(), id: this.inputId(), disabled: this.disabled,
-        });
-        this.input = input;
-        this.end = end;
-        if (this.ariaLabel()) input.setAttribute('aria-label', this.ariaLabel()!);
-        if (this.pending != null) this.apply(this.pending);
-        const emit = () => {
-          const v: PickerValue = this.end ? { start: input.value, end: this.end.value } : input.value;
-          this.onChange(v);
-          this.valueChange.emit(v);
-        };
-        input.addEventListener('change', emit);
-        end?.addEventListener('change', emit);
-        input.addEventListener('blur', () => this.onTouched());
-        this.api = meghPicker(input) as PickerApi | null;
+        if (w.isDestroyed() || build !== version) return;
+        untracked(() => this.build(meghPicker, opts, ariaLabel));
       });
     });
+    // disabled and the field's a11y change in place, without a rebuild
+    afterRenderEffect(() => {
+      const off = this.isDisabled();
+      const described = this.mField?.describedBy() ?? null;
+      const bad = !!this.mField?.invalid();
+      for (const el of [this.input, this.end]) {
+        if (!el) continue;
+        el.disabled = off;
+        if (described) el.setAttribute('aria-describedby', described); else el.removeAttribute('aria-describedby');
+        if (bad) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+      }
+      this.api?.refresh?.();
+    });
+  }
+
+  private build(meghPicker: (input: HTMLInputElement) => unknown, opts: PickerOptions, ariaLabel: string | undefined): void {
+    // keep what the user picked across a rebuild
+    const current = this.input ? this.read() : this.pending;
+    const host = this.host().nativeElement;
+    host.textContent = '';
+    this.api = null;
+    const { input, end } = buildPickerInputs(host, { ...opts, disabled: this.isDisabled() } as PickerOptions);
+    this.input = input;
+    this.end = end;
+    if (ariaLabel) input.setAttribute('aria-label', ariaLabel);
+    const described = this.mField?.describedBy();
+    if (described) input.setAttribute('aria-describedby', described);
+    if (this.mField?.invalid()) input.setAttribute('aria-invalid', 'true');
+    const emit = () => {
+      const v = this.read();
+      this.onChange(v);
+      this.valueChange.emit(v);
+    };
+    input.addEventListener('change', emit);
+    end?.addEventListener('change', emit);
+    input.addEventListener('blur', () => this.onTouched());
+    if (current != null) this.apply(current);
+    this.api = meghPicker(input) as PickerApi | null;
+  }
+
+  private read(): PickerValue {
+    return this.end ? { start: this.input!.value, end: this.end.value } : this.input!.value;
   }
 
   private apply(v: PickerValue | null): void {
@@ -229,10 +277,7 @@ export class MDatePicker implements ControlValueAccessor {
   writeValue(v: PickerValue | null): void { this.apply(v); }
   registerOnChange(fn: (v: PickerValue) => void): void { this.onChange = fn; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }
-  setDisabledState(d: boolean): void {
-    this.disabled = d;
-    if (this.input) { this.input.disabled = d; this.api?.refresh?.(); }
-  }
+  setDisabledState(d: boolean): void { this.formDisabled.set(d); }
 }
 
 // ---------- calendar ----------
@@ -252,7 +297,7 @@ export class MCalendar {
   readonly events = input<CalendarEvent[] | undefined>();
   /** A click on an event. Call detail.preventDefault() to skip the built-in popover. */
   readonly eventClick = output<{ event: CalendarEvent; preventDefault: () => void }>();
-  readonly slotClick = output<{ start: string; end: string; allDay: boolean; date: string }>();
+  readonly slotClick = output<{ start: Date; end: Date; allDay: boolean; date: string }>();
   readonly action = output<{ action: string; event: CalendarEvent }>();
   readonly viewChange = output<{ view: string; date: string; from: string; to: string }>();
   readonly instance = signal<CalendarInstance | null>(null);
@@ -298,6 +343,7 @@ export class MCalendar {
  */
 @Component({
   selector: 'm-uploader',
+  host: { '[attr.title]': 'null' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-uploader{display:block}'],
@@ -322,21 +368,31 @@ export class MUploader {
   constructor() {
     const w = widgetHost();
     let off = () => {};
-    afterNextRender(() => {
-      void loadWidget.files().then(({ uploader }) => {
-        if (w.isDestroyed()) return;
+    let version = 0;
+    // A new options object or a changed title / hint / name / compact / icon rebuilds the uploader
+    // (files already added are dropped, as with a new widget).
+    afterRenderEffect(() => {
+      const opts = this.options();
+      const look = { title: this.title(), hint: this.hint(), name: this.name(), compact: this.compact(), icon: this.icon() };
+      if (!w.browser) return;
+      const build = ++version;
+      void loadWidget.files().then(({ uploader }) => untracked(() => {
+        if (w.isDestroyed() || build !== version) return;
+        off();
+        this.instance()?.destroy?.();
         const el = this.host().nativeElement;
-        buildUploaderMarkup(el, { title: this.title(), hint: this.hint(), name: this.name(), compact: this.compact() });
-        const ic = this.icon();
+        el.textContent = '';
+        buildUploaderMarkup(el, { title: look.title, hint: look.hint, name: look.name, compact: look.compact });
+        const ic = look.icon;
         if (ic) el.querySelector('.m-dropzone use')?.setAttribute('href', `#i-${ic}`);
-        if (this.compact()) {
+        if (look.compact) {
           // compact zone: <span><strong>title</strong> <span hint></span></span>, as in the kit
           const zone = el.querySelector('.m-dropzone')!, strong = zone.querySelector('strong')!, hintEl = zone.querySelector('[data-uploader-hint]')!;
           const wrap = document.createElement('span');
           strong.before(wrap);
           wrap.append(strong, ' ', hintEl);
         }
-        this.instance.set(uploader(el, this.options()));
+        this.instance.set(uploader(el, opts));
         off = relay(el, {
           'megh:file-added': (d) => this.fileAdded.emit(d),
           'megh:file-uploaded': (d) => this.uploaded.emit(d),
@@ -344,7 +400,7 @@ export class MUploader {
           'megh:file-removed': (d) => this.removed.emit(d),
           'megh:upload-done': (d) => this.done.emit(d),
         });
-      });
+      }));
     });
     w.onDestroy(() => { off(); this.instance()?.destroy?.(); });
   }
@@ -372,23 +428,34 @@ export async function meghDownload(data: unknown, filename: string, opts?: { typ
 })
 export class MImporter {
   readonly options = input.required<ImporterOptions>();
-  readonly done = output<{ rows: Record<string, unknown>[]; created: number; updated?: number }>();
+  /** After a run: the imported rows, what onImport resolved with, and the rows skipped as invalid. */
+  readonly done = output<{ rows: Record<string, unknown>[]; result: unknown; skipped: number }>();
   readonly instance = signal<ImporterInstance | null>(null);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
 
   constructor() {
     const w = widgetHost();
     let off = () => {};
-    afterNextRender(() => {
+    let version = 0;
+    // A new options object starts the wizard again with it.
+    afterRenderEffect(() => {
+      const opts = this.options();
       if (!w.browser) return;
-      void loadWidget.files().then(({ importer }) => {
-        if (w.isDestroyed()) return;
+      const build = ++version;
+      void loadWidget.files().then(({ importer }) => untracked(() => {
+        if (w.isDestroyed() || build !== version) return;
+        off();
         const el = this.host().nativeElement;
-        this.instance.set(importer(el, this.options()));
+        el.textContent = '';
+        this.instance.set(importer(el, opts));
         off = relay(el, { 'megh:import-done': (d) => this.done.emit(d) });
-      });
+      }));
     });
-    w.onDestroy(() => off());
+    w.onDestroy(() => {
+      off();
+      this.instance.set(null);
+      this.host().nativeElement.textContent = '';
+    });
   }
 }
 

@@ -348,7 +348,11 @@ export class SecCalendar {
     this.on.set(next);
     this.cal().instance()?.filter((e: CalendarEvent) => next.has(e.calendar ?? ''));
   }
-  protected add(start: string, allDay: boolean): void {
+  /** A slot gives a Date for a timed slot; events take local 'YYYY-MM-DDTHH:mm' strings. */
+  protected add(at: string | Date, allDay: boolean): void {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const start = typeof at === 'string' ? at
+      : `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
     this.cal().instance()?.addEvent({ id: 'new' + ++this.n, title: 'New event', start, allDay, calendar: 'team' } as CalendarEvent);
     this.toast.success('Event added');
   }

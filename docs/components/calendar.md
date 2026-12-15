@@ -192,7 +192,7 @@ const config: CalendarConfig = {
 
 export function ShiftCalendar({ initial, onNew, onOpen }: {
   initial: CalendarEvent[];
-  onNew: (start: string, end: string, allDay: boolean) => void;
+  onNew: (start: Date, end: Date, allDay: boolean) => void;
   onOpen: (event: CalendarEvent) => void;
 }) {
   // ref: the calendar instance (setView, goto, next, prev, today, addEvent, filter …)
@@ -235,7 +235,7 @@ import { MButton, MCalendar, type CalendarConfig, type CalendarEvent } from '@me
 })
 export class ShiftCalendar {
   readonly events = input.required<CalendarEvent[]>();
-  readonly newEvent = output<{ start: string; end: string; allDay: boolean }>();
+  readonly newEvent = output<{ start: Date; end: Date; allDay: boolean }>();
   readonly open = output<CalendarEvent>();
   readonly remove = output<CalendarEvent>();
   readonly rangeChange = output<{ from: string; to: string }>();
@@ -258,7 +258,7 @@ import { ref } from 'vue';
 import { MButton, MCalendar, type CalendarConfig, type CalendarEvent, type CalendarInstance } from '@meghjs/meghui-vue';
 
 const events = defineModel<CalendarEvent[]>({ required: true });
-const emit = defineEmits<{ new: [start: string, end: string]; open: [event: CalendarEvent]; range: [from: string, to: string] }>();
+const emit = defineEmits<{ new: [start: Date, end: Date]; open: [event: CalendarEvent]; range: [from: string, to: string] }>();
 
 // template ref: instance() returns the calendar API (null until the script loads)
 const cal = ref<{ instance(): CalendarInstance | null } | null>(null);
@@ -267,7 +267,7 @@ const config: CalendarConfig = {
   actions: [{ id: 'edit', label: 'Edit', primary: true }, { id: 'delete', label: 'Delete' }],
 };
 
-function onSlot(d: { start: string; end: string }) { emit('new', d.start, d.end); }
+function onSlot(d: { start: Date; end: Date }) { emit('new', d.start, d.end); }
 function onAction(d: { action: string; event: CalendarEvent }) {
   if (d.action === 'delete') events.value = events.value.filter((e) => e.id !== d.event.id);
 }

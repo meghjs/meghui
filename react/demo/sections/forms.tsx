@@ -379,7 +379,7 @@ export function CalendarSection() {
             ref={cal}
             config={{ view: 'month', calendars: CALENDARS, actions: [{ id: 'edit', label: 'Edit', primary: true }, { id: 'delete', label: 'Delete', danger: true }] } as never}
             events={events}
-            onSlotClick={(d) => add(d.allDay ? d.date : d.start, d.allDay)}
+            onSlotClick={(d) => add(d.allDay ? d.date : localDate(d.start) + 'T' + d.start.toTimeString().slice(0, 5), d.allDay)}
             onAction={(d) => {
               if (d.action === 'delete') { cal.current?.removeEvent(d.event.id as string); toast(`Deleted “${d.event.title}”`); }
               else toast(`Edit “${d.event.title}”`);

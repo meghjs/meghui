@@ -176,6 +176,6 @@ const flash = ref<string | null>(props.initial);
 |---|---|
 | HTML | `meghToast(message, { type, timeout, position })`, `meghToast.position`; `data-toast`, `data-toast-type`, `data-toast-position`; `<body data-toast-position>`; static `m-toast is-static` + `is-success` / `-warning` / `-danger`, `m-toast-close` |
 | React | `MToaster`: `position`, `timeout`, `store`; `useToast()` and `toast`: `(message, { type, timeout, position })`, `.success`, `.warning`, `.danger`, `.dismiss(id)`; `MToast`: `type`, `onClose` |
-| Angular | `m-toaster`: `position`, `timeout`; `ToastService`: `show`, `success`, `warning`, `danger`, `dismiss`, `clear`, `defaultPosition`, `defaultTimeout`; `m-toast`: `type`, `dismissible` |
+| Angular | `m-toaster`: `position`, `timeout`; `ToastService`: `show`, `success`, `warning`, `danger`, `dismiss`, `clear`, `defaultPosition`, `defaultTimeout`; `m-toast`: `type`, `dismissible`, `(closed)` |
 | Vue | `MToaster`: `position`, `timeout`, `store`, wraps the app; `useToast()` and `toast`: `(message, { type, timeout, position })`, `.success`, `.warning`, `.danger`, `.dismiss(id)`; `MToast`: `type`, `@close` (shows the ×) |
 | WPF | `MeghToast.Show(message, ToastType, timeout, owner)` returns the toast; `Dismiss()` |

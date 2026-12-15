@@ -106,7 +106,8 @@ export const MChart = forwardRef<ChartInstance | null, MChartProps>(function MCh
 export interface MDataTableProps<R = any> extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   options: DataTableOptions<R>;
   onChange?: (state: { page: number; pageSize: number; sort?: string; dir?: string; search: string; filters: Record<string, string>; total: number }) => void;
-  onBulk?: (detail: { action: string; rows: R[]; ids: unknown[] }) => void;
+  /** With "select all matching" (allMatching), ids and rows are null: act on the current query instead. */
+  onBulk?: (detail: { action: string; rows: R[] | null; ids: unknown[] | null; allMatching: boolean }) => void;
   onAction?: (detail: { action: string }) => void;
   onRowClick?: (detail: { row: R }) => void;
 }
@@ -199,7 +200,7 @@ export interface MCalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   config?: CalendarConfig;
   events?: CalendarEvent[];
   onEventClick?: (detail: { event: CalendarEvent }, e: CustomEvent) => void;
-  onSlotClick?: (detail: { start: string; end: string; allDay: boolean; date: string }) => void;
+  onSlotClick?: (detail: { start: Date; end: Date; allDay: boolean; date: string }) => void;
   onAction?: (detail: { action: string; event: CalendarEvent }) => void;
   onChange?: (detail: { view: string; date: string; from: string; to: string }) => void;
 }
@@ -288,8 +289,8 @@ export async function download(data: unknown, filename: string, opts?: { type?: 
 // ---------- CSV import (meghImport) ----------
 export interface MImporterProps extends ImporterOptions {
   className?: string;
-  /** All rows imported: { rows, result }. */
-  onDone?: (detail: { rows: Record<string, unknown>[]; result: unknown }) => void;
+  /** All rows imported: the rows, what onImport resolved with, and the rows skipped as invalid. */
+  onDone?: (detail: { rows: Record<string, unknown>[]; result: unknown; skipped: number }) => void;
 }
 /** The kit's 4-step CSV importer (upload → match columns → review → import) in a host div. Ref: { reset, loadText, step }. */
 export const MImporter = forwardRef<ImporterInstance | null, MImporterProps>(function MImporter({ className, onDone, ...opts }, ref) {

@@ -13,7 +13,8 @@ import { MIcon } from './icon';
 @Directive({ selector: '[mModalFooter]' })
 export class MModalFooter {}
 
-@Directive()
+/** The host keeps no native title: it is the dialog's heading, not a tooltip. */
+@Directive({ host: { '[attr.title]': 'null' } })
 abstract class DialogBase implements OnDestroy {
   /** Two-way: [(open)]. Esc, the close button and (by default) a backdrop click set it false. */
   readonly open = model(false);
@@ -64,12 +65,14 @@ abstract class DialogBase implements OnDestroy {
 }
 
 const DIALOG_BODY = `
-  <div class="m-modal-head">
-    <h3 [id]="titleId">{{ title() }}</h3>
-    @if (showClose()) {
-      <button type="button" class="m-btn m-btn-ghost m-btn-sm m-btn-icon" aria-label="Close" (click)="close()"><m-icon name="x" /></button>
-    }
-  </div>
+  @if (title() || showClose()) {
+    <div class="m-modal-head">
+      @if (title()) { <h3 [id]="titleId">{{ title() }}</h3> } @else { <span class="m-spacer"></span> }
+      @if (showClose()) {
+        <button type="button" class="m-btn m-btn-ghost m-btn-sm m-btn-icon" aria-label="Close" (click)="close()"><m-icon name="x" /></button>
+      }
+    </div>
+  }
   <div [class]="bodyCls()"><ng-content /></div>
   @if (footer()) { <div class="m-modal-foot"><ng-content select="[mModalFooter]" /></div> }`;
 
@@ -86,7 +89,7 @@ const DIALOG_BODY = `
   encapsulation: ViewEncapsulation.None,
   styles: ['m-modal{display:contents}'],
   imports: [MIcon],
-  template: `<dialog #dlg [class]="cls()" [attr.aria-labelledby]="titleId" (close)="onClosed()" (click)="onDialogClick($event)">${DIALOG_BODY}</dialog>`,
+  template: `<dialog #dlg [class]="cls()" [attr.aria-labelledby]="title() ? titleId : null" (close)="onClosed()" (click)="onDialogClick($event)">${DIALOG_BODY}</dialog>`,
 })
 export class MModal extends DialogBase {
   readonly size = input<'sm' | 'lg' | 'xl' | 'full' | undefined>();
@@ -102,7 +105,7 @@ export class MModal extends DialogBase {
   encapsulation: ViewEncapsulation.None,
   styles: ['m-drawer{display:contents}'],
   imports: [MIcon],
-  template: `<dialog #dlg [class]="cls()" [attr.aria-labelledby]="titleId" (close)="onClosed()" (click)="onDialogClick($event)">${DIALOG_BODY}</dialog>`,
+  template: `<dialog #dlg [class]="cls()" [attr.aria-labelledby]="title() ? titleId : null" (close)="onClosed()" (click)="onDialogClick($event)">${DIALOG_BODY}</dialog>`,
 })
 export class MDrawer extends DialogBase {
   readonly side = input<'right' | 'left' | 'top' | 'bottom'>('right');
@@ -179,14 +182,17 @@ export class MToaster {
   template: `@if (!gone()) {
     <div class="m-toast is-static" [class]="type() === 'info' ? '' : 'is-' + type()" role="status">
       <m-icon [name]="icons[type()].slice(2)" /><span><ng-content /></span>
-      @if (dismissible()) { <button type="button" class="m-toast-close" aria-label="Close" (click)="gone.set(true)"><m-icon name="x" /></button> }
+      @if (dismissible()) { <button type="button" class="m-toast-close" aria-label="Close" (click)="dismiss()"><m-icon name="x" /></button> }
     </div>
   }`,
 })
 export class MToast {
   readonly type = input<'info' | 'success' | 'warning' | 'danger'>('info');
   readonly dismissible = input(true, { transform: booleanAttribute });
+  /** The × was clicked (the toast hides itself), e.g. to clear the flash message it shows. */
+  readonly closed = output<void>();
   protected readonly gone = signal(false);
+  protected dismiss(): void { this.gone.set(true); this.closed.emit(); }
   protected readonly icons = TOAST_ICONS;
 }
 
@@ -237,6 +243,7 @@ export class MThemeToggle {
  */
 @Component({
   selector: 'm-modal-panel',
+  host: { '[attr.title]': 'null' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: ['m-modal-panel{display:contents}'],

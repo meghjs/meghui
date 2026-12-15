@@ -162,7 +162,7 @@ import { MSelect } from '@meghjs/meghui-angular';
   selector: 'app-region-filters',
   imports: [ReactiveFormsModule, MSelect],
   template: `
-    <select mSelect class="m-input-sm" aria-label="Processes" [formControl]="processes">
+    <select mSelect size="sm" aria-label="Processes" [formControl]="processes">
       <option>All processes</option>
       <option>Web only</option>
     </select>
@@ -206,14 +206,12 @@ const region = ref('');
 <ComboBox IsEnabled="False" SelectedIndex="0"><ComboBoxItem Content="us-east-1"/></ComboBox>
 ```
 
-Angular's `select[mSelect]` has no `size` input: add the `m-input-sm` class for the small one.
-
 ## API
 
 | Platform | Props / attributes |
 |---|---|
 | HTML | `m-select`, `m-input-sm`, `is-danger`, `is-success` |
 | React | `MSelect`: `options`, `placeholder`, `size` (`sm`), `invalid`, plus every `<select>` prop |
-| Angular | `select[mSelect]`: `invalid`; works with `ngModel` and reactive forms |
+| Angular | `select[mSelect]`: `size` (`sm`), `invalid`, `id`; works with `ngModel` and reactive forms |
 | Vue | `MSelect`: `v-model` (a `string[]` with `multiple`), `options`, `placeholder`, `size` (`sm`), `invalid`; `<option>` children in the default slot; other attrs go on the `<select>` |
 | WPF | `ComboBox` (styled by default), `megh:Ui.Placeholder`, `megh:Ui.Icon`, `megh:Ui.Size`, `megh:Ui.State` |

@@ -163,7 +163,6 @@ const attachments = ref<File[]>([]);
 </template>
 ```
 
-Angular has no compact input: its `m-dropzone` always renders the full-size zone.
 For upload progress, retries and a file list, wrap the dropzone in the [uploader](uploader.html) (`[data-uploader]`).
 
 ## API
@@ -172,5 +171,5 @@ For upload progress, retries and a file list, wrap the dropzone in the [uploader
 |---|---|
 | HTML | `label.m-dropzone` around an `m-icon`, text and `input[type=file]`; `is-compact`, `is-dragover` |
 | React | `MDropzone`: `icon` (default `upload`), `compact`, `accept`, `multiple`, `name`, `onFiles`; children are the text |
-| Angular | `m-dropzone`: `icon`, `title`, `text`, `hint`, `accept`, `multiple`, `name`, `(files)` |
+| Angular | `m-dropzone`: `icon`, `title`, `text`, `hint`, `accept`, `multiple`, `name`, `compact`, `(files)` |
 | Vue | `MDropzone`: `icon` (default `upload`), `compact`, `accept`, `multiple`, `name`; `@files` (`File[]`); the default slot is the text |

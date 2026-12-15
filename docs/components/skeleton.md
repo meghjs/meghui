@@ -70,13 +70,13 @@ import { MCard, MSkeleton } from '@meghjs/meghui-angular';
       <div class="m-row m-row-nowrap">
         <m-skeleton variant="circle" />
         <div class="m-w-full">
-          <m-skeleton variant="text" width="40%" />
-          <m-skeleton variant="text" width="25%" />
+          <m-skeleton width="40%" />
+          <m-skeleton width="25%" />
         </div>
       </div>
       <m-skeleton variant="title" />
-      <m-skeleton variant="text" />
-      <m-skeleton variant="text" width="70%" />
+      <m-skeleton />
+      <m-skeleton width="70%" />
     </m-card>
   `,
 })
@@ -114,5 +114,5 @@ put `aria-busy="true"` on the container while it loads.
 |---|---|
 | HTML | `m-skeleton` + `m-skeleton-text` / `-title` / `-circle`; size with `style="width:…"` |
 | React | `variant` (`text` default, `title`, `circle`), `width`, plus every `<span>` prop |
-| Angular | `variant` (`text`, `title`, `circle`), `width` |
+| Angular | `variant` (`text` by default, `title`, `circle`, `block` for the plain box), `width` |
 | Vue | `variant` (`text` default, `title`, `circle`), `width` |

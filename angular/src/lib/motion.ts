@@ -10,7 +10,7 @@ export const replay = replayClass;
 
 /**
  * <div mAnimate="up" [delay]="100">: plays once when scrolled into view
- * ([data-animate] + is-in). Values: up, down, left, right, fade, scale, blur.
+ * ([data-animate] + is-in). Values: up, left, right, fade, scale, blur.
  * reveal() plays it again.
  */
 @Directive({
@@ -72,7 +72,8 @@ export class MCountUp {
   }
 
   ngOnInit(): void {
-    if (!this.browser) this.text.set(formatCount(this.to(), this.opts())); // the server renders the final figure
+    // the server renders the final figure; the browser starts from a formatted zero ("$0.0K")
+    this.text.set(formatCount(this.browser ? 0 : this.to(), this.opts()));
   }
 
   private opts() { return { decimals: this.decimals(), prefix: this.prefix(), suffix: this.suffix(), duration: this.duration() }; }
@@ -85,7 +86,7 @@ export class MCountUp {
   /** Back to 0, then counts again when visible. */
   replay(): void {
     this.stopCount();
-    this.text.set('0');
+    this.text.set(formatCount(0, this.opts()));
     this.watch();
   }
 }
