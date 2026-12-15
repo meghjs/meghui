@@ -1,0 +1,29 @@
+# Publishes the npm packages (@meghjs/meghui, -react, -angular, -vue) whose version is not on npm yet.
+# Run it by hand from the Actions tab, or push a tag such as v0.3.1 after `npx lerna version`.
+name: Publish
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+concurrency: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npx lerna run build --ignore meghui-xaml   # the WPF library needs Windows
+      - run: npm test -w @meghjs/meghui-vue
+      # from-package publishes each package whose package.json version is missing from npm;
+      # Angular publishes from angular/dist (publishConfig.directory).
+      - run: npx lerna publish from-package --yes --no-private
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
