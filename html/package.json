@@ -12,11 +12,13 @@
     "./*.css": "./*.css",
     "./megh-logo.svg": "./megh-logo.svg",
     "./scss/*": "./scss/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./megh-icons.svg": "./megh-icons.svg"
   },
   "files": [
     "megh-ui-future.css",
     "megh-ui-*.js",
+    "megh-icons.svg",
     "megh-logo.svg",
     "scss"
   ],
@@ -30,7 +32,7 @@
   "scripts": {
     "build:css": "sass --no-source-map --style=expanded scss/megh-ui-future.scss megh-ui-future.css",
     "watch:css": "sass --no-source-map --style=expanded --watch scss/megh-ui-future.scss megh-ui-future.css",
-    "build": "sass --no-source-map --style=expanded scss/megh-ui-future.scss megh-ui-future.css"
+    "build": "sass --no-source-map --style=expanded scss/megh-ui-future.scss megh-ui-future.css && node build-sprite.mjs"
   },
   "devDependencies": {
     "sass": "^1.80.0"

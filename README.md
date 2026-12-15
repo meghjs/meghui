@@ -1,5 +1,8 @@
 # Megh UI kit
 
+**Documentation: [meghjs.github.io/meghui](https://meghjs.github.io/meghui/)** (source in [`docs/`](docs/)).
+Packages: `@meghjs/meghui`, `@meghjs/meghui-react`, `@meghjs/meghui-angular` on npm, `MeghJs.MeghUI` on NuGet.
+
 **Default style: [`html/`](html/index.html)** (`megh-ui-future.css`).
 
 Every sample, scaffold or demo that ships HTML or CSS uses this kit.

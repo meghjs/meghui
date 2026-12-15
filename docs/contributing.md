@@ -1,0 +1,73 @@
+---
+title: Contributing & releases
+icon: git-branch
+---
+
+# Contributing & releases
+
+Megh UI lives in one repository, [github.com/meghjs/meghui](https://github.com/meghjs/meghui), as
+an npm-workspaces monorepo managed with Lerna.
+
+## Layout
+
+| Folder | Package | Notes |
+|---|---|---|
+| `html/` | `@meghjs/meghui` | **Source of truth**: `scss/` builds `megh-ui-future.css`; `index.html` is the showcase and holds the icon sprite |
+| `react/` | `@meghjs/meghui-react` | Built with `tsc` to `dist/` |
+| `angular/` | `@meghjs/meghui-angular` | Built with ng-packagr; published from `dist/` |
+| `xaml/` | `MeghJs.MeghUI` (NuGet) | .NET 10 WPF library + gallery sample |
+| `shared/` | — | `core.ts`: framework-neutral logic copied into React and Angular |
+| `docs/` | — | This site (Markdown) |
+
+Some files are **generated** and never edited by hand:
+
+- `react/src/{styles,core,vendor}` and `angular/src/lib/{styles,core,vendor}` come from `html/`
+  and `shared/core.ts`: run `npm run sync`.
+- `html/megh-icons.svg` comes from `html/index.html`: `node html/build-sprite.mjs`.
+- `xaml/src/MeghUI/Themes/{Dark,Light,Icons,Logo}.xaml` come from `xaml/build-*.mjs`:
+  `cd xaml && node build.mjs`.
+
+## Develop
+
+```sh
+npm install              # every workspace, from the root
+npm run sync             # copy the HTML kit into React and Angular
+npm run build            # build every package
+npm run typecheck        # typecheck every package
+npm run docs             # build this site into _site/
+npm run demo -w @meghjs/meghui-react      # React demo on :5181
+npm run demo -w @meghjs/meghui-angular    # Angular demo on :5191
+npm run gallery -w meghui-xaml            # WPF gallery
+```
+
+A change to a component usually goes: edit the SCSS (and `index.html` for the showcase), run
+`npm run sync`, update the React and Angular components if the markup changed, and update the XAML
+styles if the look changed.
+
+## Versions
+
+All packages share one version (Lerna fixed mode). `lerna version` bumps every package and
+writes the same number into the NuGet project (`xaml/set-version.mjs`).
+
+## Releasing
+
+```sh
+npx lerna version 0.4.0          # bump, commit, tag
+npx lerna publish from-git       # publish the npm packages
+npm run pack:nuget               # artifacts/nuget/MeghJs.MeghUI.<version>.nupkg
+dotnet nuget push artifacts/nuget/MeghJs.MeghUI.0.4.0.nupkg -k <key> -s https://api.nuget.org/v3/index.json
+```
+
+## Docs
+
+This site is built from `docs/*.md` by `scripts/build-docs.mjs` and deployed to GitHub Pages on
+every push to `main`. Each page starts with front matter:
+
+```md
+---
+title: Theming
+icon: sun-moon        # any kit icon name
+---
+```
+
+Add a page by creating the file and adding it to the navigation list in `scripts/build-docs.mjs`.
