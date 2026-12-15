@@ -22,7 +22,65 @@ the same concerns in XAML; see [WPF / XAML](xaml.html).
 The framework packages include the stylesheet, so you never install `@meghjs/meghui` next to
 them.
 
-## 2. Load the fonts
+## 2. Install
+
+Install the package for your platform. Pick your platform in the tabs; the choice is kept across
+the site.
+
+```sh tab=html
+npm install @meghjs/meghui
+```
+
+```sh tab=react
+npm install @meghjs/meghui-react
+```
+
+```sh tab=angular
+npm install @meghjs/meghui-angular
+```
+
+```sh tab=vue
+npm install @meghjs/meghui-vue
+```
+
+```sh tab=wpf
+dotnet add package MeghJs.MeghUI
+```
+
+Other package managers work the same way:
+
+| Manager | Command |
+|---|---|
+| npm | `npm install @meghjs/meghui-react` |
+| pnpm | `pnpm add @meghjs/meghui-react` |
+| Yarn | `yarn add @meghjs/meghui-react` |
+| Bun | `bun add @meghjs/meghui-react` |
+
+Peer dependencies, which your app already has:
+
+| Package | Needs |
+|---|---|
+| `@meghjs/meghui` | Nothing |
+| `@meghjs/meghui-react` | `react` and `react-dom` 19+ |
+| `@meghjs/meghui-angular` | `@angular/core`, `@angular/common` and `@angular/forms` 22+ |
+| `@meghjs/meghui-vue` | `vue` 3.5+ |
+
+Every package has the same version number. To pin a release, install it by version:
+`npm install @meghjs/meghui-react@0.3.0`. The packages are on npm at
+[npmjs.com/org/meghjs](https://www.npmjs.com/org/meghjs).
+
+No build step? Load `@meghjs/meghui` from a CDN instead; see [HTML & CSS](html.html#install).
+
+Then import the stylesheet once in your entry file (the framework guides show where):
+
+```ts
+import '@meghjs/meghui/styles.css';          // HTML with a bundler
+import '@meghjs/meghui-react/styles.css';    // React
+import '@meghjs/meghui-vue/styles.css';      // Vue
+// Angular: add "@meghjs/meghui-angular/styles.css" to "styles" in angular.json
+```
+
+## 3. Load the fonts
 
 The kit uses **Space Grotesk** (text) and **JetBrains Mono** (code, labels, numbers). Add them
 once in the page `<head>`:
@@ -35,7 +93,7 @@ once in the page `<head>`:
 
 Without them the kit falls back to the system fonts. It still works, but it won't look right.
 
-## 3. Avoid the theme flash
+## 4. Avoid the theme flash
 
 The kit is dark by default and follows the OS when no theme is pinned. A user's choice is saved
 in `localStorage` under `megh-ui-future-theme`. To apply it before the first paint, put this
@@ -49,18 +107,20 @@ script in `<head>` **before** the stylesheet:
 
 React exports the same script as `THEME_PREPAINT_SCRIPT`.
 
-## 4. Render the icon sprite once
+## 5. Render the icon sprite once
 
 Icons are `<symbol>`s in one inline SVG sprite, used with `<use href="#i-name">`. Render the
 sprite once per page: the framework packages give you a component for it (`<MIconSprite />`,
 `<m-icon-sprite />`), and plain HTML copies it from the package. See [Icons](icons.html).
 
-## 5. Build with the kit
+## 6. Build with the kit
 
 - HTML: write the `m-` classes. See [HTML & CSS](html.html) and the
   [class reference](components.html).
 - React: `MButton`, `MCard`, `MModal`… See [React](react.html).
 - Angular: `button[mButton]`, `<m-card>`, `<m-modal>`… See [Angular](angular.html).
+- Vue: `MButton`, `MCard`, `MModal`… See [Vue](vue.html).
+- WPF: see [WPF / XAML](xaml.html).
 
 ## A minimal page
 
