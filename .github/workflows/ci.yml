@@ -16,7 +16,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npx lerna run build --ignore meghui-xaml   # the WPF library needs Windows
       - run: npm run typecheck
       - run: npm test -w @meghjs/meghui-vue
       - run: npm run docs:check
