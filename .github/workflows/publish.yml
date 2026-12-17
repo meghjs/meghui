@@ -1,4 +1,5 @@
-# Publishes the npm packages (@meghjs/meghui, -react, -angular, -vue) and MeghJs.MeghUI on NuGet, for versions not published yet.
+# Publishes the npm packages (@meghjs/meghui, -react, -angular, -vue) for versions not published yet,
+# and builds the MeghJs.MeghUI NuGet package (uploaded to nuget.org by hand).
 # Run it by hand from the Actions tab, or push a tag such as v0.3.1 after `npx lerna version`.
 name: Publish
 
@@ -28,8 +29,8 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-  # MeghJs.MeghUI on NuGet. Needs the repo secret NUGET_API_KEY (nuget.org → API Keys, scope "Push", glob MeghJs.*).
-  # --skip-duplicate makes it a no-op when this version is already on NuGet.
+  # MeghJs.MeghUI: builds the NuGet package and attaches it to this run (Actions → the run →
+  # Artifacts). It is not pushed: upload the .nupkg to nuget.org by hand.
   nuget:
     runs-on: windows-latest   # the WPF library needs Windows
     steps:
@@ -38,10 +39,8 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet pack xaml/src/MeghUI/MeghUI.csproj -c Release -o artifacts/nuget
-      - name: Push to nuget.org
-        shell: pwsh
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: |
-          if (-not $env:NUGET_API_KEY) { throw 'Add the NUGET_API_KEY repository secret first.' }
-          dotnet nuget push 'artifacts/nuget/*.nupkg' --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: artifacts/nuget/*
+          if-no-files-found: error
