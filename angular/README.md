@@ -4,7 +4,7 @@ The Megh UI kit for Angular 22: standalone, OnPush, signal-based components
 that render the kit's `m-` markup from `megh-ui-future.css`. They are zoneless-safe
 and SSR-safe.
 
-> Private for now (`0.3.0`, not published).
+**Docs:** https://meghjs.github.io/meghui/angular.html · every component page has an Angular tab.
 
 ## Install
 
@@ -203,7 +203,7 @@ touches its DOM. The widget is destroyed with the component.
 ## Develop
 
 ```bash
-npm run sync        # regenerate src/lib/{core,vendor,styles} from ../shared and ../html
+npm run sync        # regenerate src/lib/{core,vendor,styles,assets} from ../shared and ../html
 npm run build       # ng-packagr → dist/
 npm run typecheck   # tsc (library) + ngc strict templates (demo)
 npm run demo        # Vite dev server on :5191 (library from source)
@@ -214,5 +214,5 @@ The demo mirrors `../html/index.html`: the same 32 sections, in the same order
 and with the same ids, built from the Angular components only (it never loads
 `megh-ui-future.js`).
 
-`src/lib/core`, `src/lib/vendor` and `src/lib/styles` are generated: don't edit
+`src/lib/core`, `src/lib/vendor`, `src/lib/styles` and `src/lib/assets` are generated: don't edit
 them.

@@ -5,8 +5,16 @@ The Megh UI kit (v0.3, `m-` classes) as typed React 19 components. They render t
 (dropdowns, tabs, the sidebar, dialogs, toasts, the theme toggle) is written in React here instead.
 The widgets (chart, data table, picker, calendar, uploader) wrap the kit's own scripts.
 
-> **Status:** private (`"private": true`), version 0.3.0. Not in the monorepo workspaces or lerna,
-> not published. The folder is laid out like a package so it can move to `packages/` later.
+**Docs:** https://meghjs.github.io/meghui/react.html · every component page has a React tab.
+
+## Install
+
+```sh
+npm install @meghjs/meghui-react
+```
+
+Peer dependencies: `react` and `react-dom` 19+. The package includes the stylesheet, so you don't
+install `@meghjs/meghui` next to it.
 
 ## Use
 
@@ -85,6 +93,6 @@ npm run demo:build && npm run demo:preview   # production build on :5182
 node scripts/ssr-check.mjs                   # renders a full tree with react-dom/server (after build)
 ```
 
-`src/styles`, `src/core/core.ts`, `src/core/sprite.ts` and `src/vendor/*` are **generated** by
+`src/styles`, `src/assets` (the logos), `src/core/core.ts`, `src/core/sprite.ts` and `src/vendor/*` are **generated** by
 `../sync-frameworks.mjs` (run by `build` and `sync`). Edit `../html/*` or `../shared/core.ts`, not
 the copies.
