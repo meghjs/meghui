@@ -1,6 +1,6 @@
 {
   "name": "meghui-xaml",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Megh UI kit for WPF, published to NuGet as MeghJs.MeghUI (not to npm). This file lets lerna version it and run its scripts.",
   "scripts": {

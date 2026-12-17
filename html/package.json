@@ -1,6 +1,6 @@
 {
   "name": "@meghjs/meghui",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Megh UI kit: the CSS and vanilla-JS widgets (charts, pickers, calendar, data table, files) behind @meghjs/meghui-react and @meghjs/meghui-angular",
   "license": "MIT",
   "style": "megh-ui-future.css",

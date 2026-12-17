@@ -66,7 +66,7 @@ Peer dependencies, which your app already has:
 | `@meghjs/meghui-vue` | `vue` 3.5+ |
 
 Every package has the same version number. To pin a release, install it by version:
-`npm install @meghjs/meghui-react@0.3.0`. The packages are on npm at
+`npm install @meghjs/meghui-react@0.3.1`. The packages are on npm at
 [npmjs.com/org/meghjs](https://www.npmjs.com/org/meghjs).
 
 No build step? Load `@meghjs/meghui` from a CDN instead; see [HTML & CSS](html.html#install).

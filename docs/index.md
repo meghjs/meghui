@@ -20,7 +20,7 @@ built with plain HTML and a WPF desktop app all look like one product.
 | Vue 3 | `@meghjs/meghui-vue` | `npm install @meghjs/meghui-vue` | [Vue](vue.html) |
 | WPF (.NET 10) | `MeghJs.MeghUI` (NuGet) | `dotnet add package MeghJs.MeghUI` | [WPF / XAML](xaml.html) |
 
-All packages share one version number, so `@meghjs/meghui-react@0.3.0` and `MeghJs.MeghUI 0.3.0`
+All packages share one version number, so `@meghjs/meghui-react@0.3.1` and `MeghJs.MeghUI 0.3.1`
 are the same release of the design.
 
 ## How the pieces fit
