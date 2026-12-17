@@ -19,6 +19,12 @@ every platform, under the same names (`users`, `bell`, `rocket`, `trash`…). Mo
 - **`megh`** is the MeghJs mark (the cloud and the M) as a one-colour icon. For the coloured
   logos, see [Logos](#logos).
 
+## Browse
+
+Search by name or by what it means ("delete", "twitter", "settings"). Click an icon to copy it.
+
+<div data-icon-browser></div>
+
 ## Web
 
 The icons are `<symbol id="i-NAME">` elements in one SVG sprite. Render the sprite once per page,
