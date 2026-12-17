@@ -22,12 +22,36 @@ import '@meghjs/meghui/styles.css';   // megh-ui-future.css
 import '@meghjs/meghui';              // megh-ui-future.js: optional behaviour
 ```
 
-From a CDN, no build step:
+### From a CDN (no install, no build step)
+
+The easiest way to start. Copy this page, save it as `index.html` and open it in a browser:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@meghjs/meghui@0.3/megh-ui-future.css">
-<script src="https://cdn.jsdelivr.net/npm/@meghjs/meghui@0.3/megh-ui-future.js" defer></script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 1. Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <!-- 2. Megh UI styles -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@meghjs/meghui@0.3/megh-ui-future.css">
+  <!-- 3. Megh UI scripts: behaviour, and the icons -->
+  <script src="https://cdn.jsdelivr.net/npm/@meghjs/meghui@0.3/megh-ui-future.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@meghjs/meghui@0.3/megh-ui-icons.js" defer></script>
+</head>
+<body>
+  <div class="m-card">
+    <div class="m-card-body">
+      <svg class="m-icon"><use href="#i-users"/></svg> Hello, Megh UI.
+    </div>
+  </div>
+</body>
+</html>
 ```
+
+That's all you need: `megh-ui-icons.js` loads `megh-icons.svg` from the same place, so every
+`<svg class="m-icon"><use href="#i-NAME"/></svg>` just works.
 
 Or copy the files from `node_modules/@meghjs/meghui/` into your app's static folder and link
 them. Then add the fonts and the pre-paint theme script from
@@ -38,14 +62,16 @@ them. Then add the fonts and the pre-paint theme script from
 | File | What it is | Needed |
 |---|---|---|
 | `megh-ui-future.css` | Tokens, both themes and every component | **Yes** |
-| `megh-icons.svg` | The icon sprite (163 icons) | For icons |
+| `megh-icons.svg` | The icon sprite (345 icons) | For icons |
+| `megh-ui-icons.js` | Adds `megh-icons.svg` to the page for you (works from a CDN) | Optional |
 | `megh-ui-future.js` | Behaviour, no dependencies: theme toggle, `<dialog>` modals and drawers, click dropdowns, tabs, dismiss, copy, toasts, searchable select, sidebar rail and off-canvas, kanban, code highlighting | Optional |
 | `megh-ui-charts.js` | Charts: line, area, column, stacked, ranked bar, segmented bar, heatmap, sparkline | Optional |
 | `megh-ui-pickers.js` | Date, date & time, range and time pickers on native inputs | Optional |
 | `megh-ui-calendar.js` | Event calendar: month, week, day and agenda | Optional |
 | `megh-ui-datatable.js` | Data table: search, filters, sort, paging, selection, CSV, server mode | Optional |
 | `megh-ui-files.js` | Uploads with progress, CSV import wizard, CSV helpers, downloads | Optional |
-| `megh-logo.svg` | The Megh logo | Optional |
+| `megh-logo.svg` | The full MeghJs logo | Optional |
+| `megh-mark.svg` | The short MeghJs logo (the cloud and the M, square): favicons, app icons, small spaces | Optional |
 | `scss/` | The SCSS sources, if you build the CSS yourself | Optional |
 
 The CSS works on its own: without any script, dropdowns open on hover, `<details>` accordions
@@ -54,18 +80,30 @@ features you use.
 
 ## Icons
 
-Inline the sprite once near the top of `<body>` (copy the contents of `megh-icons.svg`, or
-include it from your template engine), then use any icon:
+Use any icon by name:
 
 ```html
 <svg class="m-icon"><use href="#i-users"/></svg>
 ```
 
-Or reference the file without inlining it (same origin only):
+The icons have to be in the page first. The easiest way is one script tag:
 
 ```html
-<svg class="m-icon"><use href="/static/megh-icons.svg#i-users"/></svg>
+<script src="https://cdn.jsdelivr.net/npm/@meghjs/meghui@0.3/megh-ui-icons.js" defer></script>
 ```
+
+It loads `megh-icons.svg` from the same folder it came from (the CDN, or your own folder if you
+copied both files) and adds it to the page. To load the icons from somewhere else, set
+`data-icons="/path/megh-icons.svg"` on the script tag. `meghIcons.ready` is a promise that
+resolves once they're in.
+
+Without the script, add the icons yourself, in one of these ways:
+
+- Paste the contents of `megh-icons.svg` once near the top of `<body>` (or include it from your
+  template engine).
+- Serve `megh-icons.svg` from your own site and point at it:
+  `<use href="/static/megh-icons.svg#i-users"/>`. This doesn't work with a CDN URL: browsers
+  only allow it for files on your own domain.
 
 Icons are `1em` and take the text colour, so they size and colour with the text around them.
 See [Icons](icons.html).

@@ -1,7 +1,7 @@
 # Megh UI kit for WPF
 
 The [HTML kit](../html/index.html) ported to XAML: the same tokens, dark and
-light themes, all 163 icons, the logo, and styles for the standard WPF
+light themes, all 345 icons, the full and short logos, and styles for the standard WPF
 controls. .NET 10, `net10.0-windows`.
 
 ## Install
@@ -92,7 +92,7 @@ markup. Variants and extra pieces are keyed styles:
 | `.app-header` · `.brand-name` · `.header-box` | `Megh.HeaderBar` · `Megh.BrandName` + `Megh.BrandDivider` · `Megh.HeaderBox` |
 | `.sidebar` · `.sidebar-link` · `.sidebar-label` | `Megh.Sidebar` · `Megh.SidebarLink` (RadioButton) · `Megh.SidebarLabel` |
 | `h1–h3` `.muted` `.label` `.help` `code` | `Megh.H1/H2/H3`, `Megh.MutedText`, `Megh.Small`, `Megh.Label`, `Megh.Help(.Danger/.Success)`, `Megh.Code` |
-| logo | `<Image Source="{DynamicResource Megh.Logo}" Height="34"/>` |
+| logo | `<Image Source="{DynamicResource Megh.Logo}" Height="34"/>` (full) · `<Image Source="{DynamicResource Megh.Mark}" Height="32"/>` (short) |
 
 Colours: every token is a brush `Megh.<Name>` and a colour `Megh.<Name>.Color`
 (`Megh.Accent`, `Megh.Tint`, `Megh.Danger`, `Megh.TextStrong`, `Megh.Gradient`, …).

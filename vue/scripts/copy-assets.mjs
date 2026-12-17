@@ -1,8 +1,9 @@
-// After tsc: copy the kit CSS into dist, and point the compiled JSX at our own runtime (src/jsx-runtime.ts).
+// After tsc: copy the kit CSS and logos into dist, and point the compiled JSX at our own runtime (src/jsx-runtime.ts).
 import { cpSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, dirname, sep } from "node:path";
 
 cpSync("src/styles", "dist/styles", { recursive: true });
+cpSync("src/assets", "dist/assets", { recursive: true });
 let n = 0;
 const walk = (dir) => readdirSync(dir).forEach((f) => {
   const p = join(dir, f);
@@ -16,4 +17,4 @@ const walk = (dir) => readdirSync(dir).forEach((f) => {
   n++;
 });
 walk("dist");
-console.log(`copied styles → dist/styles; ${n} files use dist/jsx-runtime.js`);
+console.log(`copied styles → dist/styles, logos → dist/assets; ${n} files use dist/jsx-runtime.js`);

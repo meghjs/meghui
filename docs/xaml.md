@@ -6,7 +6,7 @@ icon: monitor
 # WPF / XAML
 
 `MeghJs.MeghUI` brings Megh UI to WPF desktop apps on .NET 10: the same tokens, dark and light
-themes, all 163 icons, the logo, styles for the standard controls, and Megh controls for dialogs,
+themes, all 345 icons, the full and short logos, styles for the standard controls, and Megh controls for dialogs,
 toasts, the command palette, date pickers and a data table.
 
 ## Install

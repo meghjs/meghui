@@ -16,6 +16,8 @@
       "default": "./dist/index.js"
     },
     "./styles.css": "./dist/styles/megh-ui-future.css",
+    "./megh-logo.svg": "./dist/assets/megh-logo.svg",
+    "./megh-mark.svg": "./dist/assets/megh-mark.svg",
     "./package.json": "./package.json"
   },
   "files": [

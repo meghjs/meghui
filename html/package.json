@@ -11,6 +11,7 @@
     "./*.js": "./*.js",
     "./*.css": "./*.css",
     "./megh-logo.svg": "./megh-logo.svg",
+    "./megh-mark.svg": "./megh-mark.svg",
     "./scss/*": "./scss/*",
     "./package.json": "./package.json",
     "./megh-icons.svg": "./megh-icons.svg"
@@ -20,6 +21,7 @@
     "megh-ui-*.js",
     "megh-icons.svg",
     "megh-logo.svg",
+    "megh-mark.svg",
     "scss"
   ],
   "sideEffects": [

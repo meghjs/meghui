@@ -38,7 +38,7 @@ fonts and the pre-paint script to `index.html`:
 
 ### Icons
 
-Put `<m-icon-sprite />` once in the root component. It inlines the 163-icon SVG
+Put `<m-icon-sprite />` once in the root component. It inlines the 345-icon SVG
 sprite on the client. After that, `<m-icon name="users" />` renders
 `<svg class="m-icon"><use href="#i-users"/></svg>`. `ICON_NAMES` and the
 `IconName` type list every icon.

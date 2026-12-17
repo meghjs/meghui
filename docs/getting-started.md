@@ -111,7 +111,8 @@ React exports the same script as `THEME_PREPAINT_SCRIPT`.
 
 Icons are `<symbol>`s in one inline SVG sprite, used with `<use href="#i-name">`. Render the
 sprite once per page: the framework packages give you a component for it (`<MIconSprite />`,
-`<m-icon-sprite />`), and plain HTML copies it from the package. See [Icons](icons.html).
+`<m-icon-sprite />`). In plain HTML, add the `megh-ui-icons.js` script (from the CDN or your own
+folder) and it adds the sprite for you. See [Icons](icons.html).
 
 ## 6. Build with the kit
 
@@ -138,7 +139,6 @@ sprite once per page: the framework packages give you a component for it (`<MIco
   <title>Dashboard</title>
 </head>
 <body>
-  <!-- the icon sprite goes here -->
   <header class="m-app-header">
     <a href="/" class="m-header-box m-brand"><span class="m-brand-name">Admin</span></a>
     <div class="m-header-spacer"></div>
@@ -155,6 +155,7 @@ sprite once per page: the framework packages give you a component for it (`<MIco
     </main>
   </div>
   <script src="/js/megh-ui-future.js" defer></script>
+  <script src="/js/megh-ui-icons.js" defer></script>  <!-- loads /js/megh-icons.svg -->
 </body>
 </html>
 ```

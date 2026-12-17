@@ -1,6 +1,8 @@
-// Builds src/MeghUI/Themes/Logo.xaml (a DrawingImage "Megh.Logo") from ../html/megh-logo.svg.
-// Run after the logo changes:  node build-logo.mjs
-// The SVG is plain paths: groups with a fill, paths with translate() and one
+// Builds src/MeghUI/Themes/Logo.xaml from the HTML kit's logos:
+//   Megh.Logo  the full logo   ../html/megh-logo.svg
+//   Megh.Mark  the short logo  ../html/megh-mark.svg  (the cloud and the M, square)
+// Run after a logo changes:  node build-logo.mjs
+// Each SVG is plain paths: groups with a fill, paths with translate() and one
 // userSpaceOnUse radial gradient. Each path becomes a DrawingGroup carrying its
 // translate, so the gradient's coordinates line up as they do in SVG.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -8,51 +10,50 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const svg = readFileSync(join(here, "..", "html", "megh-logo.svg"), "utf8");
 const out = join(here, "src", "MeghUI", "Themes", "Logo.xaml");
 const attrs = (s) => Object.fromEntries([...s.matchAll(/([\w-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
 
-const [, vw, vh] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
-const scale = +(svg.match(/<g transform="scale\(([\d.]+)\)">/)?.[1] ?? 1);
+function drawingImage(key, file) {
+  const svg = readFileSync(join(here, "..", "html", file), "utf8");
+  const [, vw, vh] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+  const scale = +(svg.match(/<g transform="scale\(([\d.]+)\)">/)?.[1] ?? 1);
 
-// gradients
-const gradients = {};
-for (const m of svg.matchAll(/<radialGradient ([^>]*)>([\s\S]*?)<\/radialGradient>/g)) {
-  const a = attrs(m[1]);
-  const stops = [...m[2].matchAll(/<stop ([^>]*)\/>/g)].map((s) => attrs(s[1]));
-  gradients[a.id] = (indent) =>
-    `${indent}<RadialGradientBrush MappingMode="Absolute" Center="${a.cx},${a.cy}" GradientOrigin="${a.cx},${a.cy}" RadiusX="${a.r}" RadiusY="${a.r}">\n` +
-    stops.map((s) => `${indent}  <GradientStop Offset="${s.offset}" Color="${s["stop-color"]}"/>`).join("\n") +
-    `\n${indent}</RadialGradientBrush>`;
-}
+  // gradients
+  const gradients = {};
+  for (const m of svg.matchAll(/<radialGradient ([^>]*)>([\s\S]*?)<\/radialGradient>/g)) {
+    const a = attrs(m[1]);
+    const stops = [...m[2].matchAll(/<stop ([^>]*)\/>/g)].map((s) => attrs(s[1]));
+    gradients[a.id] = (indent) =>
+      `${indent}<RadialGradientBrush MappingMode="Absolute" Center="${a.cx},${a.cy}" GradientOrigin="${a.cx},${a.cy}" RadiusX="${a.r}" RadiusY="${a.r}">\n` +
+      stops.map((s) => `${indent}  <GradientStop Offset="${s.offset}" Color="${s["stop-color"]}"/>`).join("\n") +
+      `\n${indent}</RadialGradientBrush>`;
+  }
 
-// walk the body: track the fill of the enclosing <g>
-const body = svg.slice(svg.indexOf("</defs>") + 7);
-const fills = [];
-const drawings = [];
-for (const m of body.matchAll(/<g([^>]*)>|<\/g>|<path ([^>]*?)\/?>/g)) {
-  if (m[0].startsWith("</g")) { fills.pop(); continue; }
-  if (m[0].startsWith("<g")) { fills.push(attrs(m[1] ?? "").fill ?? fills.at(-1)); continue; }
-  const a = attrs(m[2]);
-  const fill = a.fill ?? fills.at(-1) ?? "#000000";
-  const [tx, ty] = (a.transform?.match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/) ?? [0, 0, 0]).slice(1);
-  const grad = fill.match(/url\(#(.+)\)/)?.[1];
-  const brush = grad
-    ? `\n          <GeometryDrawing.Brush>\n${gradients[grad]("            ")}\n          </GeometryDrawing.Brush>\n        `
-    : "";
-  drawings.push(
-    `      <DrawingGroup>\n` +
-    `        <DrawingGroup.Transform><TranslateTransform X="${tx}" Y="${ty}"/></DrawingGroup.Transform>\n` +
-    `        <GeometryDrawing${grad ? "" : ` Brush="${fill}"`} Geometry="F1 ${a.d}">${brush}</GeometryDrawing>\n` +
-    `      </DrawingGroup>`,
-  );
-}
+  // walk the body: track the fill of the enclosing <g>
+  const body = svg.slice(svg.indexOf("</defs>") + 7);
+  const fills = [];
+  const drawings = [];
+  for (const m of body.matchAll(/<g([^>]*)>|<\/g>|<path ([^>]*?)\/?>/g)) {
+    if (m[0].startsWith("</g")) { fills.pop(); continue; }
+    if (m[0].startsWith("<g")) { fills.push(attrs(m[1] ?? "").fill ?? fills.at(-1)); continue; }
+    const a = attrs(m[2]);
+    const fill = a.fill ?? fills.at(-1) ?? "#000000";
+    const [tx, ty] = (a.transform?.match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/) ?? [0, 0, 0]).slice(1);
+    const grad = fill.match(/url\(#(.+)\)/)?.[1];
+    const brush = grad
+      ? `\n          <GeometryDrawing.Brush>\n${gradients[grad]("            ")}\n          </GeometryDrawing.Brush>\n        `
+      : "";
+    drawings.push(
+      `      <DrawingGroup>\n` +
+      `        <DrawingGroup.Transform><TranslateTransform X="${tx}" Y="${ty}"/></DrawingGroup.Transform>\n` +
+      `        <GeometryDrawing${grad ? "" : ` Brush="${fill}"`} Geometry="F1 ${a.d}">${brush}</GeometryDrawing>\n` +
+      `      </DrawingGroup>`,
+    );
+  }
 
-const xaml = `<!-- GENERATED by build-logo.mjs from ../html/megh-logo.svg: don't edit by hand. -->
-<!-- <Image Source="{DynamicResource Megh.Logo}" Height="34"/> -->
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <DrawingImage x:Key="Megh.Logo">
+  console.log(`${key}: ${drawings.length} paths`);
+  return `  <!-- from ../html/${file} -->
+  <DrawingImage x:Key="${key}">
     <DrawingImage.Drawing>
       <DrawingGroup>
         <!-- keep the SVG's ${vw}x${vh} box -->
@@ -63,8 +64,17 @@ ${drawings.map((d) => d.replace(/^/gm, "    ")).join("\n")}
         </DrawingGroup>
       </DrawingGroup>
     </DrawingImage.Drawing>
-  </DrawingImage>
+  </DrawingImage>`;
+}
+
+const xaml = `<!-- GENERATED by build-logo.mjs from ../html/megh-logo.svg and megh-mark.svg: don't edit by hand. -->
+<!-- <Image Source="{DynamicResource Megh.Logo}" Height="34"/>   the full logo -->
+<!-- <Image Source="{DynamicResource Megh.Mark}" Height="32"/>   the short logo -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+${drawingImage("Megh.Logo", "megh-logo.svg")}
+${drawingImage("Megh.Mark", "megh-mark.svg")}
 </ResourceDictionary>
 `;
 writeFileSync(out, xaml);
-console.log(`Logo.xaml written: ${drawings.length} paths`);
+console.log("Logo.xaml written");

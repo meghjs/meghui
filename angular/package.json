@@ -9,6 +9,12 @@
   "exports": {
     "./styles.css": {
       "default": "./megh-ui-future.css"
+    },
+    "./megh-logo.svg": {
+      "default": "./megh-logo.svg"
+    },
+    "./megh-mark.svg": {
+      "default": "./megh-mark.svg"
     }
   },
   "scripts": {
