@@ -78,7 +78,7 @@ const GROUPS: Array<[string, Link[]]> = [
         <img src="megh-logo.svg" alt="MeghJs" class="hero-logo">
         <div><span class="hero-tag">&#9670; Angular edition &middot; v0.3</span></div>
         <h1><span>Megh UI Kit</span> // Neo</h1>
-        <p>The futuristic Megh kit as Angular 22 components: standalone, OnPush, signals, zoneless and SSR-safe. Same markup as the HTML kit, same <code>megh-ui-future.css</code>, every behaviour rebuilt natively, no <code>megh-ui-future.js</code>.</p>
+        <p>The futuristic Megh kit as Angular 21 and 22 components: standalone, OnPush, signals, zoneless and SSR-safe. Same markup as the HTML kit, same <code>megh-ui-future.css</code>, every behaviour rebuilt natively, no <code>megh-ui-future.js</code>.</p>
         <div class="m-row">
           <a href="#buttons" mButton variant="primary" size="lg">Launch components <m-icon name="arrow-right" /></a>
           <a href="#integration" mButton size="lg" class="hero-btn"><m-icon name="code" /> Add it to an app</a>

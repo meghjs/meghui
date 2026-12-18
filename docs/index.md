@@ -16,7 +16,7 @@ built with plain HTML and a WPF desktop app all look like one product.
 |---|---|---|---|
 | HTML & CSS | `@meghjs/meghui` | `npm install @meghjs/meghui` | [HTML & CSS](html.html) |
 | React 19 | `@meghjs/meghui-react` | `npm install @meghjs/meghui-react` | [React](react.html) |
-| Angular 22 | `@meghjs/meghui-angular` | `npm install @meghjs/meghui-angular` | [Angular](angular.html) |
+| Angular 21+ | `@meghjs/meghui-angular` | `npm install @meghjs/meghui-angular` | [Angular](angular.html) |
 | Vue 3 | `@meghjs/meghui-vue` | `npm install @meghjs/meghui-vue` | [Vue](vue.html) |
 | WPF (.NET 10) | `MeghJs.MeghUI` (NuGet) | `dotnet add package MeghJs.MeghUI` | [WPF / XAML](xaml.html) |
 

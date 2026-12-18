@@ -1,6 +1,6 @@
 # @meghjs/meghui-angular
 
-The Megh UI kit for Angular 22: standalone, OnPush, signal-based components
+The Megh UI kit for Angular 21 and 22: standalone, OnPush, signal-based components
 that render the kit's `m-` markup from `megh-ui-future.css`. They are zoneless-safe
 and SSR-safe.
 
@@ -12,7 +12,7 @@ and SSR-safe.
 npm install @meghjs/meghui-angular
 ```
 
-Peer dependencies: `@angular/core`, `@angular/common` and `@angular/forms` ^22.
+Peer dependencies: `@angular/core`, `@angular/common` and `@angular/forms` ^21 or ^22.
 
 ### CSS
 

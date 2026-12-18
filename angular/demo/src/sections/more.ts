@@ -388,7 +388,7 @@ const HEAD = `<meta name="color-scheme" content="light dark">
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [M_UI],
   template: `<section class="kit-section" id="integration">
-    <h2><span class="kit-index">32</span> Integration <small>Angular 22 · standalone · signals · SSR-safe</small></h2>
+    <h2><span class="kit-index">32</span> Integration <small>Angular 21+ · standalone · signals · SSR-safe</small></h2>
 
     <m-alert variant="info" title="No megh-ui-future.js" class="m-mb-2">Every behaviour (dropdowns, dialogs, select, OTP, kanban, sidebar rail, table states, code copy) is rebuilt in Angular. Load only the CSS; widgets load their own script when first rendered, and never on the server.</m-alert>
 
@@ -396,7 +396,7 @@ const HEAD = `<meta name="color-scheme" content="light dark">
       <m-tabs style="padding:0 .8rem" [items]="tabs" [(value)]="tab">
         <m-tab-panel value="setup" class="m-card-body">
           <m-steps class="m-mb-3" [steps]="['Install', 'Styles', 'Head', 'Root']" [current]="3" />
-          <p><strong class="m-text-strong">1.</strong> Install the package (peers: <code>&#64;angular/core</code>, <code>common</code>, <code>forms</code> ^22).</p>
+          <p><strong class="m-text-strong">1.</strong> Install the package (peers: <code>&#64;angular/core</code>, <code>common</code>, <code>forms</code> ^21 or ^22).</p>
           <m-code-block class="m-mb-2" lang="console" [code]="'$ ' + install" />
           <p><strong class="m-text-strong">2.</strong> Import the kit stylesheet once, globally.</p>
           <m-code-block class="m-mb-2" lang="ts" [code]="styles" />

@@ -62,7 +62,7 @@ Peer dependencies, which your app already has:
 |---|---|
 | `@meghjs/meghui` | Nothing |
 | `@meghjs/meghui-react` | `react` and `react-dom` 19+ |
-| `@meghjs/meghui-angular` | `@angular/core`, `@angular/common` and `@angular/forms` 22+ |
+| `@meghjs/meghui-angular` | `@angular/core`, `@angular/common` and `@angular/forms` 21+ |
 | `@meghjs/meghui-vue` | `vue` 3.5+ |
 
 Every package has the same version number. To pin a release, install it by version:

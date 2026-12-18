@@ -291,7 +291,7 @@ Typed component packages that render the same `m-` markup (no `megh-ui-future.js
 is rebuilt in each framework, and the widgets wrap the kit's scripts):
 
 - `react/`: `@meghjs/meghui-react` (React 19). See `react/README.md`.
-- `angular/`: `@meghjs/meghui-angular` (Angular 22, standalone, signals). See `angular/README.md`.
+- `angular/`: `@meghjs/meghui-angular` (Angular 21 and 22, standalone, signals). See `angular/README.md`.
 - `vue/`: `@meghjs/meghui-vue` (Vue 3.5, typed components, v-model, slots). See `vue/README.md`.
 
 All share the repo version (Lerna, fixed mode). The shared spec is `FRAMEWORKS.md`. Their CSS,

@@ -421,12 +421,13 @@ export class MSplitHead {}
 /** <button mSplitItem [active]>: opens the detail pane on phones when clicked. */
 @Directive({
   selector: 'button[mSplitItem], a[mSplitItem]',
-  host: { class: 'm-split-item', '[class.is-active]': 'active()', '[attr.type]': 'isButton ? "button" : null', '(click)': 'split?.detail.set(true)' },
+  host: { class: 'm-split-item', '[class.is-active]': 'active()', '[attr.type]': 'isButton ? "button" : null', '(click)': 'openDetail()' },
 })
 export class MSplitItem {
   readonly active = input(false, { transform: booleanAttribute });
   protected readonly split = inject(MSplit, { optional: true });
   protected readonly isButton = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'BUTTON';
+  protected openDetail(): void { this.split?.detail.set(true); }
 }
 
 @Directive({ selector: '[mSplitDetail]', host: { class: 'm-split-detail' } })
@@ -437,11 +438,12 @@ export class MSplitDetail {}
   selector: 'button[mSplitBack]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MIcon],
-  host: { class: 'm-btn m-btn-sm m-btn-ghost m-split-back', type: 'button', '(click)': 'split?.detail.set(false)' },
+  host: { class: 'm-btn m-btn-sm m-btn-ghost m-split-back', type: 'button', '(click)': 'closeDetail()' },
   template: `<m-icon name="arrow-left" /> <ng-content>Back</ng-content>`,
 })
 export class MSplitBack {
   protected readonly split = inject(MSplit, { optional: true });
+  protected closeDetail(): void { this.split?.detail.set(false); }
 }
 
 // ---------- sign-in ----------

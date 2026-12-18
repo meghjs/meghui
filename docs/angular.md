@@ -5,7 +5,7 @@ icon: code
 
 # Angular
 
-`@meghjs/meghui-angular` is Megh UI for Angular 22: standalone, `OnPush`, signal-based
+`@meghjs/meghui-angular` is Megh UI for Angular 21 and 22: standalone, `OnPush`, signal-based
 components that render the kit's `m-` markup. They are zoneless-safe and SSR-safe, and they don't
 load `megh-ui-future.js`: behaviour is rebuilt with signals. The widgets wrap the kit's scripts and
 load lazily.
