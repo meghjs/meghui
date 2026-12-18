@@ -1,6 +1,6 @@
 {
   "name": "@meghjs/meghui-react",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Megh UI kit for React: typed components on the m- CSS kit",
   "license": "MIT",
   "type": "module",

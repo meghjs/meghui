@@ -1,6 +1,6 @@
 {
   "name": "@meghjs/meghui-angular",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Megh UI kit for Angular: standalone, signal-based components on the m- markup of megh-ui-future.css",
   "license": "MIT",
   "sideEffects": [
